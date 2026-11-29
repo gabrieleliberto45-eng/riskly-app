@@ -1,0 +1,23 @@
+<!doctype html><html lang="it"><head><meta charset="utf-8"><style>
+@font-face{font-family:'Archivo';src:url(archivo.woff2) format('woff2');font-weight:100 900;font-stretch:62% 125%}
+:root{--bg:#0E1C2F;--oro:#C9A55A;--t:#F2F3F1;--g:#9AA6B6}
+*{box-sizing:border-box;margin:0;padding:0}body{background:#222}
+.s{width:1080px;height:1350px;background:var(--bg);color:var(--t);font-family:'Archivo',sans-serif;position:relative;overflow:hidden;padding:88px 84px}
+.top{display:flex;justify-content:space-between;align-items:center;font:600 24px 'Archivo';letter-spacing:.14em;color:var(--g);text-transform:uppercase}
+.top b{color:var(--oro);font-weight:700}
+.rule{width:72px;height:3px;background:var(--oro);margin:56px 0 40px}
+h1{font:700 78px/1.04 'Archivo';font-stretch:88%;letter-spacing:-.02em;max-width:15ch}
+p{font:400 36px/1.45 'Archivo';color:var(--g);margin-top:34px;max-width:28ch}
+.frame{position:absolute;left:84px;right:84px;bottom:150px;border-radius:18px;overflow:hidden;box-shadow:0 30px 70px rgba(0,0,0,.45),0 0 0 1.5px rgba(255,255,255,.12)}
+.frame img{display:block;width:100%}
+.cap{position:absolute;left:84px;right:84px;bottom:104px;font:500 22px 'Archivo';color:var(--g);letter-spacing:.04em}
+.foot{position:absolute;left:84px;right:84px;bottom:52px;display:flex;justify-content:space-between;font:600 24px 'Archivo';letter-spacing:.08em;color:var(--g)}
+.btn{display:inline-block;margin-top:56px;border:2px solid var(--oro);color:var(--oro);font:650 40px 'Archivo';padding:24px 40px;border-radius:12px;letter-spacing:.01em}
+.disc{position:absolute;left:84px;right:84px;bottom:130px;font:400 23px/1.5 'Archivo';color:var(--g)}
+</style></head><body><div class="s" id="s"></div><script>
+const S=[
+ {k:'Riskly · Journal',n:'01 / 03',h:'Il journal di trading che mostra i tuoi numeri.',img:'j1.jpg',cap:'Schermata reale del journal · dati di esempio'},
+ {k:'Riskly · Journal',n:'02 / 03',h:'Vedi dove perdi, non solo quanto.',p:'Saldo, percentuale di vincita, profit factor e andamento nel tempo.',img:'j2.jpg',cap:'Schermata reale del journal · dati di esempio'},
+ {k:'Riskly · Journal',n:'03 / 03',h:'Provalo per 7 giorni.',p:'Senza carta di credito. Poi da 2,99 € al mese.',btn:'riskly.trade/prova',disc:'Comunicazione promozionale: Riskly è un mio prodotto. Contenuto educativo, non è consulenza finanziaria. Il trading con leva comporta un alto rischio di perdita del capitale.'}];
+window.mostra=i=>{const d=S[i];document.getElementById('s').innerHTML=`<div class="top"><span><b>${d.k}</b></span><span>${d.n}</span></div><div class="rule"></div><h1>${d.h}</h1>${d.p?`<p>${d.p}</p>`:''}${d.btn?`<div class="btn">${d.btn}</div>`:''}${d.img?`<div class="frame"><img src="${d.img}"></div><div class="cap">${d.cap}</div>`:''}${d.disc?`<div class="disc">${d.disc}</div>`:''}<div class="foot"><span>riskly.trade</span><span>${i<S.length-1?'Scorri →':''}</span></div>`};
+window.N=S.length;mostra(0);</script></body></html>
