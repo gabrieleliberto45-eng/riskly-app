@@ -1,7 +1,38 @@
 # HANDOFF · Social di Riskly (TikTok, Instagram, YouTube)
 
-Aggiornato il 27 novembre 2026. Questo file serve a una chat nuova che si occupa SOLO dei social. Non parla degli articoli di Riskly News (vedi `HANDOFF-RISKLY-NEWS.md`) e non contiene chiavi.
+Aggiornato il 29 novembre 2026 (sera). **Leggi prima la sezione 0: prevale su tutto il resto.** Questo file serve a una chat nuova che si occupa SOLO dei social. Non parla degli articoli di Riskly News (vedi `HANDOFF-RISKLY-NEWS.md`) e non contiene chiavi.
 Per il resto del progetto vedi `HANDOFF.md`. Dove i due si contraddicono sui social, **vale questo file** (le istruzioni di Gabriele del 27/11 sostituiscono quelle vecchie).
+
+---
+
+## 0. STATO AL 29/11/2026 (prevale sulle sezioni successive)
+
+**Strategia decisa con Gabriele.** Oggi non ci sono vendite (0 acquisti, circa 100 visite a settimana, 7 utenti registrati). Obiettivo unico: **la prova gratuita del journal** (7 giorni, senza carta) → poi abbonamento. Percorso: strumento gratuito → prova journal → pagamento.
+- **TikTok e YouTube Short** portano traffico organico al sito: ogni contenuto chiude con UN solo link a uno strumento gratuito (`/lotto`, `/rovina`, `/prova`…). Niente prodotti a pagamento nei contenuti TikTok.
+- **Instagram** è una vetrina seria di 5 caroselli. Gabriele sponsorizza i caroselli da solo dall'app Instagram («Promuovi») mentre escono.
+- **Misura**: ogni settimana guardare nel pannello admin (Gestione → Visite) le visite per link corto e le prove del journal; i link corti sono in `nuovo/riskly/_redirects` (`/prova` → `app.riskly.trade/demo.html?da=link-prova`). Per il profilo TikTok usare un link con `?da=tiktok`.
+
+**Instagram: i 5 caroselli sono FATTI e PROGRAMMATI su Metricool (non bozze)**, uno ogni 3 giorni alle 18:30 (Europe/Rome), in questo ordine:
+| Data | Carosello | Slide | Cartella | Link nella didascalia |
+|---|---|---|---|---|
+| lun 30/11 | Cos'è Riskly | 5 | `social/instagram/ig-01-cos-e-riskly/` | riskly.trade |
+| gio 3/12 | Software | 5 | `ig-02-software/` | riskly.trade/bot |
+| dom 6/12 | Journal | 3 | `ig-03-journal/` | riskly.trade/prova |
+| mer 9/12 | Riskly News | 6 | `ig-04-news/` | news.riskly.trade |
+| sab 12/12 | Strumenti | 4 | `ig-05-strumenti/` | strumenti.riskly.trade |
+Post creati con `instagramData:{type:"POST",isAiGenerated:false}`, media = URL raw GitHub fissati al commit `016d706`; ogni didascalia ha «Comunicazione promozionale…» + avviso sul rischio + «(link in bio)». **Non programmare altro su Instagram nello stesso periodo.** I 9 post vecchi v01–v09 li archivia Gabriele dall'app (l'API non può).
+
+**Stile definitivo dei caroselli (approvato da Gabriele il 29/11, ispirato a Synqro ma con i nostri colori):** sfumature di sfondo, alternanza slide scure e chiare, titolo grande con UNA parte in oro, 1–2 righe di testo, UN elemento grafico semplice per slide (candele, schede a scalini, barre, curva), schermate vere dei prodotti solo dove servono come prova (didascalia «Schermata reale…»), logo «RISKLY» in alto a sinistra con numero pagina, in basso `riskly.trade` e «Scorri →». Ogni carosello racconta una storia: problema → conseguenza → regola → soluzione → invito. Scuro: sfumatura `#16294A`→`#0E1C2F`→`#0A1424`, oro `#D4B168`; chiaro: `#F3F4F9`→`#FBFAF6`, testo `#0E1C2F`, oro `#A8812F`. Font Archivo. Bocciati da Gabriele: illustrazioni «finte» e grafica troppo cataloghistica/vuota. Le due copertine devono essere diverse tra loro.
+**Dove sta il codice:** `social/instagram/b/prop3.html` (modello con le 5 serie dentro `SERIE`), `social/instagram/b/rendi2.js` (`NODE_PATH=/opt/node22/lib/node_modules node social/instagram/b/rendi2.js` → rigenera le 5 cartelle in 1080×1350), immagini in `social/instagram/b/img/` (schermate: home, rg, tm, si, rp, j1, j2, n1, n2, n3, t-pos, t-rov, t-rec). Per cambiare un post: modificare `prop3.html`, rigenerare, commit + push, poi `updateScheduledPost` (il testo va rimandato per intero) con i nuovi URL raw. I numeri dei contenuti sono veri (es. −50% richiede +100%; RiskGuard 69 $, TradeManager 49 $, ScaleIn 49 $, Riskly Pro 99 $ una tantum; journal da 2,99 €/mese; News 6,99 €/mese).
+
+**TikTok e YouTube Short: Tappa 2 riattivata** (10 post dal 30/11 al 6/12 su Metricool: reel t2a/t2b/t2c, caroselli foto TikTok, Short YouTube; solo TikTok o solo YouTube, mai lo stesso contenuto su Instagram). **Prossimo lavoro (richiesto da Gabriele): trovare come portare traffico organico da TikTok.** Piano proposto: link profilo `riskly.trade/lotto?da=tiktok`, un solo invito per video, video 15–30 s con un numero concreto nei primi 2 secondi, almeno 1 al giorno per 2 settimane, misura settimanale (visualizzazioni, clic sul profilo, visite al sito), poi tenere i 2 formati migliori. **Da chiedere a Gabriele: l'account TikTok è Business?** (il link cliccabile nel profilo richiede account business o 1.000 follower). Prima di pianificare, leggere i numeri veri degli ultimi video TikTok con `getAnalyticsDataByMetrics`.
+
+**Altre note del 29/11:**
+- Riskly News NON è più di questa chat: la gestisce un'altra chat (vedi `HANDOFF-RISKLY-NEWS.md`). Il controllo orario degli articoli straordinari è ancora acceso (`trig_01HdS7FYDWMCDxTMYPdS8gNt`): chiedere a Gabriele se spegnerlo.
+- Incidente dominio (28–29/11): riskly.trade non apriva perché il registrar Dynadot aveva messo «client hold» (email WHOIS non verificata, regola ICANN). Gabriele ha verificato l'email e il blocco è stato tolto. Se il sito non si apre, controllare prima lo stato del dominio (RDAP `rdap.nic.trade`) e le email di Dynadot.
+- Dati funnel (Supabase `swlztverwfgdgchgpudt`): visite (percorso, referer sempre «direct», creato), acquisti vuota, profili (5 in prova, 2 premium), news_iscrizioni 3.
+- Da verificare: che dalle pagine degli strumenti si arrivi chiaramente alla prova del journal.
+- Gabriele ha 200 follower su Instagram in 3 giorni dal confronto con Synqro: è il suo riferimento di crescita.
 
 ---
 
@@ -23,7 +54,7 @@ Punti ancora da confermare con Gabriele (non decidere da soli):
 2. **Quali prodotti** mostrare e in che ordine; **quanto spesso** pubblicare su TikTok e YouTube.
 3. **Stile serio di Instagram:** non è ancora definito. Prima di produrre, preparare **2 proposte con anteprima** (non produrre tutta la serie al buio). Colori già decisi: fondo scuro blu notte e oro (vedi il riferimento di stile sotto).
 
-## 2. Stato di oggi (27/11, sera)
+## 2. Stato del 27/11 (SUPERATO dalla sezione 0 per Instagram, TikTok e YouTube)
 
 - **Tutto fermo.** Il turno settimanale automatico del venerdì «Riskly social settimanale» (`trig_018hEFGpXyEY2c8tgdRnZe7Q`) è **spento**. Non programmare niente su Metricool finché Gabriele non approva il piano.
 - **Metricool** (brand `7104502`, fuso `Europe/Rome`): i **13 post programmati sono in BOZZA** (non cancellati): Tappa 1 (quiz 27/11, riepilogo 29/11 su Instagram+TikTok e Short YouTube) e tutta la Tappa 2 (carosello «settimana dei mercati» n08, reel t2a/t2b/t2c, caroselli p2-lezione, p2-errori, p2-quiz, più i 3 Short). I file sono nel repository. Si possono ripubblicare o eliminare dall'app Metricool.
@@ -122,10 +153,12 @@ Voce dei reel: **ElevenLabs** (voce «Marco»), chiave in `ELEVEN_API_KEY` (vari
 - **Niente opere o immagini protette di terzi.** Niente «compatibile con le prop firm X» senza aver letto e archiviato le loro regole. Niente affermazioni forti non provabili («resiste ai riavvii»…): vedi gli 8 punti deboli in `piano-instagram.md`.
 - **Email e comunicazioni promozionali** ai clienti: solo con consenso (la privacy policy lo richiede); mai dalla mail personale di Gabriele (solo Resend, mittente «Riskly <noreply@mail.riskly.trade>»). Non c'entra con i social ma non va dimenticato.
 - Palette A ovunque (carta, blu notte, oro).
-- **Non programmare nulla** finché Gabriele non approva il piano.
+- Programmare solo dopo che Gabriele ha approvato l'anteprima (i 5 caroselli sono già approvati e programmati: vedi sezione 0).
 - Non mandare a Gabriele l'elenco di ciò che programmi («sprechi solo token»): messaggio finale breve con ciò che serve da lui. Per le proposte di stile, invece, mostrare le anteprime.
 
-## 8. Cosa fare per primo (ordine consigliato)
+## 8. Cosa fare per primo (ordine consigliato; aggiornato 29/11)
+
+**Ordine vero oggi:** (a) leggere la sezione 0; (b) chiedere se l'account TikTok è Business; (c) leggere le analisi TikTok e fare il piano di traffico organico, da far approvare prima di produrre; (d) controllare ogni settimana visite e prove del journal. I punti 1–5 sotto sono la versione vecchia del 27/11.
 
 1. Verificare con `list_triggers` che nessun compito social vecchio sia ancora acceso (il turno settimanale è spento; controllare anche gli eventuali compiti YouTube del sabato).
 2. Chiedere a Gabriele le tre conferme del punto 1 (reel su Instagram, prodotti e ordine, frequenza su TikTok/YouTube).
