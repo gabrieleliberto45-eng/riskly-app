@@ -1,0 +1,48 @@
+<!doctype html><html lang="it"><head><meta charset="utf-8"><style>
+@font-face{font-family:'Archivo';src:url(archivo.woff2) format('woff2');font-weight:100 900;font-stretch:62% 125%}
+:root{--bg:#0E1C2F;--oro:#C9A55A;--t:#F2F3F1;--g:#9AA6B6;--riga:rgba(242,243,241,.14)}
+*{box-sizing:border-box;margin:0;padding:0}body{background:#222}
+.s{display:flex;flex-direction:column;width:1080px;height:1350px;background:var(--bg);color:var(--t);font-family:'Archivo',sans-serif;position:relative;overflow:hidden;padding:88px 84px}
+.top{display:flex;justify-content:space-between;align-items:center;font:600 24px 'Archivo';letter-spacing:.14em;color:var(--g);text-transform:uppercase}
+.top b{color:var(--oro);font-weight:700}
+.rule{width:72px;height:3px;background:var(--oro);margin:52px 0 38px}
+h1{font:700 76px/1.05 'Archivo';font-stretch:88%;letter-spacing:-.02em;max-width:16ch}
+p{font:400 35px/1.45 'Archivo';color:var(--g);margin-top:30px;max-width:30ch}
+.mid{flex:1;display:flex;align-items:center;justify-content:center;padding:20px 0 0}.frame{width:100%;border-radius:16px;overflow:hidden;box-shadow:0 30px 70px rgba(0,0,0,.45),0 0 0 1.5px rgba(255,255,255,.12);background:#fff}
+.frame img{display:block;width:100%;max-height:700px;object-fit:cover;object-position:top left}
+.cap{margin:18px 0 72px;font:500 22px 'Archivo';color:var(--g);letter-spacing:.04em}
+.foot{position:absolute;left:84px;right:84px;bottom:52px;display:flex;justify-content:space-between;font:600 24px 'Archivo';letter-spacing:.08em;color:var(--g)}
+.btn{display:inline-block;margin-top:52px;border:2px solid var(--oro);color:var(--oro);font:650 40px 'Archivo';padding:24px 40px;border-radius:12px}
+.disc{position:absolute;left:84px;right:84px;bottom:130px;font:400 23px/1.5 'Archivo';color:var(--g)}
+.lista{margin-top:52px;border-top:1.5px solid var(--riga)}
+.lista div{display:flex;justify-content:space-between;align-items:baseline;gap:24px;padding:28px 0;border-bottom:1.5px solid var(--riga)}
+.lista b{font:650 46px 'Archivo';font-stretch:90%}.lista span{font:400 30px 'Archivo';color:var(--g);text-align:right}
+</style></head><body><div class="s" id="s"></div><script>
+const D='Comunicazione promozionale: Riskly è un mio prodotto. Contenuto educativo, non è consulenza finanziaria. Il trading con leva comporta un alto rischio di perdita del capitale.';
+const SERIE={
+ cos:[{k:'Riskly · Ecosistema',h:'Gestire il rischio prima di operare.',p:'Software, journal, news e strumenti, in un unico posto.',img:'home.jpg',cap:'riskly.trade'},
+  {k:'Riskly · Ecosistema',h:'Niente segnali.',p:'Riskly non dice cosa comprare. Ti aiuta a decidere quanto rischiare e a rispettare le tue regole.'},
+  {k:'Riskly · Ecosistema',h:'Cosa trovi su Riskly.',lista:[['Software','MetaTrader 4 e 5'],['Journal','prova di 7 giorni'],['Riskly News','USA, Fed, dollaro, oro'],['Strumenti','gratuiti'],['Corsi','gestione del rischio']]},
+  {k:'Riskly · Ecosistema',h:'Parti da qui.',btn:'riskly.trade',disc:D}],
+ software:[{k:'Riskly · Software',h:'6 software per MetaTrader 4 e 5.',lista:[['RiskGuard','ti ferma dopo le perdite'],['TradeManager','stop, pareggio e trailing'],['ScaleIn','uscite a scaglioni'],['Riskly Pro','limiti, lotto e notizie in uno'],['RisklyCopy · RisklyTrailing','vedi il sito']]},
+  {k:'Riskly · Software',h:'RiskGuard.',p:'Ti ferma dopo le perdite.',img:'rg.jpg',cap:'Pagina reale del prodotto · 69 $, pagamento una tantum'},
+  {k:'Riskly · Software',h:'TradeManager.',p:'Stop, pareggio e trailing.',img:'tm.jpg',cap:'Pagina reale del prodotto · 49 $, pagamento una tantum'},
+  {k:'Riskly · Software',h:'ScaleIn.',p:'Uscite a scaglioni.',img:'si.jpg',cap:'Pagina reale del prodotto · 49 $, pagamento una tantum'},
+  {k:'Riskly · Software',h:'Riskly Pro.',p:'Limiti, lotto e notizie in uno.',img:'rp.jpg',cap:'Pagina reale del prodotto · 99 $, pagamento una tantum'},
+  {k:'Riskly · Software',h:'Non aprono operazioni al posto tuo.',btn:'riskly.trade/bot',disc:D}],
+ journal:[{k:'Riskly · Journal',h:'Il journal di trading che mostra i tuoi numeri.',img:'j1.jpg',cap:'Schermata reale del journal · dati di esempio'},
+  {k:'Riskly · Journal',h:'Vedi dove perdi, non solo quanto.',p:'Saldo, percentuale di vincita, profit factor e andamento nel tempo.',img:'j2.jpg',cap:'Schermata reale del journal · dati di esempio'},
+  {k:'Riskly · Journal',h:'Provalo per 7 giorni.',p:'Senza carta di credito. Poi da 2,99 € al mese.',btn:'riskly.trade/prova',disc:D}],
+ news:[{k:'Riskly · News',h:'Notizie e analisi su USA, Fed, dollaro e oro.',img:'n-art.jpg',cap:'Home reale di news.riskly.trade'},
+  {k:'Riskly · News',h:'Ogni giorno, in italiano.',p:'Cosa è successo, perché oro e dollaro si muovono, cosa guardare.'},
+  {k:'Riskly · News',h:'Titolo gratis, articolo per gli abbonati.',p:'6,99 € al mese.'},
+  {k:'Riskly · News',h:'Leggi le ultime notizie.',btn:'news.riskly.trade',disc:'Comunicazione promozionale: Riskly News è un mio prodotto. Contenuto informativo ed educativo, non è consulenza finanziaria. Il trading con leva comporta un alto rischio di perdita del capitale.'}],
+ strumenti:[{k:'Riskly · Strumenti',h:'Calcola il lotto prima di entrare.',p:'Gratis, senza registrazione.',img:'t-pos.jpg',cap:'Strumento reale · strumenti.riskly.trade'},
+  {k:'Riskly · Strumenti',h:'Quanto rischi di rovinare il conto?',p:'Simulazione di migliaia di serie di operazioni.',img:'t-rov.jpg',cap:'Strumento reale · strumenti.riskly.trade'},
+  {k:'Riskly · Strumenti',h:'Quanto serve per recuperare una perdita.',p:'Perdi il 50%, ti serve il 100%.',img:'t-rec.jpg',cap:'Strumento reale · strumenti.riskly.trade'},
+  {k:'Riskly · Strumenti',h:'Provali gratis.',btn:'strumenti.riskly.trade',disc:'Contenuto educativo, non è consulenza finanziaria. Il trading con leva comporta un alto rischio di perdita del capitale.'}]};
+let S=SERIE.cos;
+window.serie=k=>{S=SERIE[k];window.N=S.length};
+window.mostra=i=>{const d=S[i];document.getElementById('s').innerHTML=`<div class="top"><span><b>${d.k}</b></span><span>${String(i+1).padStart(2,'0')} / ${String(S.length).padStart(2,'0')}</span></div><div class="rule"></div><h1>${d.h}</h1>${d.p?`<p>${d.p}</p>`:''}${d.lista?`<div class="lista">${d.lista.map(r=>`<div><b>${r[0]}</b><span>${r[1]}</span></div>`).join('')}</div>`:''}${d.btn?`<div class="btn">${d.btn}</div>`:''}${d.img?`<div class="mid"><div class="frame"><img src="img/${d.img}"></div></div><div class="cap">${d.cap}</div>`:''}${d.disc?`<div class="disc">${d.disc}</div>`:''}<div class="foot"><span>riskly.trade</span><span>${i<S.length-1?'Scorri →':''}</span></div>`};
+window.N=S.length;
+</script></body></html>
