@@ -1,0 +1,50 @@
+<!doctype html><html lang="it"><head><meta charset="utf-8"><style>
+@font-face{font-family:'Archivo';src:url(archivo.woff2) format('woff2');font-weight:100 900;font-stretch:62% 125%}
+:root{--navy:#0F2036;--navy2:#12263F;--oro:#D4AE5A;--carta:#F6F6F3;--grigio:#A9B3C1;--riga:rgba(246,246,243,.14)}
+*{box-sizing:border-box;margin:0;padding:0}body{background:#222}
+.s{width:1080px;height:1350px;position:relative;overflow:hidden;color:var(--carta);font-family:'Archivo',sans-serif;
+  background:radial-gradient(900px 700px at 85% 8%,rgba(212,174,90,.13),transparent 60%),linear-gradient(180deg,#12263F 0%,#0C1A2D 100%);padding:84px 84px 0}
+.s::before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(246,246,243,.035) 0 1px,transparent 1px 90px);pointer-events:none}
+.top{position:relative;display:flex;align-items:center;gap:16px;font:780 40px 'Archivo';font-stretch:85%;letter-spacing:-.01em}
+.top svg{display:block}
+.top .n{margin-left:auto;font:600 26px 'Archivo';color:var(--grigio);letter-spacing:.08em}
+.tit{position:relative;margin-top:96px;font-weight:800;font-stretch:72%;font-size:132px;line-height:.96;letter-spacing:-.03em;text-wrap:balance}
+.tit em{font-style:normal;color:var(--oro)}
+.sub{position:relative;margin-top:44px;font:500 40px/1.4 'Archivo';color:var(--grigio);max-width:24ch}
+.fig{position:absolute;left:84px;right:84px;bottom:190px;height:420px}
+.lista{position:relative;margin-top:60px;border-top:1.5px solid var(--riga)}
+.lista div{display:flex;justify-content:space-between;align-items:baseline;gap:24px;padding:30px 0;border-bottom:1.5px solid var(--riga)}
+.lista b{font:760 56px 'Archivo';font-stretch:82%;letter-spacing:-.01em}
+.lista span{font:500 32px 'Archivo';color:var(--grigio);text-align:right}
+.piede{position:absolute;left:84px;right:84px;bottom:52px;display:flex;justify-content:space-between;align-items:center;font:600 28px 'Archivo';letter-spacing:.04em;color:var(--grigio)}
+.piede .a{color:var(--oro)}
+.cta{position:relative;display:inline-block;margin-top:56px;background:var(--oro);color:#1B1405;font:780 52px 'Archivo';font-stretch:88%;padding:28px 44px;border-radius:999px}
+.disc{position:relative;margin-top:64px;font:500 26px/1.45 'Archivo';color:var(--grigio);max-width:46ch}
+</style></head><body><div id="s" class="s"></div>
+<script>
+const MARK='<svg width="52" height="52" viewBox="0 0 52 52"><rect width="52" height="52" rx="12" fill="#F6F6F3"/><path d="M11 37 L20 23 L28 30 L41 13" stroke="#B88A2A" stroke-width="4.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const G='#D4AE5A', C='#F6F6F3', M='rgba(246,246,243,.35)';
+const FIG={
+ stop:`<svg viewBox="0 0 912 420" width="912" height="420"><g stroke="${M}" stroke-width="2" fill="none"><path d="M0 330H912M0 220H912M0 110H912" stroke="rgba(246,246,243,.08)"/></g>
+  <g stroke-width="5" stroke-linecap="round"><path d="M40 300V220M40 250h0" stroke="${C}"/><path d="M110 270V180" stroke="${C}"/><path d="M180 230V150" stroke="${G}"/><path d="M250 250V160" stroke="${C}"/><path d="M320 200V110" stroke="${G}"/><path d="M390 220V120" stroke="${C}"/><path d="M460 170V70" stroke="${G}"/><path d="M530 190V90" stroke="${C}"/><path d="M600 140V50" stroke="${G}"/><path d="M670 160V70" stroke="${C}"/><path d="M740 110V30" stroke="${G}"/></g>
+  <path d="M0 330H912" stroke="${G}" stroke-width="4" stroke-dasharray="16 12"/><text x="0" y="380" fill="${G}" font-family="Archivo" font-weight="700" font-size="30" letter-spacing="2">STOP</text></svg>`,
+ scudo:`<svg viewBox="0 0 912 420" width="912" height="420"><path d="M456 40 L690 120 V250 C690 330 600 380 456 410 C312 380 222 330 222 250 V120 Z" fill="rgba(212,174,90,.08)" stroke="${G}" stroke-width="6" stroke-linejoin="round"/><path d="M380 230 L440 290 L545 170" stroke="${C}" stroke-width="12" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+ diario:`<svg viewBox="0 0 912 420" width="912" height="420"><rect x="60" y="30" width="792" height="360" rx="26" fill="rgba(246,246,243,.04)" stroke="${M}" stroke-width="3"/><g fill="${G}"><rect x="130" y="250" width="60" height="100" rx="8"/><rect x="230" y="200" width="60" height="150" rx="8"/><rect x="330" y="270" width="60" height="80" rx="8"/><rect x="430" y="150" width="60" height="200" rx="8" opacity=".5"/></g><path d="M130 130 L330 90 L520 120 L760 70" stroke="${C}" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/><g fill="${M}"><rect x="600" y="170" width="190" height="18" rx="9"/><rect x="600" y="220" width="140" height="18" rx="9"/><rect x="600" y="270" width="170" height="18" rx="9"/></g></svg>`,
+ news:`<svg viewBox="0 0 912 420" width="912" height="420"><rect x="60" y="20" width="792" height="380" rx="26" fill="rgba(246,246,243,.04)" stroke="${M}" stroke-width="3"/><rect x="110" y="70" width="170" height="40" rx="20" fill="${G}"/><g fill="${C}"><rect x="110" y="150" width="520" height="30" rx="10"/><rect x="110" y="200" width="420" height="30" rx="10" opacity=".7"/></g><g fill="${M}"><rect x="110" y="270" width="640" height="16" rx="8"/><rect x="110" y="305" width="600" height="16" rx="8"/><rect x="110" y="340" width="520" height="16" rx="8"/></g><path d="M690 200 L750 150 L790 180 L830 120" stroke="${G}" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+ calc:`<svg viewBox="0 0 912 420" width="912" height="420"><rect x="230" y="10" width="452" height="400" rx="32" fill="rgba(246,246,243,.04)" stroke="${M}" stroke-width="3"/><rect x="270" y="50" width="372" height="90" rx="16" fill="rgba(212,174,90,.14)" stroke="${G}" stroke-width="3"/><text x="620" y="115" text-anchor="end" fill="${G}" font-family="Archivo" font-weight="700" font-size="56">0,10</text><g fill="${M}">${[0,1,2].map(r=>[0,1,2].map(c=>`<rect x="${270+c*128}" y="${175+r*72}" width="116" height="58" rx="14"/>`).join('')).join('')}</g><rect x="270" y="395" width="0" height="0"/></svg>`};
+const SL=[
+ {t:'Il rischio si gestisce <em>prima.</em>',s:'L\'ecosistema Riskly in 7 slide.',f:'stop'},
+ {t:'Niente <em>segnali.</em>',s:'Riskly non dice cosa comprare. Ti aiuta a decidere quanto rischiare e a rispettare le tue regole.',f:'scudo'},
+ {t:'Software per <em>MetaTrader.</em>',lista:[['RiskGuard','ti ferma dopo le perdite'],['TradeManager','stop, pareggio e trailing'],['ScaleIn','uscite a scaglioni'],['Riskly Pro','limiti, lotto e notizie in uno']],s:'Non aprono operazioni al posto tuo.'},
+ {t:'Un <em>journal</em> che ti mostra gli errori.',s:'Winrate, drawdown, orari: scopri quale errore ripeti. 7 giorni di prova.',f:'diario'},
+ {t:'Riskly <em>News.</em>',s:'USA, Fed, dollaro e oro: un articolo al giorno, il Setup XAU alle 11, i dati commentati. 6,99 €/mese.',f:'news'},
+ {t:'<em>Calcolatori</em> gratuiti e corsi.',s:'Lotto, rischio di rovina, prop firm, calendario dei dati.',f:'calc'},
+ {t:'Parti da <em>qui.</em>',cta:'riskly.trade',d:'Comunicazione promozionale: Riskly è un mio prodotto. Contenuto educativo, non è consulenza finanziaria. Il trading con leva comporta un alto rischio di perdita del capitale.'}];
+window.mostra=(i)=>{const d=SL[i],n=SL.length;let h=`<div class="top">${MARK}<span>Riskly</span><span class="n">${String(i+1).padStart(2,'0')} / ${String(n).padStart(2,'0')}</span></div><div class="tit">${d.t}</div>`;
+ if(d.lista) h+=`<div class="lista">${d.lista.map(r=>`<div><b>${r[0]}</b><span>${r[1]}</span></div>`).join('')}</div>`;
+ if(d.s) h+=`<div class="sub" style="${d.lista?'max-width:none;margin-top:36px;font-size:34px':''}">${d.s}</div>`;
+ if(d.f) h+=`<div class="fig">${FIG[d.f]}</div>`;
+ if(d.cta) h+=`<div class="cta">${d.cta}</div><div class="disc">${d.d}</div>`;
+ h+=`<div class="piede"><span>riskly.trade</span><span class="a">${i<n-1?'Scorri →':''}</span></div>`;document.getElementById('s').innerHTML=h};
+window.N=SL.length;mostra(0);
+</script></body></html>
