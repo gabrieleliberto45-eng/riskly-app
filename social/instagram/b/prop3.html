@@ -53,6 +53,7 @@ const bars=a=>`<div class="bars">${a.map(r=>`<div class="bar"><span class="l">${
 const rows=a=>`<div class="stair">${a.map((r,i)=>`<div class="card" style="justify-content:space-between"><span style="font-size:32px">${r[0]}</span><span style="width:${r[2]||220}px;height:10px;border-radius:9px;background:var(--cb);position:relative;flex:none"><i style="position:absolute;left:0;top:0;bottom:0;width:${r[1]}%;border-radius:9px;background:var(--ac)"></i></span></div>`).join('')}</div>`;
 const chips=a=>`<div class="stair">${a.map((r,i)=>`<div class="card ${r[1]?'hot':''}" style="justify-content:space-between"><span>${r[0]}</span><span style="font:500 26px Archivo;text-transform:none;letter-spacing:0;opacity:.8">${r[2]||''}</span></div>`).join('')}</div>`;
 const curve=()=>`<svg viewBox="0 0 620 260" width="100%"><defs><linearGradient id="g" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#D4B168" stop-opacity=".45"/><stop offset="1" stop-color="#D4B168" stop-opacity="0"/></linearGradient></defs><path d="M10 220 L90 190 L150 205 L230 140 L300 160 L380 100 L450 120 L520 60 L610 30 L610 250 L10 250Z" fill="url(#g)"/><path d="M10 220 L90 190 L150 205 L230 140 L300 160 L380 100 L450 120 L520 60 L610 30" fill="none" stroke="#D4B168" stroke-width="5" stroke-linejoin="round"/></svg>`;
+const stop3=()=>`<div style="display:flex;align-items:flex-end;gap:22px">${[['−1',150],['−2',200],['−3',260]].map(r=>`<div style="flex:1;height:${r[1]}px;border-radius:18px;background:linear-gradient(180deg,#E27A72,#B24A44);display:flex;align-items:flex-start;padding:22px;font:700 44px Archivo;color:#fff">${r[0]}</div>`).join('')}<div style="flex:1.3;height:330px;border-radius:18px;background:var(--ac);color:#0E1C2F;display:flex;flex-direction:column;justify-content:space-between;padding:22px;font:700 44px Archivo"><span style="font-size:24px;letter-spacing:.14em">LIMITE</span>STOP</div></div>`;
 const SERIE={
 cos:[
  {m:'dk',h:'Il problema non è il mercato. <em>È quanto rischi.</em>',p:'Un conto si brucia quasi sempre per come viene gestito il rischio.',v:candles()},
@@ -61,7 +62,7 @@ cos:[
  {m:'lt',h:'Riskly mette tutto <em>in un posto.</em>',v:lista([['Software','MetaTrader 4 e 5'],['Journal','prova di 7 giorni'],['Riskly News','USA, Fed, dollaro, oro'],['Strumenti','gratuiti'],['Corsi','gestione del rischio']])},
  {m:'dk',h:'Parti da qui.',cta:'riskly.trade',disc:D}],
 software:[
- {m:'dk',h:'Dopo tre perdite di fila, <em>ti fermi?</em>',v:candles()},
+ {m:'dk',h:'Dopo tre perdite di fila, <em>ti fermi?</em>',v:stop3()},
  {m:'lt',h:'Imposti i limiti <em>a mente fredda.</em>',p:'Perdite di fila, operazioni al giorno, perdita giornaliera massima.',v:rows([['Perdite di fila',35],['Operazioni al giorno',60],['Perdita al giorno',45]])},
  {m:'dk',h:'RiskGuard fa <em>rispettare</em> il limite.',v:`<div class="three"><div class="step"><small>01</small><b>Superi il limite</b></div><div class="step"><small>02</small><b>Chiude le posizioni</b></div><div class="step hot"><small>03</small><b>Stop a MetaTrader fino a mezzanotte</b></div></div>`},
  {m:'lt',h:'6 software per <em>MetaTrader 4 e 5.</em>',v:lista([['RiskGuard','69 $ · ti ferma dopo le perdite'],['TradeManager','49 $ · stop, pareggio, trailing'],['ScaleIn','49 $ · uscite a scaglioni'],['Riskly Pro','99 $ · limiti, lotto e notizie']])},
@@ -72,7 +73,9 @@ journal:[
  {m:'dk',h:'Provalo <em>7 giorni.</em>',p:'Senza carta di credito. Poi da 2,99 € al mese.',cta:'riskly.trade/prova',disc:D}],
 news:[
  {m:'dk',h:'Il dollaro si muove. <em>Sai perché?</em>',p:'Fed, dati USA, oro: cosa succede e cosa guardare, in italiano.',v:chips([['USA'],['Fed'],['Dollaro'],['Oro',1]])},
- {m:'lt',h:'Ogni giorno, <em>un’analisi.</em>',v:shot('n-art.jpg','Articolo reale · news.riskly.trade')},
+ {m:'lt',h:'Ogni giorno, <em>un’analisi.</em>',v:shot('n1.jpg','Home reale · news.riskly.trade')},
+ {m:'dk',h:'Un articolo, <em>un grafico.</em>',v:shot('n3.jpg','Home reale · news.riskly.trade')},
+ {m:'lt',h:'Calendario con <em>i dati di oggi.</em>',v:shot('n2.jpg','Home reale · news.riskly.trade')},
  {m:'dk',h:'Titolo gratis. <em>Articolo per gli abbonati.</em>',p:'6,99 € al mese.',v:chips([['Titolo','','gratis'],['Articolo completo',1,'abbonati']])},
  {m:'lt',h:'Leggi le ultime notizie.',cta:'news.riskly.trade',disc:'Comunicazione promozionale: Riskly News è un mio prodotto. Contenuto informativo ed educativo, non è consulenza finanziaria. Il trading con leva comporta un alto rischio di perdita del capitale.'}],
 strumenti:[
