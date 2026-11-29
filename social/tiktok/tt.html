@@ -1,0 +1,95 @@
+<!doctype html><html lang="it"><head><meta charset="utf-8"><style>
+@font-face{font-family:'Archivo';src:url(archivo.woff2) format('woff2');font-weight:100 900;font-stretch:62% 125%}
+*{box-sizing:border-box;margin:0;padding:0}body{background:#222}
+.s{display:flex;flex-direction:column;width:1080px;height:1350px;font-family:'Archivo',sans-serif;position:relative;overflow:hidden;padding:84px 84px 0}
+.dk{--t:#F4F4F1;--g:#A3AEC0;--ac:#D4B168;--card:rgba(255,255,255,.07);--cb:rgba(255,255,255,.16);color:var(--t);
+ background:radial-gradient(900px 700px at 100% 0%,rgba(70,100,170,.55),transparent 70%),radial-gradient(700px 600px at 0% 100%,rgba(212,177,104,.16),transparent 70%),linear-gradient(165deg,#16294A,#0E1C2F 55%,#0A1424)}
+.lt{--t:#0E1C2F;--g:#56627A;--ac:#A8812F;--card:#fff;--cb:rgba(14,28,47,.12);color:var(--t);
+ background:radial-gradient(800px 600px at 0% 0%,rgba(150,170,225,.45),transparent 70%),radial-gradient(700px 500px at 100% 100%,rgba(212,177,104,.28),transparent 70%),linear-gradient(165deg,#F3F4F9,#FBFAF6)}
+.top{display:flex;justify-content:space-between;align-items:center}
+.logo{font:700 30px 'Archivo';font-stretch:90%;letter-spacing:.02em;display:flex;align-items:center;gap:14px}
+.logo i{display:block;width:16px;height:16px;border-radius:4px;background:var(--ac);transform:rotate(45deg)}
+.pg{font:600 22px 'Archivo';letter-spacing:.1em;border:1.5px solid var(--cb);border-radius:99px;padding:10px 22px;color:var(--g)}
+h1{font:700 88px/1.03 'Archivo';font-stretch:86%;letter-spacing:-.025em;margin-top:84px}
+h1 em{font-style:normal;color:var(--ac)}
+.sub{font:400 34px/1.45 'Archivo';color:var(--g);margin-top:28px;max-width:30ch}
+.sub b{color:var(--t);font-weight:600}
+.vis{flex:1;display:flex;flex-direction:column;justify-content:center;padding:30px 0 140px}
+.foot{position:absolute;left:84px;right:84px;bottom:54px;display:flex;justify-content:space-between;font:600 24px 'Archivo';letter-spacing:.08em;color:var(--g)}
+.card{background:var(--card);border:1.5px solid var(--cb);border-radius:20px;padding:30px 34px;display:flex;align-items:center;gap:26px;font:650 38px 'Archivo';font-stretch:92%;letter-spacing:.01em;text-transform:uppercase}
+.lt .card{box-shadow:0 18px 40px rgba(14,28,47,.10)}.dk .card{box-shadow:0 20px 50px rgba(0,0,0,.35)}
+.card .n{font:700 24px 'Archivo';color:var(--ac);border:1.5px solid var(--ac);border-radius:50%;width:56px;height:56px;display:flex;align-items:center;justify-content:center;flex:none}
+.card.hot{background:var(--ac);border-color:var(--ac);color:#0E1C2F}.card.hot .n{color:#0E1C2F;border-color:#0E1C2F}
+.stair{display:flex;flex-direction:column;gap:22px}
+.frame{flex:none;border-radius:18px;overflow:hidden;box-shadow:0 30px 70px rgba(0,0,0,.35),0 0 0 1.5px var(--cb);background:#fff}
+.frame img{display:block;width:100%;height:auto;max-height:640px;object-fit:cover;object-position:top left}
+.cap{flex:none;font:500 22px 'Archivo';color:var(--g);letter-spacing:.04em;margin-top:18px}
+.lista div{display:flex;justify-content:space-between;align-items:baseline;gap:24px;padding:26px 0;border-bottom:1.5px solid var(--cb)}
+.lista div:first-child{border-top:1.5px solid var(--cb)}
+.lista b{font:650 44px 'Archivo';font-stretch:90%}.lista span{font:400 29px 'Archivo';color:var(--g);text-align:right}
+.btn{align-self:flex-start;background:var(--ac);color:#0E1C2F;font:700 44px 'Archivo';font-stretch:92%;padding:28px 46px;border-radius:16px}
+.disc{font:400 23px/1.5 'Archivo';color:var(--g);margin-top:40px}
+.bars{display:flex;flex-direction:column;gap:26px}
+.bar{display:grid;grid-template-columns:150px 1fr;align-items:center;gap:24px;font:600 30px 'Archivo'}
+.bar .l{color:var(--g)}.bar .t{height:62px;border-radius:12px;background:var(--card);border:1.5px solid var(--cb);position:relative}
+.bar .f{position:absolute;left:0;top:0;bottom:0;border-radius:12px;background:linear-gradient(90deg,rgba(212,177,104,.55),var(--ac));display:flex;align-items:center;justify-content:flex-end;padding-right:20px;font:700 30px 'Archivo';color:#0E1C2F}
+.three{display:grid;grid-template-columns:1fr 1fr 1fr;gap:20px}
+.step{background:var(--card);border:1.5px solid var(--cb);border-radius:20px;padding:28px 24px;min-height:330px;display:flex;flex-direction:column;justify-content:space-between}
+.step small{font:600 20px 'Archivo';letter-spacing:.14em;color:var(--ac)}.step b{font:650 34px/1.15 'Archivo';font-stretch:90%;text-transform:uppercase}
+.step.hot{background:var(--ac);border-color:var(--ac);color:#0E1C2F}.step.hot small{color:#0E1C2F}
+</style></head><body><div class="s" id="s"></div><script>
+const D='Comunicazione promozionale: Riskly è un mio prodotto. Contenuto educativo, non è consulenza finanziaria. Il trading con leva comporta un alto rischio di perdita del capitale.';
+function candles(){const a=[[10,6],[8,5],[11,7],[9,6],[12,8],[10,7],[11,6],[9,6]];let x=0,o='';
+ const H=[[ -4,-18],[0,-12],[-3,-10],[2,-6],[-6,-14],[-2,-8],[1,-5],[-1,-4]];
+ const pts=[[70,40,14],[60,36,12],[72,44,14],[64,36,12],[76,52,14],[68,44,12],[74,48,14],[66,40,12]];
+ pts.forEach((p,i)=>{x=20+i*28;o+=`<line x1="${x}" x2="${x}" y1="${130-p[0]-10}" y2="${130-p[0]+p[2]+14}" stroke="#7C93D6" stroke-width="3"/><rect x="${x-7}" y="${130-p[0]}" width="14" height="${p[2]}" rx="2" fill="#7C93D6"/>`});
+ const f=[[60,130,'#D9625A'],[40,40,'#7C93D6'],[26,70,'#D9625A'],[56,36,'#D9625A'],[20,90,'#7C93D6'],[44,50,'#D9625A'],[34,60,'#D9625A'],[12,56,'#7C93D6'],[28,40,'#D9625A'],[8,44,'#D9625A']];
+ f.forEach((p,i)=>{x=260+i*34;const y=100+i*9;o+=`<line x1="${x}" x2="${x}" y1="${y-14}" y2="${y+p[1]*0.6+14}" stroke="${p[2]}" stroke-width="3"/><rect x="${x-8}" y="${y}" width="16" height="${p[1]*0.6}" rx="2" fill="${p[2]}"/>`});
+ return `<svg viewBox="0 0 620 260" width="100%" style="overflow:visible"><line x1="10" x2="610" y1="108" y2="108" stroke="rgba(255,255,255,.25)" stroke-dasharray="6 8"/>${o}<circle cx="244" cy="130" r="9" fill="none" stroke="#D4B168" stroke-width="3"/></svg>`}
+const st=(a,hot)=>`<div class="stair">${a.map((r,i)=>`<div class="card ${i==hot?'hot':''}" style="margin-left:${i*70}px"><span class="n">${i+1}</span>${r}</div>`).join('')}</div>`;
+const shot=(f,c)=>`<div class="frame"><img src="img/${f}"></div><div class="cap">${c}</div>`;
+const lista=a=>`<div class="lista">${a.map(r=>`<div><b>${r[0]}</b><span>${r[1]}</span></div>`).join('')}</div>`;
+const bars=a=>`<div class="bars">${a.map(r=>`<div class="bar"><span class="l">${r[0]}</span><div class="t"><div class="f" style="width:${r[2]}%"></div><b style="position:absolute;left:calc(${r[2]}% + 16px);top:50%;transform:translateY(-50%);font:700 30px Archivo;color:var(--t);${r[2]>90?'left:auto;right:20px;color:#0E1C2F':''}">${r[1]}</b></div></div>`).join('')}</div>`;
+const rows=a=>`<div class="stair">${a.map((r,i)=>`<div class="card" style="justify-content:space-between"><span style="font-size:32px">${r[0]}</span><span style="width:${r[2]||220}px;height:10px;border-radius:9px;background:var(--cb);position:relative;flex:none"><i style="position:absolute;left:0;top:0;bottom:0;width:${r[1]}%;border-radius:9px;background:var(--ac)"></i></span></div>`).join('')}</div>`;
+const chips=a=>`<div class="stair">${a.map((r,i)=>`<div class="card ${r[1]?'hot':''}" style="justify-content:space-between"><span>${r[0]}</span><span style="font:500 26px Archivo;text-transform:none;letter-spacing:0;opacity:.8">${r[2]||''}</span></div>`).join('')}</div>`;
+const curve=()=>`<svg viewBox="0 0 620 260" width="100%"><defs><linearGradient id="g" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#D4B168" stop-opacity=".45"/><stop offset="1" stop-color="#D4B168" stop-opacity="0"/></linearGradient></defs><path d="M10 220 L90 190 L150 205 L230 140 L300 160 L380 100 L450 120 L520 60 L610 30 L610 250 L10 250Z" fill="url(#g)"/><path d="M10 220 L90 190 L150 205 L230 140 L300 160 L380 100 L450 120 L520 60 L610 30" fill="none" stroke="#D4B168" stroke-width="5" stroke-linejoin="round"/></svg>`;
+const stop3=()=>`<div style="display:flex;align-items:flex-end;gap:22px">${[['−1',150],['−2',200],['−3',260]].map(r=>`<div style="flex:1;height:${r[1]}px;border-radius:18px;background:linear-gradient(180deg,#E27A72,#B24A44);display:flex;align-items:flex-start;padding:22px;font:700 44px Archivo;color:#fff">${r[0]}</div>`).join('')}<div style="flex:1.3;height:330px;border-radius:18px;background:var(--ac);color:#0E1C2F;display:flex;flex-direction:column;justify-content:space-between;padding:22px;font:700 44px Archivo"><span style="font-size:24px;letter-spacing:.14em">LIMITE</span>STOP</div></div>`;
+const formula=a=>`<div class="card" style="flex-direction:column;align-items:flex-start;gap:14px;text-transform:none;padding:44px 40px">${a.map((r,i)=>`<div style="font:700 ${i?52:44}px/1.15 Archivo;font-stretch:90%;color:${i?'var(--t)':'var(--ac)'}">${r}</div>`).join('')}</div>`;
+const P='Comunicazione promozionale: il journal Riskly è un mio prodotto. Contenuto educativo, non è consulenza finanziaria. Il trading con leva comporta un alto rischio di perdita del capitale.';
+const SERIE={
+oro:[{m:'dk',h:'Il lotto sull’oro <em>si sbaglia facile.</em>',p:'Il calcolo, in 5 slide.',v:candles()},
+ {m:'lt',h:'1 lotto = <em>100 once.</em>',v:chips([['1 lotto','','100 once'],['Prezzo +1 $','','+100 $'],['0,01 lotti',1,'1 $']])},
+ {m:'dk',h:'La <em>formula.</em>',v:formula(['Lotti =','rischio in $','÷ (stop in $ × 100)'])},
+ {m:'lt',h:'Esempio con <em>1.000 $.</em>',v:chips([['Rischio 1%','','10 $'],['Stop di prezzo','','5 $'],['10 ÷ (5 × 100)',1,'0,02 lotti']])},
+ {m:'dk',h:'Calcola il <em>tuo lotto.</em>',cta:'riskly.trade/lotto',disc:D}],
+eurusd:[{m:'dk',h:'Quanti lotti su <em>EURUSD?</em>',p:'Conto 1.000 €, rischio 1%, stop 25 pip.',v:stop3()},
+ {m:'lt',h:'Prima il <em>rischio in euro.</em>',v:chips([['Conto','','1.000 €'],['Rischio 1%','','10 €'],['Stop','','25 pip']])},
+ {m:'dk',h:'La <em>formula.</em>',v:formula(['Lotti =','rischio','÷ (stop in pip × valore del pip)'])},
+ {m:'lt',h:'Risultato: circa <em>0,04 lotti.</em>',p:'Il valore del pip dipende dalla coppia e dal broker.',v:chips([['0,04 lotti',1,'rischio circa 10 €'],['0,40 lotti','','10 volte di più']])},
+ {m:'dk',h:'Metti <em>i tuoi numeri.</em>',cta:'riskly.trade/lotto',disc:D}],
+recupero:[{m:'dk',h:'Perdi il 50%? <em>Ti serve il 100%.</em>',p:'Perdere e recuperare non pesano uguale.',v:bars([['−10%','+11%',11],['−25%','+33%',33],['−50%','+100%',66],['−70%','+233%',100]])},
+ {m:'lt',h:'Più perdi, <em>più ti serve.</em>',v:chips([['−10%','','serve +11,1%'],['−20%','','serve +25%'],['−30%','','serve +43%'],['−50%',1,'serve +100%']])},
+ {m:'dk',h:'La <em>formula.</em>',v:formula(['Recupero =','perdita','÷ (100% − perdita)'])},
+ {m:'lt',h:'Per questo si <em>rischia poco.</em>',p:'Dieci perdite di fila:',v:chips([['Rischi 1%',1,'circa −9,6%'],['Rischi 10%','','circa −65%']])},
+ {m:'dk',h:'Calcola il <em>tuo recupero.</em>',cta:'strumenti.riskly.trade',disc:D}],
+serie:[{m:'dk',h:'Vinci 55 volte su 100? <em>Le perdite arrivano lo stesso.</em>',v:stop3()},
+ {m:'lt',h:'Abbiamo simulato <em>20.000 volte.</em>',p:'100 operazioni, 55% di vincite.',v:chips([['Serie di perdite più lunga','','5 in media'],['1 prova su 3',1,'arriva a 6 o più']])},
+ {m:'dk',h:'6 perdite di fila su <em>10.000 €.</em>',v:chips([['Rischiando il 10%','','ti resta il 53%'],['Rischiando l’1%',1,'ti resta il 94%']])},
+ {m:'lt',h:'Simula le <em>tue serie.</em>',cta:'riskly.trade/rovina',disc:D+' Simulazione illustrativa.'}],
+diario:[{m:'dk',h:'5 cose da scrivere <em>a ogni operazione.</em>',p:'Dopo 20 operazioni vedi cosa si ripete.',v:curve()},
+ {m:'lt',h:'Bastano <em>5 righe.</em>',v:lista([['1','ingresso, stop e lotto'],['2','perché sei entrato'],['3','come ti sentivi'],['4','il risultato in R'],['5','cosa rifaresti']])},
+ {m:'dk',h:'Una perdita sembra sfortuna. <em>Il diario no.</em>',p:'Vedi che lo stesso errore è tornato più volte.',v:st(['Operazione 4: stesso errore','Operazione 9: stesso errore','Operazione 15: ancora lui'],2)},
+ {m:'lt',h:'Il journal Riskly <em>lo fa da solo.</em>',p:'Prova gratuita di 7 giorni, senza carta di credito.',cta:'riskly.trade/prova',disc:P}],
+rischio:[{m:'dk',h:'Quante perdite per <em>perdere il 20%?</em>',v:stop3()},
+ {m:'lt',h:'Dipende da <em>quanto rischi.</em>',v:chips([['Rischi il 5%','','5 perdite di fila'],['Rischi l’1%',1,'23 perdite di fila']])},
+ {m:'dk',h:'I numeri, <em>senza costi.</em>',v:formula(['0,95⁵ ≈ 0,77','0,99²³ ≈ 0,79'])},
+ {m:'lt',h:'Scegli il tuo <em>rischio.</em>',cta:'riskly.trade/lotto',disc:D}],
+costi:[{m:'dk',h:'Ogni operazione <em>costa prima di partire.</em>',v:candles()},
+ {m:'lt',h:'7 € tra spread e commissione.',p:'Esempio: 20 giorni di mercato.',v:chips([['1 operazione al giorno','','140 €'],['3 operazioni al giorno',1,'420 €']])},
+ {m:'dk',h:'420 € sono il <em>42% di 1.000 €.</em>',p:'Meno operazioni, più peso a ciascuna.',v:bars([['1 al giorno','140 €',33],['3 al giorno','420 €',100]])},
+ {m:'lt',h:'Calcola il <em>tuo rischio.</em>',cta:'riskly.trade/lotto',disc:D+' Esempio illustrativo: i costi dipendono dal broker.'}]};
+let S=SERIE.oro;window.serie=k=>{S=SERIE[k];window.N=S.length};
+window.mostra=i=>{const d=S[i];const e=document.getElementById('s');e.className='s '+d.m;
+ e.innerHTML=`<div class="top"><div class="logo"><i></i>RISKLY</div><div class="pg">${String(i+1).padStart(2,'0')} / ${String(S.length).padStart(2,'0')}</div></div><h1>${d.h}</h1>${d.p?`<div class="sub">${d.p}</div>`:''}<div class="vis">${d.v||''}${d.cta?`<div class="btn">${d.cta}</div><div class="disc">${d.disc}</div>`:''}</div><div class="foot"><span>riskly.trade</span><span>${i<S.length-1?'Scorri →':''}</span></div>`};
+window.N=S.length;
+</script></body></html>
