@@ -32,19 +32,49 @@ const FIG={
  diario:`<svg viewBox="0 0 912 420" width="912" height="420"><rect x="60" y="30" width="792" height="360" rx="26" fill="rgba(246,246,243,.04)" stroke="${M}" stroke-width="3"/><g fill="${G}"><rect x="130" y="250" width="60" height="100" rx="8"/><rect x="230" y="200" width="60" height="150" rx="8"/><rect x="330" y="270" width="60" height="80" rx="8"/><rect x="430" y="150" width="60" height="200" rx="8" opacity=".5"/></g><path d="M130 130 L330 90 L520 120 L760 70" stroke="${C}" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/><g fill="${M}"><rect x="600" y="170" width="190" height="18" rx="9"/><rect x="600" y="220" width="140" height="18" rx="9"/><rect x="600" y="270" width="170" height="18" rx="9"/></g></svg>`,
  news:`<svg viewBox="0 0 912 420" width="912" height="420"><rect x="60" y="20" width="792" height="380" rx="26" fill="rgba(246,246,243,.04)" stroke="${M}" stroke-width="3"/><rect x="110" y="70" width="170" height="40" rx="20" fill="${G}"/><g fill="${C}"><rect x="110" y="150" width="520" height="30" rx="10"/><rect x="110" y="200" width="420" height="30" rx="10" opacity=".7"/></g><g fill="${M}"><rect x="110" y="270" width="640" height="16" rx="8"/><rect x="110" y="305" width="600" height="16" rx="8"/><rect x="110" y="340" width="520" height="16" rx="8"/></g><path d="M690 200 L750 150 L790 180 L830 120" stroke="${G}" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
  calc:`<svg viewBox="0 0 912 420" width="912" height="420"><rect x="230" y="10" width="452" height="400" rx="32" fill="rgba(246,246,243,.04)" stroke="${M}" stroke-width="3"/><rect x="270" y="50" width="372" height="90" rx="16" fill="rgba(212,174,90,.14)" stroke="${G}" stroke-width="3"/><text x="620" y="115" text-anchor="end" fill="${G}" font-family="Archivo" font-weight="700" font-size="56">0,10</text><g fill="${M}">${[0,1,2].map(r=>[0,1,2].map(c=>`<rect x="${270+c*128}" y="${175+r*72}" width="116" height="58" rx="14"/>`).join('')).join('')}</g><rect x="270" y="395" width="0" height="0"/></svg>`};
-const SL=[
+const SERIE={
+ cos:[
  {t:'Il rischio si gestisce <em>prima.</em>',s:'L\'ecosistema Riskly in 7 slide.',f:'stop'},
  {t:'Niente <em>segnali.</em>',s:'Riskly non dice cosa comprare. Ti aiuta a decidere quanto rischiare e a rispettare le tue regole.',f:'scudo'},
  {t:'Software per <em>MetaTrader.</em>',lista:[['RiskGuard','ti ferma dopo le perdite'],['TradeManager','stop, pareggio e trailing'],['ScaleIn','uscite a scaglioni'],['Riskly Pro','limiti, lotto e notizie in uno']],s:'Non aprono operazioni al posto tuo.'},
  {t:'Un <em>journal</em> che ti mostra gli errori.',s:'Winrate, drawdown, orari: scopri quale errore ripeti. 7 giorni di prova.',f:'diario'},
  {t:'Riskly <em>News.</em>',s:'USA, Fed, dollaro e oro: un articolo al giorno, il Setup XAU alle 11, i dati commentati. 6,99 €/mese.',f:'news'},
  {t:'<em>Calcolatori</em> gratuiti e corsi.',s:'Lotto, rischio di rovina, prop firm, calendario dei dati.',f:'calc'},
- {t:'Parti da <em>qui.</em>',cta:'riskly.trade',d:'Comunicazione promozionale: Riskly è un mio prodotto. Contenuto educativo, non è consulenza finanziaria. Il trading con leva comporta un alto rischio di perdita del capitale.'}];
+ {t:'Parti da <em>qui.</em>',cta:'riskly.trade',d:'Comunicazione promozionale: Riskly è un mio prodotto. Contenuto educativo, non è consulenza finanziaria. Il trading con leva comporta un alto rischio di perdita del capitale.'}],
+ software:[
+  {t:'I software Riskly: <em>le regole.</em>',s:'Per MetaTrader 4 e 5.',f:'scudo'},
+  {t:'<em>RiskGuard.</em>',s:'Ti ferma dopo le perdite: decidi il limite, il software lo fa rispettare.',pr:'69 $ · pagamento una tantum',f:'stop'},
+  {t:'<em>TradeManager.</em>',s:'Stop, pareggio e trailing, gestiti con le regole che scegli tu.',pr:'49 $ · pagamento una tantum',f:'diario'},
+  {t:'<em>ScaleIn.</em>',s:'Uscite a scaglioni: chiudi la posizione a più livelli, in modo ordinato.',pr:'49 $ · pagamento una tantum',f:'calc'},
+  {t:'<em>Riskly Pro.</em>',s:'Limiti, lotto e notizie in uno.',pr:'99 $ · pagamento una tantum',f:'news'},
+  {t:'Non aprono operazioni <em>al posto tuo.</em>',cta:'riskly.trade/bot',d:'Comunicazione promozionale: Riskly è un mio prodotto. Contenuto educativo, non è consulenza finanziaria. Il trading con leva comporta un alto rischio di perdita del capitale.'}],
+ journal:[
+  {t:'Quale errore <em>ripeti?</em>',s:'Il journal di Riskly te lo mostra con i numeri.',f:'diario'},
+  {t:'Winrate, drawdown e <em>orari.</em>',s:'Le statistiche delle tue operazioni, in un solo posto.',f:'diario'},
+  {t:'Capisci <em>quando</em> sbagli.',s:'Per esempio a che ora perdi di più, o dopo quante perdite di fila cambi comportamento.',f:'stop'},
+  {t:'Provalo <em>7 giorni.</em>',s:'Senza carta di credito. Poi da 2,99 € al mese.',f:'calc'},
+  {t:'Inizia <em>da qui.</em>',cta:'riskly.trade/prova',d:'Comunicazione promozionale: Riskly è un mio prodotto. Contenuto educativo, non è consulenza finanziaria. Il trading con leva comporta un alto rischio di perdita del capitale.'}],
+ news:[
+  {t:'Riskly <em>News.</em>',s:'Notizie e analisi su USA, Fed, dollaro e oro.',f:'news'},
+  {t:'Ogni giorno, <em>spiegato.</em>',s:'Cosa è successo, perché oro e dollaro si muovono, cosa guardare.',f:'news'},
+  {t:'Il <em>Setup XAU.</em>',s:'Livelli e scenari sull’oro, con grafico, ogni giorno.',f:'stop'},
+  {t:'I dati, <em>commentati.</em>',s:'Quando esce un dato importante, cosa è uscito e come hanno reagito i mercati.',f:'calc'},
+  {t:'Titolo gratis, <em>articolo</em> per gli abbonati.',s:'6,99 € al mese.',f:'scudo'},
+  {t:'Leggi <em>qui.</em>',cta:'news.riskly.trade',d:'Comunicazione promozionale: Riskly News è un mio prodotto. Contenuto informativo ed educativo, non è consulenza finanziaria. Il trading con leva comporta un alto rischio di perdita del capitale.'}],
+ strumenti:[
+  {t:'Strumenti <em>gratuiti.</em>',s:'Calcolatori per decidere il rischio prima di entrare.',f:'calc'},
+  {t:'Quanto <em>rischiare?</em>',lista:[['Dimensione della posizione','il lotto giusto'],['Rischio di rovina','serie di perdite'],['Recupero dopo una perdita','quanto serve'],['Tracker prop firm','regole della challenge']],s:'Tutti gratis su strumenti.riskly.trade.'},
+  {t:'Il calendario dei <em>dati.</em>',s:'I dati USA con gli orari italiani, per non farti sorprendere.',f:'news'},
+  {t:'E per imparare, i <em>corsi.</em>',s:'Un programma completo sulla gestione del rischio.',f:'diario'},
+  {t:'Parti <em>gratis.</em>',cta:'riskly.trade',d:'Contenuto educativo, non è consulenza finanziaria. Il trading con leva comporta un alto rischio di perdita del capitale.'}]
+};
+let SL=SERIE.cos;
 window.mostra=(i)=>{const d=SL[i],n=SL.length;let h=`<div class="top">${MARK}<span>Riskly</span><span class="n">${String(i+1).padStart(2,'0')} / ${String(n).padStart(2,'0')}</span></div><div class="tit">${d.t}</div>`;
  if(d.lista) h+=`<div class="lista">${d.lista.map(r=>`<div><b>${r[0]}</b><span>${r[1]}</span></div>`).join('')}</div>`;
  if(d.s) h+=`<div class="sub" style="${d.lista?'max-width:none;margin-top:36px;font-size:34px':''}">${d.s}</div>`;
+ if(d.pr) h+=`<div class="sub" style="margin-top:28px;color:#D4AE5A;font-weight:700">${d.pr}</div>`;
  if(d.f) h+=`<div class="fig">${FIG[d.f]}</div>`;
  if(d.cta) h+=`<div class="cta">${d.cta}</div><div class="disc">${d.d}</div>`;
  h+=`<div class="piede"><span>riskly.trade</span><span class="a">${i<n-1?'Scorri →':''}</span></div>`;document.getElementById('s').innerHTML=h};
-window.N=SL.length;mostra(0);
+window.serie=(k)=>{SL=SERIE[k];window.N=SL.length;mostra(0)};window.N=SL.length;mostra(0);
 </script></body></html>
