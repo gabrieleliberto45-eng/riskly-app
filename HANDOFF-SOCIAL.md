@@ -21,7 +21,7 @@ Tradotto in due compiti separati:
 Punti ancora da confermare con Gabriele (non decidere da soli):
 1. **Instagram: i reel.** Il vecchio piano li pubblicava (fuori dalla griglia). «Pagina pulita» fa pensare che i reel su Instagram si fermino: **chiedere conferma**.
 2. **Quali prodotti** mostrare e in che ordine; **quanto spesso** pubblicare su TikTok e YouTube.
-3. **Stile serio di Instagram:** non è ancora definito. Prima di produrre, preparare **2 proposte con anteprima** (non produrre tutta la serie al buio).
+3. **Stile serio di Instagram:** non è ancora definito. Prima di produrre, preparare **2 proposte con anteprima** (non produrre tutta la serie al buio). Colori già decisi: fondo scuro blu notte e oro (vedi il riferimento di stile sotto).
 
 ## 2. Stato di oggi (27/11, sera)
 
@@ -99,7 +99,7 @@ Cosa si vede:
 - **Logo piccolo** in alto a sinistra; in basso l'indirizzo del sito a sinistra e «Swipe →» a destra.
 - **Un post «in arrivo»** (teaser con il nome e «Stay tuned») come primo passo.
 - **Bio:** una frase sull'ecosistema, due righe con le funzioni (con emoji), «Richiedi l'accesso anticipato ↓», link al sito.
-Cosa prendere per Riskly: la **struttura** (pochi post, un solo modello, titolo corto con una parola in evidenza, un elemento grafico per slide, logo e indirizzo sempre nello stesso posto, bio chiara). Cosa NON prendere: i loro colori, il logo, i loro testi (la frase «il problema non è perdere, è quello che fai dopo» è molto vicina al nostro messaggio ma è loro), le emoji. Palette Riskly: carta `#F6F6F3`, blu notte `#12263F`, oro `#D4AE5A`. Da far scegliere a Gabriele: fondo scuro (blu notte e oro) oppure chiaro (carta e blu notte); preparare entrambe come due proposte.
+Cosa prendere per Riskly: la **struttura** (pochi post, un solo modello, titolo corto con una parola in evidenza, un elemento grafico per slide, logo e indirizzo sempre nello stesso posto, bio chiara). Cosa NON prendere: i loro colori, il logo, i loro testi (la frase «il problema non è perdere, è quello che fai dopo» è molto vicina al nostro messaggio ma è loro), le emoji. Palette Riskly: carta `#F6F6F3`, blu notte `#12263F`, oro `#D4AE5A`. **DECISO da Gabriele (29/11): fondo scuro, blu notte e oro.** Fondo blu notte `#12263F` (o più scuro), accento oro `#D4AE5A` per la parola evidenziata, testo carta `#F6F6F3`. Non preparare più la versione chiara. Se servono proposte di stile, devono essere due varianti DENTRO questa scelta (per esempio come disporre titolo e grafica), con anteprima, da far approvare prima di produrre la serie.
 
 ## 6. Cosa c'è già pronto nel repository
 
