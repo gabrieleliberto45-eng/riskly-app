@@ -89,6 +89,18 @@ Regole per questa pagina:
 - Su Instagram si può nominare il prodotto con «Comunicazione promozionale: Riskly è un mio prodotto».
 - Bio e link in bio: vedi `social/piano/piano-instagram.md` (nome «Riskly | Rischio nel trading», link `riskly.trade/link`); aggiornare quando la pagina nuova è pronta.
 
+### Riferimento di stile che piace a Gabriele (29/11): profilo Instagram «synqroea»
+Gabriele ha mandato lo screenshot del profilo **Synqro | Trading Journal & EA** (instagram.com/synqroea) come esempio. È un prodotto concorrente (journal + EA), non va copiato: serve a capire il **tipo di pagina**.
+Cosa si vede:
+- **Pochissimi post:** 3 in tutto (201 follower). Tutti caroselli con lo stesso modello grafico, quindi la griglia sembra ordinata e «di marca».
+- **Fondo scuro**, un colore di marca (viola/lilla) usato per UNA parola evidenziata in ogni titolo.
+- **Titolo grande e corto**, due righe, con la parte importante in colore («Il problema non è perdere. È quello che fai dopo.», «Un click. Il resto è automatico.»).
+- **Un solo elemento grafico semplice per slide:** candele, una linea di grafico, i pulsanti BUY/SELL. Niente foto, niente persone.
+- **Logo piccolo** in alto a sinistra; in basso l'indirizzo del sito a sinistra e «Swipe →» a destra.
+- **Un post «in arrivo»** (teaser con il nome e «Stay tuned») come primo passo.
+- **Bio:** una frase sull'ecosistema, due righe con le funzioni (con emoji), «Richiedi l'accesso anticipato ↓», link al sito.
+Cosa prendere per Riskly: la **struttura** (pochi post, un solo modello, titolo corto con una parola in evidenza, un elemento grafico per slide, logo e indirizzo sempre nello stesso posto, bio chiara). Cosa NON prendere: i loro colori, il logo, i loro testi (la frase «il problema non è perdere, è quello che fai dopo» è molto vicina al nostro messaggio ma è loro), le emoji. Palette Riskly: carta `#F6F6F3`, blu notte `#12263F`, oro `#D4AE5A`. Da far scegliere a Gabriele: fondo scuro (blu notte e oro) oppure chiaro (carta e blu notte); preparare entrambe come due proposte.
+
 ## 6. Cosa c'è già pronto nel repository
 
 | Cosa | Dove |
