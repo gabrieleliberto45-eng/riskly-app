@@ -58,6 +58,12 @@ const PRODOTTO_DEL_LINK: Record<string, string> = {
   "plink_1UMnafC4UovOoFaVmg2vfWjr": "Videocorso",
   "plink_1US0PWC4UovOoFaVtAXaxLlA": "Corso Analisi fondamentale",
   "plink_1US0PXC4UovOoFaVpYdUys4l": "Pacchetto corsi",
+  // 29 novembre 2026: link nuovi dei software con i prezzi in euro (69/49/99/79/49); i vecchi restano qui per chi ha già pagato
+  "plink_1UhCskC4UovOoFaVKYGjWav3": "RiskGuard",
+  "plink_1UhCslC4UovOoFaVI72ui7Fj": "ScaleIn",
+  "plink_1UhCslC4UovOoFaVRYS16A39": "Riskly Pro",
+  "plink_1UhCsmC4UovOoFaVkLeQkC9w": "RisklyCopy",
+  "plink_1UhCsnC4UovOoFaVi0pcZ8fi": "RisklyTrailing",
   "plink_1UKhSEC4UovOoFaV0BuMbyu5": "Journal Base mensile",
   "plink_1UKhSFC4UovOoFaVxE2MhVGY": "Journal Base annuale",
   "plink_1UKhSHC4UovOoFaVrMoqepFq": "Journal Base a vita",

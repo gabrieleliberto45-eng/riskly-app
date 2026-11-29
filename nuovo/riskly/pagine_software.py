@@ -27,7 +27,7 @@ LIMITI = [
 ]
 
 P = [
-  dict(slug='riskguard', nome='RiskGuard', stripe='RiskGuard', prezzo=69, poi=None, conti='Licenza MQL5', agg='aggiornamenti inclusi',
+  dict(slug='riskguard', nome='RiskGuard', stripe='RiskGuard', prezzo=69, poi=None, conti='Licenza per il tuo conto', agg='aggiornamenti inclusi',
        esigenza='Proteggere il conto', titolo='Ti ferma prima che una giornata storta diventi un conto bruciato.',
        sotto="Imposti a mente fredda quante perdite di fila, quante operazioni e quanta perdita al giorno ti concedi. Quando superi un limite, RiskGuard chiude le posizioni e chiude MetaTrader fino a mezzanotte.",
        video='riskguard', didascalia='Massimo 3 perdite di fila: alla terza mette in pausa e la quarta operazione non parte.',
@@ -37,7 +37,7 @@ P = [
        per='Chi sa di avere un problema con le perdite di fila, il revenge trading o i limiti giornalieri delle prop firm.',
        nonfa='Non gestisce stop, break-even o trailing delle posizioni aperte (lo fa TradeManager) e non entra a scaglioni (lo fa ScaleIn).',
        simili=['riskly-pro', 'trademanager']),
-  dict(slug='trademanager', nome='TradeManager', stripe='TradeManager', prezzo=49, poi=None, conti='Licenza MQL5', agg='aggiornamenti inclusi',
+  dict(slug='trademanager', nome='TradeManager', stripe='TradeManager', prezzo=49, poi=None, conti='Licenza per il tuo conto', agg='aggiornamenti inclusi',
        esigenza='Gestire le posizioni', titolo='Stop, break-even e trailing, senza toccare il grafico.',
        sotto="Gestisce le posizioni che apri tu: mette stop loss e take profit se mancano, sposta lo stop in pari dopo N pip e poi lo fa seguire il prezzo. Tutto in pip, nessuna formula da ricordare.",
        video='trademanager', didascalia='Stop e take profit automatici, pareggio a +20 pip, poi lo stop segue il prezzo.',
@@ -46,7 +46,7 @@ P = [
        per='Chi apre le operazioni a mano e vuole che stop e uscite vengano gestiti sempre allo stesso modo.',
        nonfa='Non blocca il trading dopo le perdite (lo fa RiskGuard) e non apre posizioni aggiuntive (lo fa ScaleIn).',
        simili=['riskly-pro', 'scalein']),
-  dict(slug='scalein', nome='ScaleIn', stripe='ScaleIn', prezzo=49, poi=None, conti='Licenza MQL5', agg='aggiornamenti inclusi',
+  dict(slug='scalein', nome='ScaleIn', stripe='ScaleIn', prezzo=49, poi=None, conti='Licenza per il tuo conto', agg='aggiornamenti inclusi',
        esigenza='Entrare a scaglioni', titolo='Apri una posizione, il software la divide in scaglioni con take profit diversi.',
        sotto="Quando apri un'operazione a mano, ScaleIn apre le altre parti sullo stesso strumento e nella stessa direzione, con take profit scaglionati in pip (per esempio 20, 40, 60). Se il rischio totale supera la soglia, non apre niente.",
        video='scalein', didascalia='Apri una posizione: il software apre le altre parti con take profit scaglionati.',
@@ -56,17 +56,17 @@ P = [
        per='Chi esce a parziali e vuole che gli scaglioni partano sempre con le stesse regole, senza calcoli.',
        nonfa="Non apre mai una posizione senza un'operazione tua e non blocca il trading dopo le perdite (lo fa RiskGuard).",
        simili=['riskly-pro', 'trademanager']),
-  dict(slug='riskly-pro', nome='Riskly Pro', stripe='Riskly Pro', prezzo=99, poi=None, conti='Licenza MQL5', agg='aggiornamenti inclusi',
+  dict(slug='riskly-pro', nome='Riskly Pro', stripe='Riskly Pro', prezzo=99, poi=None, conti='Licenza per il tuo conto', agg='aggiornamenti inclusi',
        esigenza='Tutto in uno', titolo='RiskGuard, TradeManager e ScaleIn in un solo software.',
        sotto="I tre moduli lavorano con lo stesso stato: il rischio è calcolato sull'insieme delle posizioni, non su ciascuna separatamente. I pulsanti BUY e SELL hanno già il lotto calcolato.",
        video='risklypro', didascalia='Lotto calcolato sul rischio, niente aperture vicino alle notizie, entrata in 3 parti con pareggio e trailing stop.',
        funzioni=['Tutto di RiskGuard', 'Tutto di TradeManager', 'Tutto di ScaleIn', "Rischio calcolato sull'insieme delle posizioni",
                  'Pulsanti BUY e SELL con il lotto già calcolato (l\'ordine parte solo al tuo clic)', 'Niente aperture con spread largo o vicino alle notizie',
-                 'Pannello unico con barre di avanzamento', 'Operazioni nel journal e stato visibile dal telefono', '50% di sconto sul videocorso: mandaci la ricevuta MQL5 e ti diamo il codice'],
+                 'Pannello unico con barre di avanzamento', 'Operazioni nel journal e stato visibile dal telefono', '50% di sconto sul videocorso'],
        per='Chi vuole un solo software per rischio, gestione e uscite, invece di tre separati.',
        nonfa='Non copia le operazioni su altri conti: per quello serve RisklyCopy, che funziona insieme a Riskly Pro.',
        simili=['riskguard', 'trademanager', 'scalein']),
-  dict(slug='risklycopy', nome='RisklyCopy', stripe='RisklyCopy', prezzo=79, poi=None, conti='Licenza MQL5', agg='aggiornamenti inclusi',
+  dict(slug='risklycopy', nome='RisklyCopy', stripe='RisklyCopy', prezzo=79, poi=None, conti='Licenza per il tuo conto', agg='aggiornamenti inclusi',
        esigenza='Copiare su altri conti', titolo='Apri sul conto principale, gli altri copiano con lo stesso rischio.',
        sotto="Il lotto si ricalcola sul saldo di ogni conto: stesso rischio, non lo stesso lotto. Funziona tra MetaTrader 4 e 5, sullo stesso computer o sulla stessa VPS.",
        video='risklycopy', didascalia='Copia le operazioni dal conto principale agli altri, con il lotto ricalcolato sul saldo di ogni conto.',
@@ -76,7 +76,7 @@ P = [
        per='Chi gestisce più conti propri (per esempio un conto personale e una challenge) e vuole lo stesso rischio su tutti.',
        nonfa='Molte prop firm vietano o limitano la copia tra conti: controlla il regolamento prima di usarlo su un conto prop.',
        simili=['riskly-pro', 'riskguard']),
-  dict(slug='risklytrailing', nome='RisklyTrailing', stripe='', prezzo=49, poi=None, conti='Licenza MQL5', agg='aggiornamenti inclusi',
+  dict(slug='risklytrailing', nome='RisklyTrailing', stripe='RisklyTrailing', prezzo=49, poi=None, conti='Licenza per il tuo conto', agg='aggiornamenti inclusi',
        esigenza='Lasciar correre i profitti', titolo='Una sola entrata, più posizioni: le prime incassano presto, le ultime restano nel trend.',
        sotto="Apri una posizione a mano: RisklyTrailing aggiunge le posizioni che scegli, tutte con lo stesso stop loss e senza take profit, e le gestisce con uno stop a gradini. Gli stop si muovono solo a tuo favore.",
        video='scalein', didascalia='Video di ScaleIn, che lavora in modo simile: una sola entrata divisa in più posizioni. Il video di RisklyTrailing è in preparazione.',
@@ -154,21 +154,15 @@ footer{border-top:1px solid var(--line);margin-top:24px;padding:22px 0 30px;colo
 
 def bottoni(p):
     stripe = f'href="/?compra={e(p["stripe"]).replace(" ", "%20")}#software" data-compra="{e(p["nome"])}"'
-    m = MQL5.get(p['slug'])
-    if m:
-        return (f'<a class="btn pri" href="{MQL5_URL}{m[0]}" target="_blank" rel="noopener" data-mql5="{e(p["nome"])}">Acquista su MQL5 · MetaTrader 5</a>'
-                f'<a class="btn" style="width:100%;margin-top:8px" href="{MQL5_URL}{m[1]}" target="_blank" rel="noopener" data-mql5="{e(p["nome"])}">Acquista su MQL5 · MetaTrader 4</a>'
-                + (f'<p class="nota"><b>Su MQL5 si chiama {MQL5_NOME[p["slug"]]}</b> (versione MT5 e MT4).</p>' if p['slug'] in MQL5_NOME else '')
-                + '<p class="nota">Acquisto su MQL5, il negozio ufficiale di MetaTrader: serve un account MQL5 gratuito. Il prezzo è in dollari; licenza, installazione e aggiornamenti passano da MetaTrader. Per aiuto scrivi a info@riskly.trade.</p>')
     return (f'<a class="btn pri" {stripe}>Acquista {e(p["nome"])} · {p["prezzo"]} €</a>'
-            '<p class="nota">Pagamento sicuro con Stripe. Ti serve un account Riskly gratuito: prima del pagamento accetti i termini.</p>')
+            '<p class="nota">Pagamento sicuro con Stripe. Ti serve un account Riskly gratuito: prima del pagamento accetti i termini. Dopo il pagamento ricevi file e licenza per il tuo conto MetaTrader entro 24 ore lavorative.</p>')
 
 def pagina(p):
     s = p['slug']
     confr = [s] + [x for x in p['simili'] if x != s][:2]
     righe = ''.join(f"<tr><td>{e(f)}</td>" + ''.join(f"<td class=\"{'qui' if c == s else ''}\">{'<span class=si>✓</span>' if c in chi else '<span class=no>—</span>'}</td>" for c in confr) + "</tr>"
                     for f, chi in CONFRONTO.items() if any(c in chi for c in confr))
-    righe += "<tr><td>Prezzo su MQL5</td>" + ''.join(f"<td class=\"{'qui' if c == s else ''}\">{PER[c]['prezzo']} $</td>" for c in confr) + "</tr>"
+    righe += "<tr><td>Prezzo</td>" + ''.join(f"<td class=\"{'qui' if c == s else ''}\">{PER[c]['prezzo']} €</td>" for c in confr) + "</tr>"
     testa = "<tr><th>Funzione</th>" + ''.join(f"<th class=\"{'qui' if c == s else ''}\">{'<a href=\"/software/' + c + '\">' + e(PER[c]['nome']) + '</a>' if c != s else e(PER[c]['nome'])}</th>" for c in confr) + "</tr>"
     altri = ''.join(f'<a href="/software/{x["slug"]}"><b>{e(x["nome"])}</b><span>{e(x["esigenza"])} · {x["prezzo"]} $</span></a>' for x in P if x['slug'] != s)
     nav = ''.join(f'<a href="/software/{x["slug"]}"{" class=on" if x["slug"] == s else ""}>{e(x["nome"])}</a>' for x in P)
@@ -198,8 +192,8 @@ def pagina(p):
       <h1>{e(p['titolo'])}</h1>
       <p class="sotto">{e(p['sotto'])}</p>
       <div class="compra">
-        <div class="prezzo"><b>{p['prezzo']} $</b><small>su MQL5 · paghi una volta</small></div>
-        <ul><li>Versione MT4 e MT5</li><li>Licenza gestita da MQL5</li><li>{e(p['agg'])}</li></ul>
+        <div class="prezzo"><b>{p['prezzo']} €</b><small>paghi una volta</small></div>
+        <ul><li>Versione MT4 e MT5</li><li>File e licenza dall'area clienti</li><li>{e(p['agg'])}</li></ul>
         {bottoni(p)}
       </div>
       <p class="nota"><b>Per chi è:</b> {e(p['per'])}</p>
