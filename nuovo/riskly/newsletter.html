@@ -1,0 +1,37 @@
+<!doctype html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><title>Newsletter Riskly</title>
+<style>body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:#F6F6F3;color:#15181B;margin:0;display:grid;place-items:center;min-height:100vh;padding:20px}
+.c{max-width:440px;background:#fff;border:1px solid #DCE1E8;border-radius:14px;padding:28px 24px;line-height:1.6}
+h1{font-size:1.3rem;margin:0 0 10px}button{font:inherit;font-weight:600;background:#12263F;color:#fff;border:0;border-radius:8px;padding:12px 20px;cursor:pointer;margin-top:10px}
+a{color:#12263F}.s{color:#6B7177;font-size:.85rem;margin-top:16px}</style></head><body>
+<div class="c" id="c"><h1>Newsletter Riskly</h1><p>Link non valido.</p></div>
+<script>
+(function(){
+  const p=new URLSearchParams(location.search), box=document.getElementById('c');
+  const FN='https://swlztverwfgdgchgpudt.supabase.co/functions/v1/newsletter';
+  const c=p.get('c'), u=p.get('u');
+  const mostra=(h,p2)=>{box.innerHTML='<h1>'+h+'</h1>'+p2};
+  async function invia(azione,token){
+    const r=await fetch(FN,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({azione,token})});
+    return r.status;
+  }
+  if(c){
+    mostra('Conferma la tua iscrizione','<p>Tocca il pulsante per confermare e ricevere la guida «Le 7 regole di rischio».</p><button id="b">Conferma</button>');
+    document.getElementById('b').onclick=async function(){
+      this.disabled=true;
+      try{ const s=await invia('conferma',c);
+        if(s===200) mostra('Iscrizione confermata','<p>Ti abbiamo mandato la guida per email. Controlla anche in Spam.</p><p><a href="https://strumenti.riskly.trade/?da=newsletter">Vai agli strumenti gratuiti</a></p>');
+        else if(s===410) mostra('Iscrizione annullata','<p>Questo indirizzo si è disiscritto. Se vuoi ricevere di nuovo la guida, iscriviti dalla pagina degli strumenti.</p>');
+        else mostra('Non riusciamo a confermare','<p>Il link non è valido o è scaduto. Iscriviti di nuovo dalla pagina degli strumenti.</p>');
+      }catch(e){ mostra('Connessione assente','<p>Riprova tra poco.</p>'); }
+    };
+  } else if(u){
+    mostra('Vuoi disiscriverti?','<p>Non riceverai più email da Riskly.</p><button id="b">Disiscrivimi</button>');
+    document.getElementById('b').onclick=async function(){
+      this.disabled=true;
+      try{ const s=await invia('disiscrivi',u); if(s===200) mostra('Disiscrizione completata','<p>Non riceverai più email dalla newsletter di Riskly.</p>'); else mostra('Non riusciamo a disiscriverti','<p>Scrivi a info@riskly.trade e ti togliamo noi.</p>'); }
+      catch(e){ mostra('Connessione assente','<p>Riprova tra poco.</p>'); }
+    };
+  }
+})();
+</script></body></html>
