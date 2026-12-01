@@ -9,6 +9,6 @@
 ## Email promozionali (regola dall'11 novembre 2026)
 Oggi dal sistema partono solo email di servizio (conferma account, recupero password). Se si inviano email promozionali o newsletter, ognuna deve avere in fondo:
 - il link per disiscriversi (un clic, che funziona davvero e toglie l'indirizzo dalla lista);
-- l'indirizzo postale dell'azienda (CAN-SPAM, USA) e i dati del titolare: Gabriele Liberto · Ditta individuale · P. IVA 04948840162 · [INDIRIZZO POSTALE DA INSERIRE: Gabriele deve darlo];
+- l'indirizzo postale dell'azienda (CAN-SPAM, USA) e i dati del titolare: Gabriele Liberto · Ditta individuale · P. IVA 04948840162 · Via Caravaggio 1, 24050 Zanica (BG): solo nel piè di pagina delle email, in piccolo;
 - il mittente chiaro (Riskly <noreply@riskly.trade>) e un oggetto non ingannevole.
 Si scrive solo a chi ha spuntato il consenso facoltativo ("novità di Riskly").

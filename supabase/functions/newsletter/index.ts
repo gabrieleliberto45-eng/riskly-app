@@ -15,8 +15,8 @@ const ORIGINI = ["https://strumenti.riskly.trade", "https://riskly.trade"];
 const FN = "https://swlztverwfgdgchgpudt.supabase.co/functions/v1/newsletter";
 const PAGINA = "https://riskly.trade/newsletter.html";
 const MITTENTE = "Riskly <noreply@mail.riskly.trade>";
-// Dati del titolare per il piè di pagina (obbligatori nelle email promozionali). DA COMPLETARE con l'indirizzo postale.
-const INDIRIZZO = "";
+// Dati del titolare per il piè di pagina (obbligatori nelle email promozionali). Indirizzo: solo qui, in piccolo; non va messo in evidenza sul sito (Gabriele).
+const INDIRIZZO = "Via Caravaggio 1, 24050 Zanica (BG)";
 const TITOLARE = "Gabriele Liberto · Ditta individuale · P. IVA 04948840162";
 const CONSENSO_TESTO = "Voglio ricevere la guida gratuita e le email di Riskly sulla gestione del rischio nel trading e sui suoi prodotti. Posso disiscrivermi in ogni momento.";
 const AVVISO = "Contenuto educativo, non è consulenza finanziaria. Il trading con leva comporta un alto rischio di perdita del capitale.";
