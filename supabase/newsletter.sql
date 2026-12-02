@@ -18,3 +18,15 @@ create unique index if not exists newsletter_iscritti_email on public.newsletter
 create unique index if not exists newsletter_iscritti_token on public.newsletter_iscritti (token);
 alter table public.newsletter_iscritti enable row level security;
 revoke all on public.newsletter_iscritti from anon, authenticated;
+
+-- Sequenza automatica (email 2 dopo 2 giorni, email 3 dopo 4 giorni dalla conferma): ogni giorno alle 08:30 UTC.
+-- La funzione `newsletter` con azione "sequenza" manda solo le email già dovute, una per iscritto.
+create extension if not exists pg_cron;
+select cron.unschedule('newsletter-sequenza') where exists (select 1 from cron.job where jobname = 'newsletter-sequenza');
+select cron.schedule('newsletter-sequenza', '30 8 * * *', $$
+  select net.http_post(
+    url := 'https://swlztverwfgdgchgpudt.supabase.co/functions/v1/newsletter',
+    headers := jsonb_build_object('Content-Type', 'application/json'),
+    body := jsonb_build_object('azione', 'sequenza')
+  );
+$$);

@@ -78,6 +78,29 @@ ${pulsante("https://riskly.trade/guida-7-regole.pdf", "Scarica la guida")}
 <p>Il team Riskly</p>`, token, true), token);
 }
 
+async function emailGiorno2(a: string, token: string) {
+  await invia(a, "Quanti lotti puoi aprire? Il calcolo in 3 righe",
+    pagina(`<p>Ciao,</p><p>il lotto non si sceglie a occhio. Si calcola.</p>
+<p><b>Formula (oro, XAUUSD):</b> lotti = rischio in $ ÷ (stop in $ × 100)</p>
+<p><b>Esempio:</b> conto da 1.000 $, rischio 1% = 10 $, stop di 5 $ → 10 ÷ (5 × 100) = <b>0,02 lotti</b>.</p>
+<p>Con uno stop più largo il lotto si fa più piccolo: il rischio resta lo stesso.</p>
+${pulsante("https://strumenti.riskly.trade/?da=email-2", "Metti i tuoi numeri, gratis")}
+<p>Una domanda: quanto rischi oggi a operazione? Rispondi a questa email, ti leggo.</p>
+<p style="font-size:13px;color:#666">Esempio illustrativo: verifica la dimensione del contratto sul tuo broker.</p>
+<p>Il team Riskly</p>`, token, true), token);
+}
+
+async function emailGiorno4(a: string, token: string) {
+  await invia(a, "Sai davvero dove perdi?",
+    pagina(`<p>Ciao,</p><p>una perdita sembra sfortuna. Su un diario vedi che lo stesso errore è tornato più volte.</p>
+<p>Bastano 5 righe a ogni operazione: ingresso, stop e lotto; perché sei entrato; come ti sentivi; il risultato in R; cosa rifaresti.</p>
+<p>Il <b>journal Riskly</b> lo fa da solo: ogni operazione chiusa arriva nel diario e vedi percentuale di vincita, drawdown e gli orari in cui perdi di più.</p>
+<p><b>Provalo 7 giorni, senza carta di credito.</b> Poi da 2,99 € al mese.</p>
+${pulsante("https://riskly.trade/prova?da=email-3", "Inizia la prova")}
+<p style="font-size:13px;color:#666">Comunicazione promozionale: il journal Riskly è un mio prodotto.</p>
+<p>Il team Riskly</p>`, token, true), token);
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: cors(req) });
   if (req.method !== "POST") return risposta(req, 405, { errore: "metodo" });
@@ -143,6 +166,26 @@ Deno.serve(async (req) => {
       await db.from("newsletter_iscritti").update({ ultimo_invio: new Date().toISOString() }).eq("token", token);
     } catch (e) { console.error(e); return risposta(req, 502, { errore: "invio" }); }
     return risposta(req, 200, { ok: true });
+  }
+
+  if (azione === "sequenza") {
+    // Chiamata ogni giorno da pg_cron. Sicura da chiamare anche da altri: manda solo le email già dovute, una per iscritto.
+    if (!RESEND || !INDIRIZZO) return risposta(req, 503, { errore: "non attivo" });
+    const { data } = await db.from("newsletter_iscritti").select("*").eq("stato", "confermato").lt("passo_sequenza", 2)
+      .not("confermato_il", "is", null).order("confermato_il", { ascending: true }).limit(50);
+    let inviate = 0;
+    for (const r of data ?? []) {
+      const giorni = (Date.now() - new Date(r.confermato_il).getTime()) / 86_400_000;
+      const passo = r.passo_sequenza as number;
+      try {
+        if (passo === 0 && giorni >= 2) { await emailGiorno2(r.email, r.token); }
+        else if (passo === 1 && giorni >= 4) { await emailGiorno4(r.email, r.token); }
+        else continue;
+        await db.from("newsletter_iscritti").update({ passo_sequenza: passo + 1 }).eq("id", r.id);
+        inviate++;
+      } catch (e) { console.error(e); }
+    }
+    return risposta(req, 200, { ok: true, inviate });
   }
   return risposta(req, 400, { errore: "azione" });
 });
