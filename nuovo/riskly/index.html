@@ -2578,6 +2578,51 @@ nav.z{position:sticky;top:0;z-index:60}
         <a class="h2-btn rx-pri" href="#rxDemo" onclick="document.getElementById('rxDemo').scrollIntoView({behavior:'smooth',block:'center'});return false">Guarda come funziona <span aria-hidden="true">→</span></a>
         <a class="h2-btn rx-sec" href="#esigenza" onclick="document.getElementById('esigenza').scrollIntoView({behavior:'smooth'});return false">Vedi i prodotti</a>
       </div>
+
+<section class="nlh-sez" id="guida-gratuita" aria-labelledby="nlhT"><div class="nlh-box">
+    <div class="nlh-tx"><h2 id="nlhT">Guida gratuita: «Le 7 regole di rischio»</h2>
+    <p>Una pagina da leggere prima del prossimo trade. Te la mandiamo per email dopo la conferma.</p></div>
+    <form id="nlhForm" novalidate>
+      <label for="nlhEmail" class="nlh-lab">La tua email</label>
+      <div class="nlh-riga"><input id="nlhEmail" type="email" inputmode="email" autocomplete="email" placeholder="nome@email.it" maxlength="254" required>
+      <button id="nlhBtn" type="submit">Voglio la guida</button></div>
+      <input id="nlhSito" type="text" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
+      <label class="nlh-cons"><input id="nlhCons" type="checkbox"> <span>Voglio ricevere la guida gratuita e le email di Riskly sulla gestione del rischio nel trading e sui suoi prodotti. Posso disiscrivermi in ogni momento. <a href="/privacy.html" target="_blank" rel="noopener">Informativa privacy</a>.</span></label>
+      <p id="nlhMsg" class="nlh-msg" role="status" aria-live="polite"></p>
+    </form>
+  </div>
+<style>
+.nlh-sez{padding:0}.nlh-box{max-width:560px;margin:20px 0 0;padding:22px 22px;background:#FBFBF9;border:1.5px solid #C9CDD1;border-radius:16px}
+.nlh-box h2{font-size:1.2rem;margin:0 0 4px;letter-spacing:-.01em}.nlh-box p{color:#4B525A;font-size:.93rem;line-height:1.55;margin:0}
+.nlh-lab{display:block;font-size:.8rem;color:#4B525A;margin:14px 0 6px}
+.nlh-riga{display:flex;gap:10px;flex-wrap:wrap}.nlh-riga input{flex:1;min-width:200px;font:inherit;padding:12px 13px;border:1px solid #C9CDD1;border-radius:8px;background:#fff;color:#15181B}
+.nlh-riga button{font:inherit;font-weight:700;padding:12px 20px;border:0;border-radius:8px;background:#12263F;color:#fff;cursor:pointer}.nlh-riga button:disabled{opacity:.6}
+.nlh-cons{display:flex;gap:10px;align-items:flex-start;margin:12px 0 0;font-size:.8rem;color:#4B525A;line-height:1.5;cursor:pointer}.nlh-cons input{margin-top:3px;flex:none;width:18px;height:18px}
+.nlh-msg{margin-top:10px!important;min-height:1.2em;font-size:.88rem!important}.nlh-msg.ok{color:#1E7F45!important}.nlh-msg.ko{color:#C2361F!important}
+</style>
+<script>
+(function(){
+  const f=document.getElementById('nlhForm'); if(!f) return;
+  const msg=document.getElementById('nlhMsg'), btn=document.getElementById('nlhBtn');
+  const dice=(t,c)=>{msg.textContent=t;msg.className='nlh-msg '+(c||'')};
+  f.addEventListener('submit',async e=>{
+    e.preventDefault();
+    const email=document.getElementById('nlhEmail').value.trim();
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return dice('Scrivi un indirizzo email valido.','ko');
+    if(!document.getElementById('nlhCons').checked) return dice('Per ricevere la guida spunta la casella del consenso.','ko');
+    btn.disabled=true; dice('Invio in corso…');
+    let da='home'; try{ da=new URLSearchParams(location.search).get('da')||'home'; }catch(_){}
+    try{
+      const r=await fetch('https://swlztverwfgdgchgpudt.supabase.co/functions/v1/newsletter',{method:'POST',headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({azione:'iscrivi',email,consenso:true,origine:da,sito:document.getElementById('nlhSito').value})});
+      if(r.ok){ dice('Controlla la tua email e conferma l\'iscrizione: poi ti arriva la guida. Se non la vedi, guarda in Spam.','ok'); f.reset(); }
+      else if(r.status===429){ dice('Troppe richieste in questo momento. Riprova tra un minuto.','ko'); }
+      else { dice('Non siamo riusciti a inviare la richiesta. Riprova più tardi.','ko'); }
+    }catch(_){ dice('Connessione assente. Riprova tra poco.','ko'); }
+    btn.disabled=false;
+  });
+})();
+</script></section>
       <dl class="rx-num"><div><dt>6</dt><dd>software per MT4 e MT5</dd></div><div><dt>da 49 €</dt><dd>una tantum</dd></div><div><dt>0 €</dt><dd>calcolatori e calendario</dd></div></dl>
     </div>
     <!-- vetrina che ruota (15 novembre 2026, Gabriele: "fai ruotare un bot, un calcolatore, Riskly News, journal") -->
