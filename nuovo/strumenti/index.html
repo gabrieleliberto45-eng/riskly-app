@@ -1966,6 +1966,50 @@ html.cal-solo .s-testa{position:relative;z-index:30}
         <p class="lead">Calendario economico in tempo reale e cinque calcolatori gratuiti. Si usano anche senza registrazione; con un account gratuito ritrovi tutto su telefono e computer.</p>
       </div>
 
+      <section class="nl-box" id="newsletter" aria-labelledby="nlT">
+  <h3 id="nlT">Guida gratuita: «Le 7 regole di rischio»</h3>
+  <p>Una pagina da leggere prima del prossimo trade. Te la mandiamo per email dopo la conferma.</p>
+  <form id="nlForm" novalidate>
+    <label for="nlEmail" class="nl-lab">La tua email</label>
+    <input id="nlEmail" type="email" inputmode="email" autocomplete="email" placeholder="nome@email.it" maxlength="254" required>
+    <input id="nlSito" type="text" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
+    <label class="nl-cons"><input id="nlCons" type="checkbox"> <span>Voglio ricevere la guida gratuita e le email di Riskly sulla gestione del rischio nel trading e sui suoi prodotti. Posso disiscrivermi in ogni momento. <a href="https://riskly.trade/privacy.html" target="_blank" rel="noopener">Informativa privacy</a>.</span></label>
+    <button class="btn pri lg" id="nlBtn" type="submit">Voglio la guida</button>
+    <p id="nlMsg" class="nl-msg" role="status" aria-live="polite"></p>
+  </form>
+</section>
+<style>
+.nl-box{max-width:640px;margin:4px 0 22px;padding:22px 20px;background:var(--panel);border:1px solid var(--line);border-radius:14px}
+.nl-box h3{font-size:1.15rem;margin-bottom:6px}.nl-box p{color:var(--dim2);font-size:.92rem;line-height:1.55}
+.nl-lab{display:block;font-size:.82rem;color:var(--dim2);margin:14px 0 6px}
+#nlEmail{width:100%;font:inherit;padding:12px 13px;border:1px solid var(--line);border-radius:8px;background:var(--panel-hi);color:var(--text)}
+.nl-cons{display:flex;gap:10px;align-items:flex-start;margin:14px 0;font-size:.82rem;color:var(--dim2);line-height:1.5;cursor:pointer}
+.nl-cons input{margin-top:3px;flex:none;width:18px;height:18px}
+.nl-msg{margin-top:10px;min-height:1.2em;font-size:.88rem}.nl-msg.ok{color:var(--up)}.nl-msg.ko{color:var(--down)}
+</style>
+<script>
+(function(){
+  const f=document.getElementById('nlForm'); if(!f) return;
+  const msg=document.getElementById('nlMsg'), btn=document.getElementById('nlBtn');
+  const dice=(t,c)=>{msg.textContent=t;msg.className='nl-msg '+(c||'')};
+  f.addEventListener('submit',async e=>{
+    e.preventDefault();
+    const email=document.getElementById('nlEmail').value.trim();
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return dice('Scrivi un indirizzo email valido.','ko');
+    if(!document.getElementById('nlCons').checked) return dice('Per ricevere la guida spunta la casella del consenso.','ko');
+    btn.disabled=true; dice('Invio in corso…');
+    let da='strumenti'; try{ da=new URLSearchParams(location.search).get('da')||'strumenti'; }catch(_){}
+    try{
+      const r=await fetch('https://swlztverwfgdgchgpudt.supabase.co/functions/v1/newsletter',{method:'POST',headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({azione:'iscrivi',email,consenso:true,origine:da,sito:document.getElementById('nlSito').value})});
+      if(r.ok){ dice('Controlla la tua email e conferma l\'iscrizione: poi ti arriva la guida. Se non la vedi, guarda in Spam.','ok'); f.reset(); }
+      else if(r.status===429){ dice('Troppe richieste in questo momento. Riprova tra un minuto.','ko'); }
+      else { dice('Non siamo riusciti a inviare la richiesta. Riprova più tardi.','ko'); }
+    }catch(_){ dice('Connessione assente. Riprova tra poco.','ko'); }
+    btn.disabled=false;
+  });
+})();
+</script>
       <div class="acc-invito" id="accInvito" hidden><span><b>Gratis, anche senza account.</b> Registrati per ritrovare preferiti, avvisi, filtri e i valori dei calcolatori su ogni dispositivo.</span><button type="button" class="btn pri" onclick="accApri('registrati')">Crea account gratis</button><button type="button" class="btn" onclick="accApri('accedi')">Accedi</button><button type="button" class="acc-x" aria-label="Chiudi" onclick="accInvitoChiudi()">×</button></div>
       <div data-rapp data-nome="Riskly Strumenti"></div>
       <div class="str-nav" role="tablist" aria-label="Strumenti"><button role="tab" data-st="calendario" class="on" onclick="strTab('calendario')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><span>Calendario</span></button><button role="tab" data-st="news" class="" onclick="strTab('news')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M7.5 9h9M7.5 12.5h9M7.5 16h5"/></svg><span>News</span></button><button role="tab" data-st="posizione" class="" onclick="strTab('posizione')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M5 8h14M7 13h10M9 18h6"/></svg><span>Posizione</span></button><button role="tab" data-st="montecarlo" class="" onclick="strTab('montecarlo')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17c3-1 4-8 7-8s3 6 6 6 3-9 5-10"/><path d="M3 21h18"/></svg><span>Monte Carlo</span></button><button role="tab" data-st="prop" class="" onclick="strTab('prop')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Prop firm</span></button><button role="tab" data-st="recupero" class="" onclick="strTab('recupero')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg><span>Recupero</span></button><button role="tab" data-st="crescita" class="" onclick="strTab('crescita')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m3 17 6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg><span>Crescita</span></button></div>
@@ -2119,50 +2163,6 @@ html.cal-solo .s-testa{position:relative;z-index:30}
     </div>
   </section>
 </div>
-<section class="nl-box" id="newsletter" aria-labelledby="nlT">
-  <h3 id="nlT">Guida gratuita: «Le 7 regole di rischio»</h3>
-  <p>Una pagina da leggere prima del prossimo trade. Te la mandiamo per email dopo la conferma.</p>
-  <form id="nlForm" novalidate>
-    <label for="nlEmail" class="nl-lab">La tua email</label>
-    <input id="nlEmail" type="email" inputmode="email" autocomplete="email" placeholder="nome@email.it" maxlength="254" required>
-    <input id="nlSito" type="text" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
-    <label class="nl-cons"><input id="nlCons" type="checkbox"> <span>Voglio ricevere la guida gratuita e le email di Riskly sulla gestione del rischio nel trading e sui suoi prodotti. Posso disiscrivermi in ogni momento. <a href="https://riskly.trade/privacy.html" target="_blank" rel="noopener">Informativa privacy</a>.</span></label>
-    <button class="btn pri lg" id="nlBtn" type="submit">Voglio la guida</button>
-    <p id="nlMsg" class="nl-msg" role="status" aria-live="polite"></p>
-  </form>
-</section>
-<style>
-.nl-box{max-width:640px;margin:34px auto 10px;padding:22px 20px;background:var(--panel);border:1px solid var(--line);border-radius:14px}
-.nl-box h3{font-size:1.15rem;margin-bottom:6px}.nl-box p{color:var(--dim2);font-size:.92rem;line-height:1.55}
-.nl-lab{display:block;font-size:.82rem;color:var(--dim2);margin:14px 0 6px}
-#nlEmail{width:100%;font:inherit;padding:12px 13px;border:1px solid var(--line);border-radius:8px;background:var(--panel-hi);color:var(--text)}
-.nl-cons{display:flex;gap:10px;align-items:flex-start;margin:14px 0;font-size:.82rem;color:var(--dim2);line-height:1.5;cursor:pointer}
-.nl-cons input{margin-top:3px;flex:none;width:18px;height:18px}
-.nl-msg{margin-top:10px;min-height:1.2em;font-size:.88rem}.nl-msg.ok{color:var(--up)}.nl-msg.ko{color:var(--down)}
-</style>
-<script>
-(function(){
-  const f=document.getElementById('nlForm'); if(!f) return;
-  const msg=document.getElementById('nlMsg'), btn=document.getElementById('nlBtn');
-  const dice=(t,c)=>{msg.textContent=t;msg.className='nl-msg '+(c||'')};
-  f.addEventListener('submit',async e=>{
-    e.preventDefault();
-    const email=document.getElementById('nlEmail').value.trim();
-    if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return dice('Scrivi un indirizzo email valido.','ko');
-    if(!document.getElementById('nlCons').checked) return dice('Per ricevere la guida spunta la casella del consenso.','ko');
-    btn.disabled=true; dice('Invio in corso…');
-    let da='strumenti'; try{ da=new URLSearchParams(location.search).get('da')||'strumenti'; }catch(_){}
-    try{
-      const r=await fetch('https://swlztverwfgdgchgpudt.supabase.co/functions/v1/newsletter',{method:'POST',headers:{'Content-Type':'application/json'},
-        body:JSON.stringify({azione:'iscrivi',email,consenso:true,origine:da,sito:document.getElementById('nlSito').value})});
-      if(r.ok){ dice('Controlla la tua email e conferma l\'iscrizione: poi ti arriva la guida. Se non la vedi, guarda in Spam.','ok'); f.reset(); }
-      else if(r.status===429){ dice('Troppe richieste in questo momento. Riprova tra un minuto.','ko'); }
-      else { dice('Non siamo riusciti a inviare la richiesta. Riprova più tardi.','ko'); }
-    }catch(_){ dice('Connessione assente. Riprova tra poco.','ko'); }
-    btn.disabled=false;
-  });
-})();
-</script>
 </main>
 <footer class="s-piede">Strumenti gratuiti, anche senza registrazione. Contenuto informativo ed educativo, non è consulenza finanziaria. Il trading con leva comporta un alto rischio: puoi perdere tutto il capitale.<br>
 Riskly · P. IVA 04948840162 · <a href="https://riskly.trade/privacy.html">Privacy</a> · <a href="https://riskly.trade/?da=strumenti">riskly.trade</a></footer>
