@@ -18,6 +18,7 @@ except ImportError:
     import matplotlib; matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 
+ZONA = '#2F6FDE'
 CARTA, BLU, ORO, GRIGIO, VERDE, ROSSO = '#F6F6F3', '#12263F', '#D4AE5A', '#8A8F94', '#2E7D5B', '#C8553D'
 PESO = {'15m': 0.5, '30m': 0.75, '1h': 1, '4h': 2, 'G': 4, 'S': 8}
 QUI = os.path.dirname(os.path.abspath(__file__)); COP = os.path.join(QUI, '..', 'nuovo', 'news', 'copertine')
@@ -145,8 +146,9 @@ def grafico(S, prezzo, sopra, sotto, ID, zone=()):
         for sp in ax.spines.values(): sp.set_visible(False)
         ax.grid(axis='y', color='#E3E3DD', lw=0.8, zorder=0)
         ax.axvline(-1, color='#C9C9C2', lw=1.2, zorder=1)                # separatore tra i pannelli
-        for z in zone:                                                   # rettangolo di attenzione: sopra le candele ma trasparente
-            ax.axhspan(z['da'], z['a'], facecolor=ROSSO, alpha=0.16, edgecolor=ROSSO, lw=1.6, zorder=4)
+        for z in (zone if ax is axs[4] else ()):                        # un solo rettangolo per zona, nell'ultimo pannello: sopra le candele ma trasparente
+            x0 = len(s) * 0.55                                            # rettangolo corto: solo la parte destra del pannello
+            ax.add_patch(plt.Rectangle((x0, z['da']), len(s) + 1 - x0, z['a'] - z['da'], facecolor=ZONA, alpha=0.22, edgecolor=ZONA, lw=1.6, zorder=4))
         for x in liv:
             ax.axhline(x['livello'], color='#B8892E', lw=1.1, ls='-', zorder=5)       # linea continua sopra le candele, sottile e netta
         ax.axhline(prezzo, color=BLU, lw=0.9, ls=(0, (1, 2)), zorder=6)    # prezzo: puntinato blu
@@ -162,13 +164,13 @@ def grafico(S, prezzo, sopra, sotto, ID, zone=()):
         axs[4].annotate(f"{it(x['livello'])}  S{x['supporto']} R{x['resistenza']}\n{tf}", xy=(len(pannelli[4][1]) + 1, x['livello']), xytext=(len(pannelli[4][1]) + 4, y),
                         fontsize=10.5, color=BLU, va='center', annotation_clip=False, arrowprops=dict(arrowstyle='-', color=GRIGIO, lw=0.7))
     for z in zone:
-        axs[4].annotate('ZONA DI ATTENZIONE', xy=(len(pannelli[4][1]) + 1, z['a']), xytext=(len(pannelli[4][1]) + 4, z['a'] + (ymax - ymin) * 0.012), fontsize=9.5, color=ROSSO, fontweight='bold', annotation_clip=False)
+        axs[4].annotate('ZONA DI ATTENZIONE', xy=(len(pannelli[4][1]) + 1, z['a']), xytext=(len(pannelli[4][1]) + 4, z['a'] + (ymax - ymin) * 0.012), fontsize=9.5, color=ZONA, fontweight='bold', annotation_clip=False)
     axs[4].annotate(f'prezzo {it(prezzo)}', xy=(len(pannelli[4][1]) + 1, prezzo), xytext=(len(pannelli[4][1]) + 4, prezzo - (ymax - ymin) * 0.04), fontsize=10.5, color=BLU, fontweight='bold', annotation_clip=False)
-    f.text(0.05, 0.02, 'Riskly News · dati Yahoo Finance (GC=F, 15 min e 1 ora) · livelli osservati dove il prezzo ha già reagito nei due sensi, non segnali · rettangolo rosso = zona di particolare attenzione (livello visto su 4+ timeframe e vicino al prezzo)', fontsize=11.5, color=GRIGIO)
+    f.text(0.05, 0.02, 'Riskly News · dati Yahoo Finance (GC=F, 15 min e 1 ora) · livelli osservati dove il prezzo ha già reagito nei due sensi, non segnali · rettangolo blu = zona di particolare attenzione (livello visto su 4+ timeframe e vicino al prezzo)', fontsize=11.5, color=GRIGIO)
     out = os.path.join(COP, f'{ID}-key.jpg'); f.savefig(out, facecolor=CARTA, pil_kwargs={'quality': 90}); plt.close(f)
     o = subprocess.run([sys.executable, os.path.join(QUI, 'carica_copertina.py'), f'{ID}-key'], capture_output=True, text=True)
     url = [l for l in o.stdout.split() if l.startswith('https://')][-1]
-    return f"GRAFICO|{url}|Key level dell'oro: livelli che hanno fatto da supporto e da resistenza su 15m, 30m, 1h, 4h, giornaliero e settimanale (S = reazioni da supporto, R = da resistenza); il rettangolo rosso segnala la zona di particolare attenzione"
+    return f"GRAFICO|{url}|Key level dell'oro: livelli che hanno fatto da supporto e da resistenza su 15m, 30m, 1h, 4h, giornaliero e settimanale (S = reazioni da supporto, R = da resistenza); il rettangolo blu segnala la zona di particolare attenzione"
 
 if __name__ == '__main__':
     S, prezzo, A, sopra, sotto = calcola()
