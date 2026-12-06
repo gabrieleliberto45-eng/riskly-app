@@ -121,7 +121,15 @@ def candele(ax, s, larg):
         ax.vlines(i, b['l'], b['h'], color=col, lw=0.9, zorder=2)
         ax.bar(i, abs(b['c'] - b['o']) or 0.5, bottom=min(b['o'], b['c']), width=larg, color=col, zorder=3)
 
-def grafico(S, prezzo, sopra, sotto, ID):
+def attenzione(prezzo, A, sopra, sotto, n=2):
+    """zone di particolare attenzione: livelli visti su almeno 4 timeframe e vicini al prezzo (entro 3 ATR giornalieri),
+    ordinati per punteggio diviso la distanza dal prezzo (in ATR giornalieri, +1); il rettangolo è ±0,6 ATR a 4 ore attorno al livello."""
+    h = 0.6 * A['4h']
+    c = [x for x in sopra + sotto if len(x['per_tf']) >= 4 and abs(x['livello'] - prezzo) <= 3 * A['G']]
+    c = sorted(c, key=lambda x: -x['punteggio'] / (1 + abs(x['livello'] - prezzo) / A['G']))[:n]
+    return [dict(livello=x['livello'], da=round(x['livello'] - h, 1), a=round(x['livello'] + h, 1), supporto=x['supporto'], resistenza=x['resistenza']) for x in sorted(c, key=lambda x: -x['livello'])]
+
+def grafico(S, prezzo, sopra, sotto, ID, zone=()):
     liv = sorted(sopra + sotto, key=lambda x: x['livello'])
     ymin = min([x['livello'] for x in liv] + [prezzo]) * 0.985; ymax = max([x['livello'] for x in liv] + [prezzo]) * 1.015
     pannelli = [('Giornaliero · 6 mesi', S['G'][-130:], 0.7), ('4 ore · 3 settimane', S['4h'][-120:], 0.7), ('1 ora · 4 giorni', S['1h'][-92:], 0.7),
@@ -137,6 +145,8 @@ def grafico(S, prezzo, sopra, sotto, ID):
         for sp in ax.spines.values(): sp.set_visible(False)
         ax.grid(axis='y', color='#E3E3DD', lw=0.8, zorder=0)
         ax.axvline(-1, color='#C9C9C2', lw=1.2, zorder=1)                # separatore tra i pannelli
+        for z in zone:                                                   # rettangolo di attenzione: sopra le candele ma trasparente
+            ax.axhspan(z['da'], z['a'], facecolor=ROSSO, alpha=0.16, edgecolor=ROSSO, lw=1.6, zorder=4)
         for x in liv:
             ax.axhline(x['livello'], color='#B8892E', lw=1.1, ls='-', zorder=5)       # linea continua sopra le candele, sottile e netta
         ax.axhline(prezzo, color=BLU, lw=0.9, ls=(0, (1, 2)), zorder=6)    # prezzo: puntinato blu
@@ -151,15 +161,18 @@ def grafico(S, prezzo, sopra, sotto, ID):
         tf = ' '.join(k for k in ('15m', '30m', '1h', '4h', 'G', 'S') if k in x['per_tf'])
         axs[4].annotate(f"{it(x['livello'])}  S{x['supporto']} R{x['resistenza']}\n{tf}", xy=(len(pannelli[4][1]) + 1, x['livello']), xytext=(len(pannelli[4][1]) + 4, y),
                         fontsize=10.5, color=BLU, va='center', annotation_clip=False, arrowprops=dict(arrowstyle='-', color=GRIGIO, lw=0.7))
+    for z in zone:
+        axs[4].annotate('ZONA DI ATTENZIONE', xy=(len(pannelli[4][1]) + 1, z['a']), xytext=(len(pannelli[4][1]) + 4, z['a'] + (ymax - ymin) * 0.012), fontsize=9.5, color=ROSSO, fontweight='bold', annotation_clip=False)
     axs[4].annotate(f'prezzo {it(prezzo)}', xy=(len(pannelli[4][1]) + 1, prezzo), xytext=(len(pannelli[4][1]) + 4, prezzo - (ymax - ymin) * 0.04), fontsize=10.5, color=BLU, fontweight='bold', annotation_clip=False)
-    f.text(0.05, 0.02, 'Riskly News · dati Yahoo Finance (GC=F, 15 min e 1 ora) · livelli osservati dove il prezzo ha già reagito nei due sensi, non segnali', fontsize=11.5, color=GRIGIO)
+    f.text(0.05, 0.02, 'Riskly News · dati Yahoo Finance (GC=F, 15 min e 1 ora) · livelli osservati dove il prezzo ha già reagito nei due sensi, non segnali · rettangolo rosso = zona di particolare attenzione (livello visto su 4+ timeframe e vicino al prezzo)', fontsize=11.5, color=GRIGIO)
     out = os.path.join(COP, f'{ID}-key.jpg'); f.savefig(out, facecolor=CARTA, pil_kwargs={'quality': 90}); plt.close(f)
     o = subprocess.run([sys.executable, os.path.join(QUI, 'carica_copertina.py'), f'{ID}-key'], capture_output=True, text=True)
     url = [l for l in o.stdout.split() if l.startswith('https://')][-1]
-    return f"GRAFICO|{url}|Key level dell'oro: livelli che hanno fatto da supporto e da resistenza su 15m, 30m, 1h, 4h, giornaliero e settimanale (S = reazioni da supporto, R = da resistenza)"
+    return f"GRAFICO|{url}|Key level dell'oro: livelli che hanno fatto da supporto e da resistenza su 15m, 30m, 1h, 4h, giornaliero e settimanale (S = reazioni da supporto, R = da resistenza); il rettangolo rosso segnala la zona di particolare attenzione"
 
 if __name__ == '__main__':
     S, prezzo, A, sopra, sotto = calcola()
     res = dict(prezzo=round(prezzo, 1), atr={k: round(v, 1) for k, v in A.items()}, sopra=sopra, sotto=sotto)
-    if len(sys.argv) > 1: res['riga_corpo'] = grafico(S, prezzo, sopra, sotto, sys.argv[1])
+    zone = attenzione(prezzo, A, sopra, sotto); res['zone_attenzione'] = zone
+    if len(sys.argv) > 1: res['riga_corpo'] = grafico(S, prezzo, sopra, sotto, sys.argv[1], zone)
     print(json.dumps(res, ensure_ascii=False, indent=1))
