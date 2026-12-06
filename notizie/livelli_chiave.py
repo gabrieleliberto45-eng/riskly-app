@@ -126,7 +126,7 @@ def grafico(S, prezzo, sopra, sotto, ID):
     ymin = min([x['livello'] for x in liv] + [prezzo]) * 0.985; ymax = max([x['livello'] for x in liv] + [prezzo]) * 1.015
     pannelli = [('Giornaliero · 6 mesi', S['G'][-130:], 0.7), ('4 ore · 3 settimane', S['4h'][-120:], 0.7), ('1 ora · 4 giorni', S['1h'][-92:], 0.7),
                 ('30 min · 2 giorni', S['30m'][-96:], 0.7), ('15 min · 1 giorno', S['15m'][-92:], 0.7)]
-    f, axs = plt.subplots(1, 5, figsize=(20, 9), dpi=100, sharey=True, gridspec_kw=dict(width_ratios=[1.2, 1, 1, 1, 1], wspace=0.03))
+    f, axs = plt.subplots(1, 5, figsize=(20, 9), dpi=100, sharey=True, gridspec_kw=dict(width_ratios=[1.2, 1, 1, 1, 1], wspace=0.0))
     f.patch.set_facecolor(CARTA)
     f.subplots_adjust(left=0.05, right=0.89, top=0.82, bottom=0.07)
     for ax, (tit, s, w) in zip(axs, pannelli):
@@ -136,10 +136,10 @@ def grafico(S, prezzo, sopra, sotto, ID):
         ax.tick_params(colors=GRIGIO, labelsize=11); ax.set_xticks([])
         for sp in ax.spines.values(): sp.set_visible(False)
         ax.grid(axis='y', color='#E3E3DD', lw=0.8, zorder=0)
+        ax.axvline(-1, color='#C9C9C2', lw=1.2, zorder=1)                # separatore tra i pannelli
         for x in liv:
-            ax.axhspan(x['zona'][0], x['zona'][1], color=ORO, alpha=0.18, lw=0, zorder=1)
-            ax.axhline(x['livello'], color=ORO, lw=1.6, ls='--', zorder=1)
-        ax.axhline(prezzo, color=BLU, lw=1.1, zorder=4)
+            ax.axhline(x['livello'], color='#B8892E', lw=1.1, ls='-', zorder=5)       # linea continua sopra le candele, sottile e netta
+        ax.axhline(prezzo, color=BLU, lw=0.9, ls=(0, (1, 2)), zorder=6)    # prezzo: puntinato blu
     axs[0].yaxis.set_major_formatter(matplotlib.ticker.FuncFormatter(lambda v, p: it(v)))
     f.text(0.05, 0.935, 'Oro (future COMEX) · key level del giorno', fontsize=26, fontweight='bold', color=BLU)
     f.text(0.05, 0.89, 'Livelli che hanno fatto da supporto e da resistenza (S = reazioni da supporto, R = da resistenza) su 15m, 30m, 1h, 4h, giornaliero e settimanale', fontsize=13.5, color=GRIGIO)
