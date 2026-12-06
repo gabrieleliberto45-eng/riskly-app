@@ -1,0 +1,162 @@
+# Key level del giorno per il Setup XAU (Gabriele, 6/12: "key level che hanno reagito sia da supporto che da resistenza nel passato,
+# aggiornati ogni giorno, con un'immagine, presi su diversi timeframe").
+# Dati: future sull'oro COMEX (GC=F, Yahoo) a 1 ora, 2 anni. Da lì si costruiscono 4 ore, giornaliero e settimanale con la stessa serie
+# (le barre giornaliere di Yahoo mescolano le scadenze al cambio di contratto: non si usano).
+# Metodo:
+#  1) candidati = massimi e minimi di svolta (pivot) su 1h, 4h, giornaliero, settimanale; si uniscono quelli vicini (fascia ~0,3 ATR a 4 ore);
+#  2) per ogni livello si contano le REAZIONI su ogni timeframe: la candela tocca la fascia e il prezzo si allontana di almeno 0,6 ATR
+#     senza chiudere oltre il livello. Se arrivava dall'alto è una reazione da SUPPORTO, se arrivava dal basso da RESISTENZA;
+#  3) restano solo i livelli con almeno una reazione di ciascun tipo (hanno fatto da supporto E da resistenza) e almeno 3 reazioni in tutto;
+#  4) punteggio = reazioni pesate per timeframe (1h 1, 4h 2, giorno 4, settimana 8).
+# uso: python3 notizie/livelli_chiave.py [ID]  → stampa JSON; con ID crea e carica ID-key.jpg e stampa la riga GRAFICO per il corpo.
+# Livelli osservati, non segnali. Richiede matplotlib (se manca lo installa).
+import datetime as dt, json, os, subprocess, sys, urllib.request
+try:
+    import matplotlib; matplotlib.use('Agg')
+except ImportError:
+    subprocess.run([sys.executable, '-m', 'pip', 'install', '-q', 'matplotlib'], check=False)
+    import matplotlib; matplotlib.use('Agg')
+import matplotlib.pyplot as plt
+
+CARTA, BLU, ORO, GRIGIO, VERDE, ROSSO = '#F6F6F3', '#12263F', '#D4AE5A', '#8A8F94', '#2E7D5B', '#C8553D'
+PESO = {'1h': 1, '4h': 2, 'G': 4, 'S': 8}
+QUI = os.path.dirname(os.path.abspath(__file__)); COP = os.path.join(QUI, '..', 'nuovo', 'news', 'copertine')
+UTC = dt.timezone.utc
+
+def scarica():
+    u = 'https://query1.finance.yahoo.com/v8/finance/chart/GC=F?interval=1h&range=2y'
+    r = json.load(urllib.request.urlopen(urllib.request.Request(u, headers={'User-Agent': 'Mozilla/5.0'}), timeout=60))['chart']['result'][0]
+    q = r['indicators']['quote'][0]
+    return [dict(t=t, o=o, h=h, l=l, c=c) for t, o, h, l, c in zip(r['timestamp'], q['open'], q['high'], q['low'], q['close']) if None not in (o, h, l, c)]
+
+def aggrega(barre, chiave):
+    out, k0 = [], None
+    for b in barre:
+        k = chiave(b['t'])
+        if k != k0:
+            out.append(dict(t=b['t'], o=b['o'], h=b['h'], l=b['l'], c=b['c'])); k0 = k
+        else:
+            x = out[-1]; x['h'] = max(x['h'], b['h']); x['l'] = min(x['l'], b['l']); x['c'] = b['c']
+    return out
+
+def giorno(t): return (dt.datetime.fromtimestamp(t, UTC) + dt.timedelta(hours=2)).date()   # le sessioni iniziano la sera prima
+def serie(barre):
+    s4 = aggrega(barre, lambda t: int((t - 82800) // 14400))
+    sg = aggrega(barre, giorno)
+    sw = aggrega(barre, lambda t: giorno(t).isocalendar()[:2])
+    return {'1h': barre, '4h': s4, 'G': sg, 'S': sw}
+
+def atr(s, n=14):
+    r = [b['h'] - b['l'] for b in s[-n:]]
+    return sum(r) / len(r)
+
+def pivot(s, n):
+    out = []
+    for i in range(n, len(s) - n):
+        w = s[i - n:i + n + 1]
+        if s[i]['h'] == max(b['h'] for b in w): out.append(s[i]['h'])
+        if s[i]['l'] == min(b['l'] for b in w): out.append(s[i]['l'])
+    return out
+
+def reazioni(s, L, a, m=3, k=0.6):
+    """conta reazioni da supporto e da resistenza al livello L sulla serie s (a = ATR della serie)."""
+    tol = 0.25 * a; sup = res = 0; ultime = []; i = 3
+    while i < len(s) - m:
+        b = s[i]
+        if b['l'] <= L + tol and b['h'] >= L - tol:
+            prima = sum(x['c'] for x in s[i - 3:i]) / 3
+            nxt = s[i + 1:i + 1 + m]
+            if prima > L + tol and b['c'] >= L - tol and max(x['h'] for x in nxt) >= L + k * a:
+                sup += 1; ultime.append(b['t']); i += m + 1; continue
+            if prima < L - tol and b['c'] <= L + tol and min(x['l'] for x in nxt) <= L - k * a:
+                res += 1; ultime.append(b['t']); i += m + 1; continue
+        i += 1
+    return sup, res, (max(ultime) if ultime else None)
+
+def calcola():
+    S = serie(scarica())
+    prezzo = S['1h'][-1]['c']
+    finestra = {'1h': 1440, '4h': 1440, 'G': 520, 'S': 110}      # barre considerate (≈ 60 giorni, 240 giorni, 2 anni, 2 anni)
+    pivn = {'1h': 6, '4h': 4, 'G': 3, 'S': 2}
+    A = {tf: atr(S[tf]) for tf in S}
+    cand = []
+    for tf in S:
+        cand += pivot(S[tf][-finestra[tf]:], pivn[tf])
+    cand = sorted(x for x in cand if abs(x - prezzo) / prezzo < 0.12)
+    tol = 0.3 * A['4h']; cluster = []
+    for x in cand:
+        if cluster and x - cluster[-1][-1] <= tol: cluster[-1].append(x)
+        else: cluster.append([x])
+    livelli = []
+    for c in cluster:
+        L = sorted(c)[len(c) // 2]; rt = {}; sup = res = 0; punti = 0; ult = None
+        for tf in S:
+            s, r, u = reazioni(S[tf][-finestra[tf]:], L, A[tf])
+            rt[tf] = (s, r); sup += s; res += r; punti += PESO[tf] * (s + r)
+            if u and (ult is None or u > ult): ult = u
+        if sup >= 1 and res >= 1 and sup + res >= 3:
+            livelli.append(dict(livello=round(L, 1), zona=[round(L - tol / 2, 1), round(L + tol / 2, 1)], supporto=sup, resistenza=res, punteggio=punti,
+                                per_tf={tf: list(v) for tf, v in rt.items() if sum(v)}, ultima_reazione=dt.datetime.fromtimestamp(ult, UTC).strftime('%d/%m/%Y') if ult else None))
+    sopra = sorted([x for x in livelli if x['livello'] > prezzo], key=lambda x: x['livello'])
+    sotto = sorted([x for x in livelli if x['livello'] <= prezzo], key=lambda x: -x['livello'])
+    def migliori(lst, n=4):            # i più vicini tra quelli con punteggio sopra la mediana, in ordine di prezzo
+        if not lst: return []
+        soglia = sorted(x['punteggio'] for x in lst)[len(lst) // 3]
+        sc = [x for x in lst if x['punteggio'] >= soglia]
+        out = []
+        for x in sc:                    # due livelli a meno di 40 dollari: resta quello col punteggio più alto
+            if out and abs(x['livello'] - out[-1]['livello']) < 40:
+                if x['punteggio'] > out[-1]['punteggio']: out[-1] = x
+            else: out.append(x)
+        return out[:n]
+    return S, prezzo, A, migliori(sopra), migliori(sotto)
+
+def it(x): return f'{x:,.0f}'.replace(',', '.')
+
+def candele(ax, s, larg):
+    for i, b in enumerate(s):
+        col = VERDE if b['c'] >= b['o'] else ROSSO
+        ax.vlines(i, b['l'], b['h'], color=col, lw=0.9, zorder=2)
+        ax.bar(i, abs(b['c'] - b['o']) or 0.5, bottom=min(b['o'], b['c']), width=larg, color=col, zorder=3)
+
+def grafico(S, prezzo, sopra, sotto, ID):
+    liv = sorted(sopra + sotto, key=lambda x: x['livello'])
+    ymin = min([x['livello'] for x in liv] + [prezzo]) * 0.985; ymax = max([x['livello'] for x in liv] + [prezzo]) * 1.015
+    pannelli = [('Giornaliero · ultimi 6 mesi', S['G'][-130:], 0.7), ('4 ore · ultime 3 settimane', S['4h'][-120:], 0.7), ('1 ora · ultimi 4 giorni', S['1h'][-92:], 0.7)]
+    f, axs = plt.subplots(1, 3, figsize=(16, 9), dpi=100, sharey=True, gridspec_kw=dict(width_ratios=[1.25, 1, 1], wspace=0.03))
+    f.patch.set_facecolor(CARTA)
+    f.subplots_adjust(left=0.06, right=0.86, top=0.82, bottom=0.07)
+    for ax, (tit, s, w) in zip(axs, pannelli):
+        ax.set_facecolor(CARTA); candele(ax, s, w)
+        ax.set_xlim(-1, len(s) + 1); ax.set_ylim(ymin, ymax)
+        ax.set_title(tit, fontsize=13, color=GRIGIO, loc='left', pad=8)
+        ax.tick_params(colors=GRIGIO, labelsize=11); ax.set_xticks([])
+        for sp in ax.spines.values(): sp.set_visible(False)
+        ax.grid(axis='y', color='#E3E3DD', lw=0.8, zorder=0)
+        for x in liv:
+            ax.axhspan(x['zona'][0], x['zona'][1], color=ORO, alpha=0.18, lw=0, zorder=1)
+            ax.axhline(x['livello'], color=ORO, lw=1.6, ls='--', zorder=1)
+        ax.axhline(prezzo, color=BLU, lw=1.1, zorder=4)
+    axs[0].yaxis.set_major_formatter(matplotlib.ticker.FuncFormatter(lambda v, p: it(v)))
+    f.text(0.06, 0.935, 'Oro (future COMEX) · key level del giorno', fontsize=26, fontweight='bold', color=BLU)
+    f.text(0.06, 0.89, 'Livelli che hanno fatto da supporto e da resistenza (S = reazioni da supporto, R = da resistenza) su 1h, 4h, giornaliero e settimanale', fontsize=13.5, color=GRIGIO)
+    ys = []
+    for x in sorted(liv, key=lambda z: -z['livello']):                 # etichette a destra, evitando che si sovrappongano
+        y = x['livello']
+        if ys and ys[-1] - y < (ymax - ymin) * 0.05: y = ys[-1] - (ymax - ymin) * 0.05
+        ys.append(y)
+        tf = ' '.join({'1h': '1h', '4h': '4h', 'G': 'G', 'S': 'S'}[k] for k in ('1h', '4h', 'G', 'S') if k in x['per_tf'])
+        axs[2].annotate(f"{it(x['livello'])}  S{x['supporto']} R{x['resistenza']}\n{tf}", xy=(len(S['1h'][-92:]) + 1, x['livello']), xytext=(len(S['1h'][-92:]) + 4, y),
+                        fontsize=11.5, color=BLU, va='center', annotation_clip=False, arrowprops=dict(arrowstyle='-', color=GRIGIO, lw=0.7))
+    axs[2].annotate(f'prezzo {it(prezzo)}', xy=(len(S['1h'][-92:]) + 1, prezzo), xytext=(len(S['1h'][-92:]) + 4, prezzo + (ymax - ymin) * 0.018), fontsize=11.5, color=BLU, fontweight='bold', annotation_clip=False)
+    f.text(0.06, 0.02, 'Riskly News · dati Yahoo Finance (GC=F, 1 ora) · livelli osservati dove il prezzo ha già reagito nei due sensi, non segnali', fontsize=11.5, color=GRIGIO)
+    out = os.path.join(COP, f'{ID}-key.jpg'); f.savefig(out, facecolor=CARTA, pil_kwargs={'quality': 90}); plt.close(f)
+    o = subprocess.run([sys.executable, os.path.join(QUI, 'carica_copertina.py'), f'{ID}-key'], capture_output=True, text=True)
+    url = [l for l in o.stdout.split() if l.startswith('https://')][-1]
+    return f"GRAFICO|{url}|Key level dell'oro: livelli che hanno fatto da supporto e da resistenza su 1h, 4h, giornaliero e settimanale (S = reazioni da supporto, R = da resistenza)"
+
+if __name__ == '__main__':
+    S, prezzo, A, sopra, sotto = calcola()
+    res = dict(prezzo=round(prezzo, 1), atr={k: round(v, 1) for k, v in A.items()}, sopra=sopra, sotto=sotto)
+    if len(sys.argv) > 1: res['riga_corpo'] = grafico(S, prezzo, sopra, sotto, sys.argv[1])
+    print(json.dumps(res, ensure_ascii=False, indent=1))
