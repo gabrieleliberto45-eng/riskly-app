@@ -19,12 +19,12 @@ except ImportError:
 import matplotlib.pyplot as plt
 
 CARTA, BLU, ORO, GRIGIO, VERDE, ROSSO = '#F6F6F3', '#12263F', '#D4AE5A', '#8A8F94', '#2E7D5B', '#C8553D'
-PESO = {'1h': 1, '4h': 2, 'G': 4, 'S': 8}
+PESO = {'15m': 0.5, '30m': 0.75, '1h': 1, '4h': 2, 'G': 4, 'S': 8}
 QUI = os.path.dirname(os.path.abspath(__file__)); COP = os.path.join(QUI, '..', 'nuovo', 'news', 'copertine')
 UTC = dt.timezone.utc
 
-def scarica():
-    u = 'https://query1.finance.yahoo.com/v8/finance/chart/GC=F?interval=1h&range=2y'
+def scarica(iv='1h', rng='2y'):
+    u = f'https://query1.finance.yahoo.com/v8/finance/chart/GC=F?interval={iv}&range={rng}'
     r = json.load(urllib.request.urlopen(urllib.request.Request(u, headers={'User-Agent': 'Mozilla/5.0'}), timeout=60))['chart']['result'][0]
     q = r['indicators']['quote'][0]
     return [dict(t=t, o=o, h=h, l=l, c=c) for t, o, h, l, c in zip(r['timestamp'], q['open'], q['high'], q['low'], q['close']) if None not in (o, h, l, c)]
@@ -44,7 +44,9 @@ def serie(barre):
     s4 = aggrega(barre, lambda t: int((t - 82800) // 14400))
     sg = aggrega(barre, giorno)
     sw = aggrega(barre, lambda t: giorno(t).isocalendar()[:2])
-    return {'1h': barre, '4h': s4, 'G': sg, 'S': sw}
+    b15 = scarica('15m', '60d')                       # 15 minuti: Yahoo ne dà al massimo 60 giorni; i 30 minuti si ricavano da questi
+    s30 = aggrega(b15, lambda t: int(t // 1800))
+    return {'15m': b15, '30m': s30, '1h': barre, '4h': s4, 'G': sg, 'S': sw}
 
 def atr(s, n=14):
     r = [b['h'] - b['l'] for b in s[-n:]]
@@ -76,8 +78,8 @@ def reazioni(s, L, a, m=3, k=0.6):
 def calcola():
     S = serie(scarica())
     prezzo = S['1h'][-1]['c']
-    finestra = {'1h': 1440, '4h': 1440, 'G': 520, 'S': 110}      # barre considerate (≈ 60 giorni, 240 giorni, 2 anni, 2 anni)
-    pivn = {'1h': 6, '4h': 4, 'G': 3, 'S': 2}
+    finestra = {'15m': 1500, '30m': 1500, '1h': 1440, '4h': 1440, 'G': 520, 'S': 110}      # barre considerate (≈ 60 giorni, 240 giorni, 2 anni, 2 anni)
+    pivn = {'15m': 8, '30m': 6, '1h': 6, '4h': 4, 'G': 3, 'S': 2}
     A = {tf: atr(S[tf]) for tf in S}
     cand = []
     for tf in S:
@@ -122,10 +124,11 @@ def candele(ax, s, larg):
 def grafico(S, prezzo, sopra, sotto, ID):
     liv = sorted(sopra + sotto, key=lambda x: x['livello'])
     ymin = min([x['livello'] for x in liv] + [prezzo]) * 0.985; ymax = max([x['livello'] for x in liv] + [prezzo]) * 1.015
-    pannelli = [('Giornaliero · ultimi 6 mesi', S['G'][-130:], 0.7), ('4 ore · ultime 3 settimane', S['4h'][-120:], 0.7), ('1 ora · ultimi 4 giorni', S['1h'][-92:], 0.7)]
-    f, axs = plt.subplots(1, 3, figsize=(16, 9), dpi=100, sharey=True, gridspec_kw=dict(width_ratios=[1.25, 1, 1], wspace=0.03))
+    pannelli = [('Giornaliero · 6 mesi', S['G'][-130:], 0.7), ('4 ore · 3 settimane', S['4h'][-120:], 0.7), ('1 ora · 4 giorni', S['1h'][-92:], 0.7),
+                ('30 min · 2 giorni', S['30m'][-96:], 0.7), ('15 min · 1 giorno', S['15m'][-92:], 0.7)]
+    f, axs = plt.subplots(1, 5, figsize=(20, 9), dpi=100, sharey=True, gridspec_kw=dict(width_ratios=[1.2, 1, 1, 1, 1], wspace=0.03))
     f.patch.set_facecolor(CARTA)
-    f.subplots_adjust(left=0.06, right=0.86, top=0.82, bottom=0.07)
+    f.subplots_adjust(left=0.05, right=0.89, top=0.82, bottom=0.07)
     for ax, (tit, s, w) in zip(axs, pannelli):
         ax.set_facecolor(CARTA); candele(ax, s, w)
         ax.set_xlim(-1, len(s) + 1); ax.set_ylim(ymin, ymax)
@@ -138,22 +141,22 @@ def grafico(S, prezzo, sopra, sotto, ID):
             ax.axhline(x['livello'], color=ORO, lw=1.6, ls='--', zorder=1)
         ax.axhline(prezzo, color=BLU, lw=1.1, zorder=4)
     axs[0].yaxis.set_major_formatter(matplotlib.ticker.FuncFormatter(lambda v, p: it(v)))
-    f.text(0.06, 0.935, 'Oro (future COMEX) · key level del giorno', fontsize=26, fontweight='bold', color=BLU)
-    f.text(0.06, 0.89, 'Livelli che hanno fatto da supporto e da resistenza (S = reazioni da supporto, R = da resistenza) su 1h, 4h, giornaliero e settimanale', fontsize=13.5, color=GRIGIO)
+    f.text(0.05, 0.935, 'Oro (future COMEX) · key level del giorno', fontsize=26, fontweight='bold', color=BLU)
+    f.text(0.05, 0.89, 'Livelli che hanno fatto da supporto e da resistenza (S = reazioni da supporto, R = da resistenza) su 15m, 30m, 1h, 4h, giornaliero e settimanale', fontsize=13.5, color=GRIGIO)
     ys = []
     for x in sorted(liv, key=lambda z: -z['livello']):                 # etichette a destra, evitando che si sovrappongano
         y = x['livello']
         if ys and ys[-1] - y < (ymax - ymin) * 0.05: y = ys[-1] - (ymax - ymin) * 0.05
         ys.append(y)
-        tf = ' '.join({'1h': '1h', '4h': '4h', 'G': 'G', 'S': 'S'}[k] for k in ('1h', '4h', 'G', 'S') if k in x['per_tf'])
-        axs[2].annotate(f"{it(x['livello'])}  S{x['supporto']} R{x['resistenza']}\n{tf}", xy=(len(S['1h'][-92:]) + 1, x['livello']), xytext=(len(S['1h'][-92:]) + 4, y),
-                        fontsize=11.5, color=BLU, va='center', annotation_clip=False, arrowprops=dict(arrowstyle='-', color=GRIGIO, lw=0.7))
-    axs[2].annotate(f'prezzo {it(prezzo)}', xy=(len(S['1h'][-92:]) + 1, prezzo), xytext=(len(S['1h'][-92:]) + 4, prezzo + (ymax - ymin) * 0.018), fontsize=11.5, color=BLU, fontweight='bold', annotation_clip=False)
-    f.text(0.06, 0.02, 'Riskly News · dati Yahoo Finance (GC=F, 1 ora) · livelli osservati dove il prezzo ha già reagito nei due sensi, non segnali', fontsize=11.5, color=GRIGIO)
+        tf = ' '.join(k for k in ('15m', '30m', '1h', '4h', 'G', 'S') if k in x['per_tf'])
+        axs[4].annotate(f"{it(x['livello'])}  S{x['supporto']} R{x['resistenza']}\n{tf}", xy=(len(pannelli[4][1]) + 1, x['livello']), xytext=(len(pannelli[4][1]) + 4, y),
+                        fontsize=10.5, color=BLU, va='center', annotation_clip=False, arrowprops=dict(arrowstyle='-', color=GRIGIO, lw=0.7))
+    axs[4].annotate(f'prezzo {it(prezzo)}', xy=(len(pannelli[4][1]) + 1, prezzo), xytext=(len(pannelli[4][1]) + 4, prezzo - (ymax - ymin) * 0.04), fontsize=10.5, color=BLU, fontweight='bold', annotation_clip=False)
+    f.text(0.05, 0.02, 'Riskly News · dati Yahoo Finance (GC=F, 15 min e 1 ora) · livelli osservati dove il prezzo ha già reagito nei due sensi, non segnali', fontsize=11.5, color=GRIGIO)
     out = os.path.join(COP, f'{ID}-key.jpg'); f.savefig(out, facecolor=CARTA, pil_kwargs={'quality': 90}); plt.close(f)
     o = subprocess.run([sys.executable, os.path.join(QUI, 'carica_copertina.py'), f'{ID}-key'], capture_output=True, text=True)
     url = [l for l in o.stdout.split() if l.startswith('https://')][-1]
-    return f"GRAFICO|{url}|Key level dell'oro: livelli che hanno fatto da supporto e da resistenza su 1h, 4h, giornaliero e settimanale (S = reazioni da supporto, R = da resistenza)"
+    return f"GRAFICO|{url}|Key level dell'oro: livelli che hanno fatto da supporto e da resistenza su 15m, 30m, 1h, 4h, giornaliero e settimanale (S = reazioni da supporto, R = da resistenza)"
 
 if __name__ == '__main__':
     S, prezzo, A, sopra, sotto = calcola()
