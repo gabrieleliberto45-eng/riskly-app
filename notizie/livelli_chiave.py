@@ -105,7 +105,7 @@ def calcola():
     def migliori(lst, n=4):            # i più vicini tra quelli con punteggio sopra la mediana, in ordine di prezzo
         if not lst: return []
         soglia = sorted(x['punteggio'] for x in lst)[len(lst) // 3]
-        sc = [x for x in lst if x['punteggio'] >= soglia]
+        sc = [x for x in lst if x['punteggio'] >= soglia or abs(x['livello'] - prezzo) <= 3 * A['G']]     # i livelli vicini al prezzo restano sempre
         out = []
         for x in sc:                    # due livelli a meno di 40 dollari: resta quello col punteggio più alto
             if out and abs(x['livello'] - out[-1]['livello']) < 40:
