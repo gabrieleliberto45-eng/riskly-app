@@ -1,0 +1,128 @@
+<!doctype html><html lang="it"><head><meta charset="utf-8"><style>
+@font-face{font-family:'Archivo';src:url(archivo.woff2) format('woff2');font-weight:100 900;font-stretch:62% 125%}
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--carta:#F7F4EA;--griglia:rgba(52,96,170,.16);--blu:#1F4FD8;--rosso:#E0312B;--verde:#1E9E4F;--inchiostro:#16181F;--evid:#FFE45C}
+body{background:#222}
+#s{position:relative;width:1080px;height:1920px;overflow:hidden;font-family:'Archivo',sans-serif;color:var(--inchiostro);
+ background-color:var(--carta);background-image:linear-gradient(var(--griglia) 2px,transparent 2px),linear-gradient(90deg,var(--griglia) 2px,transparent 2px);background-size:54px 54px}
+#s::before{content:"";position:absolute;left:96px;top:0;bottom:0;width:4px;background:rgba(224,49,43,.35)}
+.abs{position:absolute}
+.t{position:absolute;left:0;right:0;text-align:center;font-weight:800;font-stretch:84%;letter-spacing:-.01em;line-height:1.02}
+.ev{background:linear-gradient(transparent 55%,var(--evid) 55%,var(--evid) 92%,transparent 92%);padding:0 10px}
+.card{position:absolute;left:90px;right:90px;background:#fff;border:6px solid var(--inchiostro);border-radius:34px;box-shadow:10px 12px 0 rgba(22,24,31,.9)}
+.lab{position:absolute;left:44px;top:30px;font:800 46px 'Archivo';font-stretch:84%;letter-spacing:.01em}
+.sub{position:absolute;left:44px;top:92px;font:600 34px 'Archivo';opacity:.7}
+.bal{position:absolute;right:46px;top:46px;font:900 112px 'Archivo';font-stretch:80%;letter-spacing:-.02em}
+.barra{position:absolute;left:44px;right:44px;bottom:38px;height:34px;border:5px solid var(--inchiostro);border-radius:20px;background:#eee;overflow:hidden}
+.barra i{display:block;height:100%}
+.chip{position:absolute;left:50%;transform:translateX(-50%);padding:14px 36px;border:6px solid var(--rosso);border-radius:24px;background:#fff;color:var(--rosso);font:900 56px 'Archivo';font-stretch:84%}
+.foot{position:absolute;left:0;right:0;bottom:52px;text-align:center;font:600 30px 'Archivo';opacity:.65}
+svg{position:absolute}
+</style></head><body><div id="s"></div>
+<script>
+const W=1080,H=1920,$=id=>document.getElementById(id),S=$('s');
+const cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)), ease=x=>x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2, lerp=(a,b,k)=>a+(b-a)*k;
+const it=n=>String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g,'.');
+const fade=(t,a,b)=>cl((t-a)/(b-a));          // 0→1 tra a e b
+function faccia(cx,cy,r,col,mood,pulse=1){      // mood: 0 sereno 1 incerto 2 triste 3 preoccupato 4 panico 5 k.o.
+  const eye=(x)=> mood>=5 ? `<path d="M${x-14} ${cy-24}l28 28M${x+14} ${cy-24}l-28 28" stroke="#16181F" stroke-width="7" stroke-linecap="round"/>`
+                          : `<circle cx="${x}" cy="${cy-12}" r="${mood==4?13:9}" fill="#16181F"/>`;
+  const my=[26,12,-8,-14,-30,-30][mood], mw=[34,30,28,28,22,26][mood];
+  const mouth= mood==4 ? `<ellipse cx="${cx}" cy="${cy+34}" rx="18" ry="24" fill="#16181F"/>` :
+     `<path d="M${cx-mw} ${cy+34} Q${cx} ${cy+34+my} ${cx+mw} ${cy+34}" stroke="#16181F" stroke-width="8" fill="none" stroke-linecap="round"/>`;
+  const sweat = mood>=3&&mood<5 ? `<path d="M${cx+r-18} ${cy-r+34} q16 26 0 40 q-16 -14 0 -40z" fill="#5BB6FF" stroke="#16181F" stroke-width="4"/>`:'';
+  return `<g transform="translate(${cx} ${cy}) scale(${pulse}) translate(${-cx} ${-cy})"><circle cx="${cx}" cy="${cy}" r="${r}" fill="${col}" stroke="#16181F" stroke-width="7"/>${eye(cx-30)}${eye(cx+30)}${mouth}${sweat}</g>`;
+}
+const SCENE={};
+/* ───────── SCENA A · DUE CONTI ───────── */
+SCENE.due={dur:13,
+ setup(){S.innerHTML=`
+  <div class="t" id="h1" style="top:130px;font-size:104px"></div><div class="t" id="h2" style="top:262px;font-size:104px"></div>
+  <div class="card" id="cM" style="top:470px;height:430px"><div class="lab" style="color:var(--blu)">METODO</div><div class="sub">rischia l’1% a operazione</div><div class="bal" id="bM"></div><svg id="fM" width="260" height="260" style="left:30px;top:150px"></svg><div class="barra"><i id="rM" style="background:var(--blu)"></i></div></div>
+  <div class="card" id="cI" style="top:1000px;height:430px"><div class="lab" style="color:var(--rosso)">ISTINTO</div><div class="sub">rischia il 10% a operazione</div><div class="bal" id="bI"></div><svg id="fI" width="260" height="260" style="left:30px;top:150px"></svg><div class="barra"><i id="rI" style="background:var(--rosso)"></i></div></div>
+  <div class="chip" id="chip" style="top:918px;opacity:0"></div>
+  <div class="abs" id="fin" style="left:90px;right:90px;top:1490px;height:300px;opacity:0"></div>
+  <div class="foot">Esempio illustrativo · non è consulenza finanziaria · riskly.trade</div>`;},
+ draw(t){
+  const M=[10000,9900,9801,9703,9606,9510], I=[10000,9000,8100,7290,6561,5905], E=[2,3.2,4.4,5.6,6.8];
+  let k=0; E.forEach(e=>{if(t>=e)k++;});
+  const p=(i)=>{ if(i==0) return 0; const e=E[i-1]; return ease(cl((t-e)/.5)); };
+  const val=(A)=>{ const kk=Math.min(k,5); if(kk==0) return A[0]; const pr=ease(cl((t-E[kk-1])/.5)); return lerp(A[kk-1],A[kk],pr); };
+  const vm=val(M), vi=val(I);
+  $('bM').textContent=it(vm)+' €'; $('bI').textContent=it(vi)+' €';
+  $('rM').style.width=(vm/10000*100)+'%'; $('rI').style.width=(vi/10000*100)+'%';
+  const pul=(i)=> k>0 && t-E[k-1]<.35 ? 1+.08*Math.sin((t-E[k-1])/.35*Math.PI) : 1;
+  $('fM').innerHTML=faccia(130,130,100,'#BFD2FF',0,pul());
+  $('fI').innerHTML=faccia(130,130,100,'#FFC2BE',[0,1,2,3,4,5][Math.min(k,5)],pul());
+  $('h1').innerHTML = t<2 ? '<span class="ev">STESSO CONTO.</span>' : '<span class="ev">5 PERDITE DI FILA</span>';
+  $('h2').innerHTML = t<2 ? 'STESSA STRATEGIA.' : (k<5?`PERDITA ${k} DI 5`:'FINE.');
+  $('h1').style.opacity=$('h2').style.opacity=cl(1-(t-12.4)/.5);
+  const c=$('chip'); const dt=k>0? t-E[k-1]:9; c.textContent=`PERDITA ${k}/5`; c.style.opacity=dt<.9? (dt<.1?dt/.1:1-fade(dt,.6,.9)) :0;
+  const f=$('fin'); const tf=fade(t,8.2,8.6), tg=fade(t,10.6,11);
+  if(t>=8.2){ f.style.opacity= t<10.6? tf : (t<12.4? 1 : cl(1-(t-12.4)/.5));
+    f.innerHTML = t<10.6 ? `<div class="t" style="top:0;font-size:60px">PER TORNARE IN PARI SERVE</div>
+      <div class="t" style="top:96px;font-size:92px;color:var(--blu)">METODO +5,2%</div>
+      <div class="t" style="top:204px;font-size:92px;color:var(--rosso)">ISTINTO +69%</div>`
+      : `<div class="t" style="top:0;font-size:70px"><span class="ev">UN SOLO NUMERO CAMBIA:</span></div><div class="t" style="top:120px;font-size:120px;color:var(--blu)">IL RISCHIO</div>`;
+  } else f.style.opacity=0;
+  S.style.opacity=t<.3? .0+t/.3 : 1;
+ },
+ sfx:[[2,'thud'],[3.2,'thud'],[4.4,'thud'],[5.6,'thud'],[6.8,'thud'],[8.2,'ding'],[10.6,'tick']]};
+/* ───────── SCENA B · DILEMMA ───────── */
+SCENE.dilemma={dur:11,
+ setup(){S.innerHTML=`
+  <div class="t" style="top:150px;font-size:60px;letter-spacing:.06em"><span class="ev">DILEMMA DEL TRADER</span></div>
+  <div class="t" style="top:270px;font-size:112px">QUALE CONTO<br>SOPRAVVIVE?</div>
+  <div class="card" id="cA" style="top:640px;height:440px"><div class="lab" style="color:var(--blu);font-size:64px">A</div>
+    <div class="t" style="top:130px;font-size:64px;padding:0 40px">VINCI 9 VOLTE SU 10</div><div class="t" style="top:240px;font-size:46px;font-weight:600;padding:0 50px;opacity:.8">ma ogni perdita costa 10 volte un guadagno</div><div class="t" id="rA" style="top:330px;font-size:70px;color:var(--rosso);opacity:0"></div></div>
+  <div class="card" id="cB" style="top:1130px;height:440px"><div class="lab" style="color:var(--blu);font-size:64px">B</div>
+    <div class="t" style="top:130px;font-size:64px;padding:0 40px">VINCI 4 VOLTE SU 10</div><div class="t" style="top:240px;font-size:46px;font-weight:600;padding:0 50px;opacity:.8">ma ogni guadagno vale 3 volte una perdita</div><div class="t" id="rB" style="top:330px;font-size:70px;color:var(--verde);opacity:0"></div></div>
+  <div class="t" id="cd" style="top:1585px;font-size:120px"></div>
+  <div class="foot">R = quanto rischi in una singola operazione · riskly.trade</div>`;},
+ draw(t){
+  $('cA').style.opacity=fade(t,.2,.6); $('cB').style.opacity=fade(t,.6,1);
+  $('cA').style.transform=`translateY(${(1-fade(t,.2,.6))*40}px)`; $('cB').style.transform=`translateY(${(1-fade(t,.6,1))*40}px)`;
+  const cd=$('cd');
+  if(t<4.4){cd.innerHTML='<span class="ev" style="font-size:64px">Scrivi A o B nei commenti</span>';}
+  else if(t<7.4){const n=3-Math.floor(t-4.4); cd.innerHTML=`<span style="color:var(--rosso)">${n}</span>`;}
+  else if(t<9.4){cd.innerHTML='<span style="font-size:64px">Vince <b style="color:var(--verde)">B</b>.</span>';}
+  else {cd.innerHTML='<span class="ev" style="font-size:52px;line-height:1.25">Conta quanto guadagni quando vinci,<br>non quante volte vinci.</span>';}
+  const r=t>=7.4; const A=$('rA'),B=$('rB'); A.style.opacity=B.style.opacity=r?fade(t,7.4,7.8):0;
+  A.textContent='−0,1R a operazione'; B.textContent='+0,6R a operazione';
+  $('cB').style.background= r? '#E8F7EE':'#fff'; $('cA').style.background= r? '#FDECEA':'#fff';
+  S.style.opacity=t>10.5?cl(1-(t-10.5)/.5):1;
+ },
+ sfx:[[4.4,'tick'],[5.4,'tick'],[6.4,'tick'],[7.4,'ding']]};
+/* ───────── SCENA C · CAPITA A TUTTI ───────── */
+SCENE.capita={dur:10,
+ setup(){S.innerHTML=`
+  <div class="t" style="top:150px;font-size:98px">IL PREZZO,<br><span class="ev">1 PIP DOPO</span><br>IL MIO STOP.</div>
+  <svg id="ch" width="1080" height="1000" style="left:0;top:560px"></svg>
+  <svg id="fc" width="300" height="300" style="left:90px;top:1510px"></svg>
+  <div class="t" id="cap" style="top:1540px;left:380px;right:60px;text-align:left;font-size:66px"></div>
+  <div class="foot">Esempio illustrativo · non è consulenza finanziaria · riskly.trade</div>`;},
+ draw(t){
+  const P=[[0,490],[.8,530],[1.4,510],[2.2,620],[2.7,600],[3.0,700],[3.25,640],[3.8,570],[4.5,500],[5.2,340],[6.0,180],[6.6,140]]; // y relativo all'svg
+  const yAt=(tt)=>{ for(let i=1;i<P.length;i++){ if(tt<=P[i][0]){ const a=P[i-1],b=P[i],k=ease((tt-a[0])/(b[0]-a[0])); return lerp(a[1],b[1],k);} } return P[P.length-1][1]; };
+  const X=(tt)=>100+tt/6.8*860;
+  let d=''; const tt=Math.min(t,6.6);
+  for(let s=0;s<=tt+.001;s+=.05){ d+=(s==0?'M':'L')+X(s).toFixed(1)+' '+yAt(s).toFixed(1)+' '; }
+  const hy=yAt(tt), hx=X(tt);
+  const stopY=690, targY=170, entrY=490;
+  const stampa= t>=3.0 ? `<g transform="translate(560 790) rotate(-8)" opacity="${fade(t,3.0,3.15)*(t<6?1:cl(1-(t-6)/.4))}"><rect x="-190" y="-48" width="380" height="96" rx="14" fill="#fff" stroke="#E0312B" stroke-width="8"/><text x="0" y="22" text-anchor="middle" font-family="Archivo" font-weight="900" font-size="60" fill="#E0312B">STOP PRESO</text></g>`:'';
+  $('ch').innerHTML=`<line x1="60" x2="1020" y1="${stopY}" y2="${stopY}" stroke="#E0312B" stroke-width="7" stroke-dasharray="22 16"/><text x="64" y="${stopY+50}" font-family="Archivo" font-weight="900" font-size="44" fill="#E0312B">STOP</text>
+   <line x1="60" x2="1020" y1="${targY}" y2="${targY}" stroke="#1E9E4F" stroke-width="7" stroke-dasharray="22 16"/><text x="64" y="${targY-18}" font-family="Archivo" font-weight="900" font-size="44" fill="#1E9E4F">TARGET</text>
+   <line x1="60" x2="1020" y1="${entrY}" y2="${entrY}" stroke="#1F4FD8" stroke-width="5" stroke-dasharray="6 14"/><text x="64" y="${entrY-16}" font-family="Archivo" font-weight="900" font-size="38" fill="#1F4FD8">ENTRATA</text>
+   <path d="${d}" fill="none" stroke="#16181F" stroke-width="12" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${hx}" cy="${hy}" r="17" fill="${t>=3&&t<3.6?'#E0312B':'#16181F'}"/>${stampa}`;
+  const mood = t<3?1: (t<6?5:5);
+  $('fc').innerHTML=faccia(150,150,110,'#FFC2BE',t<2.6?0:(t<3?3:5), t>=3&&t<3.3?1.08:1);
+  const cap=$('cap');
+  cap.innerHTML = t<6.6? '' : (t<8.4? '<span class="ev">Capita a tutti.</span>' : 'Per questo si rischia <span class="ev">poco.</span>');
+  cap.style.opacity=t<6.6?0:cl(1-(t-9.5)/.5);
+  S.style.opacity=t>9.5?cl(1-(t-9.5)/.5):(t<.3?t/.3:1);
+ },
+ sfx:[[3.0,'thud'],[6.6,'ding']]};
+window.vai=(nome)=>{window.SC=SCENE[nome];SC.setup();return SC.dur;};
+window.fotogramma=(t)=>{SC.draw(t);};
+window.sfxLista=(nome)=>SCENE[nome].sfx;
+</script></body></html>
