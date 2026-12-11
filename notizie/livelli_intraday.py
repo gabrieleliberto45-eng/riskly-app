@@ -1,0 +1,128 @@
+# Livelli intraday per il Setup XAU (Gabriele, 11/12: "sostituisci il POC, il volume profile, con qualcosa che aiuti la mia operatività intraday").
+# Sostituisce volume_profilo.py nel Setup. Dati: future sull'oro COMEX (GC=F, Yahoo) a 5 minuti, 7 giorni, con volumi.
+# Giornata di scambi = dalle 23:00 italiane alle 22:00 italiane del giorno dopo (si chiama col giorno di chiusura).
+# Livelli (tutti osservati, non segnali):
+#  - ieri: massimo (PDH), minimo (PDL), chiusura (PDC), VWAP, massimo/minimo della sessione di New York (15:30–22:00 italiane);
+#  - oggi: apertura, massimo e minimo finora, VWAP (media dei prezzi pesata sui volumi dall'apertura), range di Asia (1:00–9:00) e di Londra (9:00–15:30) se già in corso;
+#  - pivot giornaliero P, R1, S1 calcolati su ieri; numeri tondi a passi di 50 $ vicini al prezzo.
+# uso: python3 notizie/livelli_intraday.py [ID]  → stampa JSON; con ID crea e carica ID-intra.jpg e stampa "riga_corpo".
+import datetime as dt, json, os, subprocess, sys, urllib.request
+from zoneinfo import ZoneInfo
+try:
+    import matplotlib; matplotlib.use('Agg')
+except ImportError:
+    subprocess.run([sys.executable, '-m', 'pip', 'install', '-q', 'matplotlib'], check=False)
+    import matplotlib; matplotlib.use('Agg')
+import matplotlib.pyplot as plt
+
+IT = ZoneInfo('Europe/Rome')
+CARTA, BLU, ORO, GRIGIO, VERDE, ROSSO, VIOLA = '#F6F6F3', '#12263F', '#B8892E', '#8A8F94', '#2E7D5B', '#C8553D', '#7A4FB0'
+QUI = os.path.dirname(os.path.abspath(__file__)); COP = os.path.join(QUI, '..', 'nuovo', 'news', 'copertine')
+
+def scarica():
+    u = 'https://query1.finance.yahoo.com/v8/finance/chart/GC=F?interval=5m&range=7d'
+    r = json.load(urllib.request.urlopen(urllib.request.Request(u, headers={'User-Agent': 'Mozilla/5.0'}), timeout=60))['chart']['result'][0]
+    q = r['indicators']['quote'][0]
+    out = []
+    for t, o, h, l, c, v in zip(r['timestamp'], q['open'], q['high'], q['low'], q['close'], q['volume']):
+        if None in (o, h, l, c): continue
+        out.append(dict(t=dt.datetime.fromtimestamp(t, IT), o=o, h=h, l=l, c=c, v=v or 0))
+    return out
+
+def sessione(t): return (t + dt.timedelta(hours=1)).date()          # dalle 23:00 italiane si apre la giornata successiva
+
+def vwap(bb):
+    pv = sum((b['h'] + b['l'] + b['c']) / 3 * b['v'] for b in bb); v = sum(b['v'] for b in bb)
+    return pv / v if v else None
+
+def ore(bb, a, b):
+    return [x for x in bb if a <= x['t'].hour + x['t'].minute / 60 < b]
+
+def calcola():
+    B = scarica()
+    giorni = sorted({sessione(b['t']) for b in B})
+    oggi = giorni[-1]
+    prec = [g for g in giorni[:-1] if sum(1 for b in B if sessione(b['t']) == g) > 150][-1]
+    O = [b for b in B if sessione(b['t']) == oggi]; P = [b for b in B if sessione(b['t']) == prec]
+    prezzo = B[-1]['c']
+    H, L, C = max(b['h'] for b in P), min(b['l'] for b in P), P[-1]['c']
+    pv = (H + L + C) / 3
+    liv = []
+    def add(nome, valore, tipo):
+        if valore is not None: liv.append(dict(nome=nome, prezzo=round(valore, 1), tipo=tipo))
+    add('Max ieri', H, 'ieri'); add('Min ieri', L, 'ieri'); add('Chiusura ieri', C, 'ieri'); add('VWAP ieri', vwap(P), 'ieri')
+    ny = ore(P, 15.5, 22)
+    if ny: add('Max NY ieri', max(b['h'] for b in ny), 'ieri'); add('Min NY ieri', min(b['l'] for b in ny), 'ieri')
+    add('Apertura oggi', O[0]['o'], 'oggi'); add('Max oggi', max(b['h'] for b in O), 'oggi'); add('Min oggi', min(b['l'] for b in O), 'oggi'); add('VWAP oggi', vwap(O), 'oggi')
+    asia = ore(O, 1, 9)
+    if asia: add('Max Asia', max(b['h'] for b in asia), 'sessione'); add('Min Asia', min(b['l'] for b in asia), 'sessione')
+    lon = ore(O, 9, 15.5)
+    if len(lon) >= 6: add('Max Londra', max(b['h'] for b in lon), 'sessione'); add('Min Londra', min(b['l'] for b in lon), 'sessione')
+    add('Pivot P', pv, 'pivot'); add('Pivot R1', 2 * pv - L, 'pivot'); add('Pivot S1', 2 * pv - H, 'pivot')
+    tondi = [x for x in range(int(prezzo // 50) * 50 - 100, int(prezzo // 50) * 50 + 200, 50) if abs(x - prezzo) <= 120]
+    for x in tondi: add(f'Tondo {x}', x, 'tondo')
+    atr_g = sum(max(b['h'] for b in B if sessione(b['t']) == g) - min(b['l'] for b in B if sessione(b['t']) == g) for g in giorni[-6:-1]) / 5
+    return B, O, prezzo, liv, round(atr_g, 1), oggi
+
+def fondi(liv, tol=4.0):
+    """livelli a meno di tol dollari: si uniscono in una sola etichetta."""
+    liv = sorted(liv, key=lambda x: x['prezzo']); out = []
+    for x in liv:
+        if out and x['prezzo'] - out[-1]['prezzi'][-1] <= tol:
+            out[-1]['nomi'].append(x['nome']); out[-1]['prezzi'].append(x['prezzo'])
+        else: out.append(dict(nomi=[x['nome']], prezzi=[x['prezzo']], tipo=x['tipo']))
+    return [dict(prezzo=round(sum(g['prezzi']) / len(g['prezzi']), 1), nomi=g['nomi'], tipo=g['tipo']) for g in out]
+
+def it(x): return f'{x:,.0f}'.replace(',', '.')
+
+def grafico(B, prezzo, gruppi, ID, oggi):
+    c15, k = [], None
+    for b in B[-700:]:
+        kk = int(b['t'].timestamp() // 900)
+        if kk != k: c15.append(dict(t=b['t'], o=b['o'], h=b['h'], l=b['l'], c=b['c'])); k = kk
+        else: x = c15[-1]; x['h'] = max(x['h'], b['h']); x['l'] = min(x['l'], b['l']); x['c'] = b['c']
+    c15 = c15[-200:]
+    vis = [g for g in gruppi if abs(g['prezzo'] - prezzo) <= 150 and not (g['tipo'] == 'tondo' and len(g['nomi']) == 1 and abs(g['prezzo'] - prezzo) > 100)]
+    ymin = min([g['prezzo'] for g in vis] + [min(b['l'] for b in c15)]) - 8; ymax = max([g['prezzo'] for g in vis] + [max(b['h'] for b in c15)]) + 8
+    f, ax = plt.subplots(figsize=(20, 9), dpi=100); f.patch.set_facecolor(CARTA); ax.set_facecolor(CARTA)
+    f.subplots_adjust(left=0.05, right=0.78, top=0.84, bottom=0.08)
+    for i, b in enumerate(c15):
+        col = VERDE if b['c'] >= b['o'] else ROSSO
+        ax.vlines(i, b['l'], b['h'], color=col, lw=0.9, zorder=3); ax.bar(i, abs(b['c'] - b['o']) or 0.4, bottom=min(b['o'], b['c']), width=0.7, color=col, zorder=4)
+    n = len(c15); ax.set_xlim(-1, n + 1); ax.set_ylim(ymin, ymax)
+    for i, b in enumerate(c15):                                      # nuove giornate: separatore + etichetta
+        if i and sessione(b['t']) != sessione(c15[i - 1]['t']):
+            ax.axvline(i - 0.5, color='#C9C9C2', lw=1.2, zorder=1)
+            ax.text(i + 1, ymax - (ymax - ymin) * 0.02, b['t'].strftime('%d/%m'), fontsize=11, color=GRIGIO, va='top')
+    stile = {'ieri': (BLU, '-', 1.5), 'oggi': (VIOLA, '-', 1.2), 'sessione': (VERDE, '--', 1.2), 'pivot': (ORO, '-', 1.2), 'tondo': ('#B9B9B2', ':', 1.0)}
+    ys = []
+    for g in sorted(vis, key=lambda g: -g['prezzo']):
+        col, ls, lw = stile[g['tipo']]
+        if any('VWAP' in nm for nm in g['nomi']): col, ls, lw = ORO, '--', 2.2
+        ax.axhline(g['prezzo'], color=col, lw=lw, ls=ls, zorder=2, alpha=0.9)
+        y = g['prezzo']
+        if ys and ys[-1] - y < (ymax - ymin) * 0.034: y = ys[-1] - (ymax - ymin) * 0.034
+        ys.append(y)
+        ax.annotate(f"{it(g['prezzo'])}  " + ' · '.join(g['nomi']), xy=(n + 1, g['prezzo']), xytext=(n + 3, y), fontsize=10.5, color=BLU, va='center', annotation_clip=False,
+                    arrowprops=dict(arrowstyle='-', color=GRIGIO, lw=0.6))
+    ax.axhline(prezzo, color=BLU, lw=1.1, ls=(0, (1, 2)), zorder=6)
+    ax.annotate(f'prezzo {it(prezzo)}', xy=(n + 1, prezzo), xytext=(n + 3, prezzo + (ymax - ymin) * 0.03), fontsize=11, color=BLU, fontweight='bold', annotation_clip=False)
+    ax.tick_params(colors=GRIGIO, labelsize=11); ax.set_xticks([])
+    for sp in ax.spines.values(): sp.set_visible(False)
+    ax.grid(axis='y', color='#E3E3DD', lw=0.8, zorder=0); ax.yaxis.set_major_formatter(matplotlib.ticker.FuncFormatter(lambda v, p: it(v)))
+    f.text(0.05, 0.925, 'Oro (future COMEX) · livelli intraday', fontsize=26, fontweight='bold', color=BLU)
+    f.text(0.05, 0.88, 'Candele a 15 minuti · ieri: massimo, minimo, chiusura, VWAP (blu) · oggi: apertura, VWAP, estremi (viola) · Asia e Londra (verde tratteggiato) · pivot (oro) · numeri tondi (grigio)', fontsize=13, color=GRIGIO)
+    f.text(0.05, 0.02, 'Riskly News · dati Yahoo Finance (GC=F, 5 min) · il VWAP è la media dei prezzi pesata sui volumi dall\'apertura della giornata (23:00 italiane) · livelli osservati, non segnali', fontsize=11.5, color=GRIGIO)
+    out = os.path.join(COP, f'{ID}-intra.jpg'); f.savefig(out, facecolor=CARTA, pil_kwargs={'quality': 90}); plt.close(f)
+    o = subprocess.run([sys.executable, os.path.join(QUI, 'carica_copertina.py'), f'{ID}-intra'], capture_output=True, text=True)
+    url = [l for l in o.stdout.split() if l.startswith('https://')][-1]
+    return f"GRAFICO|{url}|Livelli intraday dell'oro: massimo, minimo, chiusura e VWAP di ieri, apertura e VWAP di oggi, range di Asia e Londra, pivot e numeri tondi (candele a 15 minuti)"
+
+if __name__ == '__main__':
+    B, O, prezzo, liv, atr_g, oggi = calcola()
+    gruppi = fondi(liv)
+    vicini = sorted([g for g in gruppi if abs(g['prezzo'] - prezzo) <= 150], key=lambda g: g['prezzo'])
+    res = dict(prezzo=round(prezzo, 1), ora=B[-1]['t'].strftime('%d/%m %H:%M'), range_medio_giornaliero=atr_g,
+               sopra=[g for g in reversed(vicini) if g['prezzo'] > prezzo], sotto=[g for g in reversed(vicini) if g['prezzo'] <= prezzo], tutti=liv)
+    if len(sys.argv) > 1: res['riga_corpo'] = grafico(B, prezzo, gruppi, sys.argv[1], oggi)
+    print(json.dumps(res, ensure_ascii=False, indent=1))

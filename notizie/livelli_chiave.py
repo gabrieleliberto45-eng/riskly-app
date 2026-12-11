@@ -88,7 +88,7 @@ def calcola():
     cand = sorted(x for x in cand if abs(x - prezzo) / prezzo < 0.12)
     tol = 0.3 * A['4h']; cluster = []
     for x in cand:
-        if cluster and x - cluster[-1][-1] <= tol: cluster[-1].append(x)
+        if cluster and x - cluster[-1][0] <= tol: cluster[-1].append(x)     # fascia di al massimo tol dollari (prima si concatenavano e restava un solo livello)
         else: cluster.append([x])
     livelli = []
     for c in cluster:
@@ -97,18 +97,17 @@ def calcola():
             s, r, u = reazioni(S[tf][-finestra[tf]:], L, A[tf])
             rt[tf] = (s, r); sup += s; res += r; punti += PESO[tf] * (s + r)
             if u and (ult is None or u > ult): ult = u
-        if sup >= 1 and res >= 1 and sup + res >= 3:
+        if sup >= 1 and res >= 1 and sup + res >= 2:
             livelli.append(dict(livello=round(L, 1), zona=[round(L - tol / 2, 1), round(L + tol / 2, 1)], supporto=sup, resistenza=res, punteggio=punti,
                                 per_tf={tf: list(v) for tf, v in rt.items() if sum(v)}, ultima_reazione=dt.datetime.fromtimestamp(ult, UTC).strftime('%d/%m/%Y') if ult else None))
     sopra = sorted([x for x in livelli if x['livello'] > prezzo], key=lambda x: x['livello'])
     sotto = sorted([x for x in livelli if x['livello'] <= prezzo], key=lambda x: -x['livello'])
-    def migliori(lst, n=4):            # i più vicini tra quelli con punteggio sopra la mediana, in ordine di prezzo
+    def migliori(lst, n=5):            # i più vicini tra quelli con punteggio sopra la mediana, in ordine di prezzo
         if not lst: return []
-        soglia = sorted(x['punteggio'] for x in lst)[len(lst) // 3]
-        sc = [x for x in lst if x['punteggio'] >= soglia or abs(x['livello'] - prezzo) <= 3 * A['G']]     # i livelli vicini al prezzo restano sempre
+        sc = lst                          # per il day trading restano tutti i livelli, dal più vicino al prezzo (Gabriele 11/12: "troppo pochi key level")
         out = []
-        for x in sc:                    # due livelli a meno di 40 dollari: resta quello col punteggio più alto
-            if out and abs(x['livello'] - out[-1]['livello']) < 40:
+        for x in sc:                    # due livelli a meno di 15 dollari: resta quello col punteggio più alto
+            if out and abs(x['livello'] - out[-1]['livello']) < 15:
                 if x['punteggio'] > out[-1]['punteggio']: out[-1] = x
             else: out.append(x)
         return out[:n]
@@ -124,8 +123,8 @@ def candele(ax, s, larg):
 
 def attenzione(prezzo, A, sopra, sotto, n=2):
     """zone di particolare attenzione: livelli visti su almeno 4 timeframe e vicini al prezzo (entro 3 ATR giornalieri),
-    ordinati per punteggio diviso la distanza dal prezzo (in ATR giornalieri, +1); il rettangolo è ±0,6 ATR a 4 ore attorno al livello."""
-    h = 0.6 * A['4h']
+    ordinati per punteggio diviso la distanza dal prezzo (in ATR giornalieri, +1); il rettangolo è ±0,3 ATR a 4 ore attorno al livello."""
+    h = 0.3 * A['4h']
     c = [x for x in sopra + sotto if len(x['per_tf']) >= 4 and abs(x['livello'] - prezzo) <= 3 * A['G']]
     c = sorted(c, key=lambda x: -x['punteggio'] / (1 + abs(x['livello'] - prezzo) / A['G']))[:n]
     return [dict(livello=x['livello'], da=round(x['livello'] - h, 1), a=round(x['livello'] + h, 1), supporto=x['supporto'], resistenza=x['resistenza']) for x in sorted(c, key=lambda x: -x['livello'])]
@@ -163,8 +162,8 @@ def grafico(S, prezzo, sopra, sotto, ID, zone=()):
         tf = ' '.join(k for k in ('15m', '30m', '1h', '4h', 'G', 'S') if k in x['per_tf'])
         axs[4].annotate(f"{it(x['livello'])}  S{x['supporto']} R{x['resistenza']}\n{tf}", xy=(len(pannelli[4][1]) + 1, x['livello']), xytext=(len(pannelli[4][1]) + 4, y),
                         fontsize=10.5, color=BLU, va='center', annotation_clip=False, arrowprops=dict(arrowstyle='-', color=GRIGIO, lw=0.7))
-    for z in zone:
-        axs[4].annotate('ZONA DI ATTENZIONE', xy=(len(pannelli[4][1]) + 1, z['a']), xytext=(len(pannelli[4][1]) + 4, z['a'] + (ymax - ymin) * 0.012), fontsize=9.5, color=ZONA, fontweight='bold', annotation_clip=False)
+    for z in zone:                                                     # etichetta dentro il rettangolo (a destra non c'è spazio con tanti livelli)
+        axs[4].text(len(pannelli[4][1]) * 0.57, z['a'] - 1.5, 'ZONA DI ATTENZIONE', fontsize=8.5, color=ZONA, fontweight='bold', va='top', zorder=7)
     axs[4].annotate(f'prezzo {it(prezzo)}', xy=(len(pannelli[4][1]) + 1, prezzo), xytext=(len(pannelli[4][1]) + 4, prezzo - (ymax - ymin) * 0.04), fontsize=10.5, color=BLU, fontweight='bold', annotation_clip=False)
     f.text(0.05, 0.02, 'Riskly News · dati Yahoo Finance (GC=F, 15 min e 1 ora) · livelli osservati dove il prezzo ha già reagito nei due sensi, non segnali · rettangolo blu = zona di particolare attenzione (livello visto su 4+ timeframe e vicino al prezzo)', fontsize=11.5, color=GRIGIO)
     out = os.path.join(COP, f'{ID}-key.jpg'); f.savefig(out, facecolor=CARTA, pil_kwargs={'quality': 90}); plt.close(f)
