@@ -64,6 +64,48 @@ def calcola():
     atr_g = sum(max(b['h'] for b in B if sessione(b['t']) == g) - min(b['l'] for b in B if sessione(b['t']) == g) for g in giorni[-6:-1]) / 5
     return B, O, prezzo, liv, round(atr_g, 1), oggi
 
+def ema(v, n):
+    k = 2 / (n + 1); e = v[0]
+    for x in v[1:]: e = x * k + e * (1 - k)
+    return e
+
+def aggrega(B, ore_n):
+    out, cur = [], None
+    for b in B:
+        k = int(b['t'].timestamp() // (3600 * ore_n))
+        if cur is None or cur['k'] != k:
+            cur = dict(k=k, t=b['t'], o=b['o'], h=b['h'], l=b['l'], c=b['c']); out.append(cur)
+        else:
+            cur['h'] = max(cur['h'], b['h']); cur['l'] = min(cur['l'], b['l']); cur['c'] = b['c']
+    return out
+
+def struttura(bb, n=3):
+    alti = [bb[i]['h'] for i in range(n, len(bb) - n) if bb[i]['h'] == max(x['h'] for x in bb[i - n:i + n + 1])]
+    bassi = [bb[i]['l'] for i in range(n, len(bb) - n) if bb[i]['l'] == min(x['l'] for x in bb[i - n:i + n + 1])]
+    if len(alti) < 2 or len(bassi) < 2: return 'non chiara'
+    a, b = alti[-1] > alti[-2], bassi[-1] > bassi[-2]
+    return 'massimi e minimi crescenti' if a and b else 'massimi e minimi decrescenti' if not a and not b else 'mista (massimi e minimi non concordi)'
+
+def contesto(B, O, prezzo, atr_g):
+    """Bias multi-timeframe (EMA 50/200 e struttura), range fatto oggi e prime ore di Londra e New York."""
+    u = 'https://query1.finance.yahoo.com/v8/finance/chart/GC=F?interval=1h&range=60d'
+    r = json.load(urllib.request.urlopen(urllib.request.Request(u, headers={'User-Agent': 'Mozilla/5.0'}), timeout=60))['chart']['result'][0]
+    q = r['indicators']['quote'][0]
+    H1 = [dict(t=dt.datetime.fromtimestamp(t, IT), o=o, h=h, l=l, c=c) for t, o, h, l, c in zip(r['timestamp'], q['open'], q['high'], q['low'], q['close']) if None not in (o, h, l, c)]
+    tf = {'15m': aggrega(B, 0.25), '1h': H1, '4h': aggrega(H1, 4)}
+    bias = {}
+    for nome, bb in tf.items():
+        c = [b['c'] for b in bb]
+        e50 = ema(c, 50); e200 = ema(c, 200) if len(c) >= 200 else None
+        bias[nome] = dict(ema50=round(e50, 1), ema200=round(e200, 1) if e200 else None, sopra_ema50=prezzo > e50,
+                          sopra_ema200=(prezzo > e200) if e200 else None, struttura=struttura(bb))
+    rg = round(max(b['h'] for b in O) - min(b['l'] for b in O), 1)
+    pr = {}
+    for nome, a, b2 in (('Londra', 9, 10), ('New York', 15.5, 16.5)):
+        bb = ore(O, a, b2)
+        if len(bb) >= 10: pr[nome] = dict(max=round(max(x['h'] for x in bb), 1), min=round(min(x['l'] for x in bb), 1))
+    return dict(bias=bias, range_fatto_oggi=rg, range_medio=atr_g, prima_ora=pr)
+
 def fondi(liv, tol=4.0):
     """livelli a meno di tol dollari: si uniscono in una sola etichetta."""
     liv = sorted(liv, key=lambda x: x['prezzo']); out = []
@@ -124,5 +166,7 @@ if __name__ == '__main__':
     vicini = sorted([g for g in gruppi if abs(g['prezzo'] - prezzo) <= 150], key=lambda g: g['prezzo'])
     res = dict(prezzo=round(prezzo, 1), ora=B[-1]['t'].strftime('%d/%m %H:%M'), range_medio_giornaliero=atr_g,
                sopra=[g for g in reversed(vicini) if g['prezzo'] > prezzo], sotto=[g for g in reversed(vicini) if g['prezzo'] <= prezzo], tutti=liv)
+    try: res['contesto'] = contesto(B, O, prezzo, atr_g)
+    except Exception as ex: res['contesto'] = f'non disponibile: {ex}'
     if len(sys.argv) > 1: res['riga_corpo'] = grafico(B, prezzo, gruppi, sys.argv[1], oggi)
     print(json.dumps(res, ensure_ascii=False, indent=1))
