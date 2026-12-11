@@ -1,6 +1,6 @@
 // node rendi.js [due|dilemma|capita]  → out/<scena>.mp4 (1080×1920, 24 fps, con effetti sonori sintetici)
 const {chromium}=require('playwright');const fs=require('fs'),path=require('path'),{execSync}=require('child_process');
-const FPS=24,scene=process.argv.slice(2).length?process.argv.slice(2):['due','dilemma','capita'];
+const FPS=24,scene=process.argv.slice(2).length?process.argv.slice(2):['due','dilemma','capita','recupero','limite'];
 const SFX={thud:'sine=f=95:d=0.35,afade=t=out:st=0.05:d=0.3,volume=1.6',ding:'sine=f=1318:d=0.5,afade=t=out:st=0.05:d=0.45,volume=0.5',tick:'sine=f=880:d=0.08,afade=t=out:st=0.02:d=0.06,volume=0.5'};
 (async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:1080,height:1920}});
 await p.goto('file://'+path.resolve(__dirname,'quaderno.html'));await p.evaluate(()=>document.fonts.ready);

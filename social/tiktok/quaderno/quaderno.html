@@ -65,7 +65,7 @@ SCENE.due={dur:13,
       <div class="t" style="top:204px;font-size:92px;color:var(--rosso)">ISTINTO +69%</div>`
       : `<div class="t" style="top:0;font-size:70px"><span class="ev">UN SOLO NUMERO CAMBIA:</span></div><div class="t" style="top:120px;font-size:120px;color:var(--blu)">IL RISCHIO</div>`;
   } else f.style.opacity=0;
-  S.style.opacity=t<.3? .0+t/.3 : 1;
+  S.style.opacity=t>12.4?cl(1-(t-12.4)/.5):1;
  },
  sfx:[[2,'thud'],[3.2,'thud'],[4.4,'thud'],[5.6,'thud'],[6.8,'thud'],[8.2,'ding'],[10.6,'tick']]};
 /* ───────── SCENA B · DILEMMA ───────── */
@@ -82,7 +82,7 @@ SCENE.dilemma={dur:11,
  draw(t){
   $('cA').style.opacity=fade(t,.2,.6); $('cB').style.opacity=fade(t,.6,1);
   $('cA').style.transform=`translateY(${(1-fade(t,.2,.6))*40}px)`; $('cB').style.transform=`translateY(${(1-fade(t,.6,1))*40}px)`;
-  const cd=$('cd');
+  const cd=$('cd'); cd.style.fontSize=(t>=4.4&&t<7.4)?'120px':'56px'; cd.style.lineHeight='1.25';
   if(t<4.4){cd.innerHTML='<span class="ev" style="font-size:64px">Scrivi A o B nei commenti</span>';}
   else if(t<7.4){const n=3-Math.floor(t-4.4); cd.innerHTML=`<span style="color:var(--rosso)">${n}</span>`;}
   else if(t<9.4){cd.innerHTML='<span style="font-size:64px">Vince <b style="color:var(--verde)">B</b>.</span>';}
@@ -119,9 +119,64 @@ SCENE.capita={dur:10,
   const cap=$('cap');
   cap.innerHTML = t<6.6? '' : (t<8.4? '<span class="ev">Capita a tutti.</span>' : 'Per questo si rischia <span class="ev">poco.</span>');
   cap.style.opacity=t<6.6?0:cl(1-(t-9.5)/.5);
-  S.style.opacity=t>9.5?cl(1-(t-9.5)/.5):(t<.3?t/.3:1);
+  S.style.opacity=t>9.5?cl(1-(t-9.5)/.5):1;
  },
  sfx:[[3.0,'thud'],[6.6,'ding']]};
+
+/* ───────── SCENA D · RECUPERO ───────── */
+SCENE.recupero={dur:12,
+ setup(){S.innerHTML=`
+  <div class="t" id="h1" style="top:130px;font-size:104px"></div><div class="t" id="h2" style="top:262px;font-size:104px"></div>
+  <div class="card" style="top:470px;height:430px"><div class="lab" style="color:var(--blu)">METODO</div><div class="sub">perde il 10%</div><div class="bal" id="bM"></div><svg id="fM" width="260" height="260" style="left:30px;top:150px"></svg><div class="barra"><i id="rM" style="background:var(--blu)"></i></div></div>
+  <div class="card" style="top:1000px;height:430px"><div class="lab" style="color:var(--rosso)">ISTINTO</div><div class="sub">perde il 50%</div><div class="bal" id="bI"></div><svg id="fI" width="260" height="260" style="left:30px;top:150px"></svg><div class="barra"><i id="rI" style="background:var(--rosso)"></i></div></div>
+  <div class="chip" id="chip" style="top:918px;opacity:0">PERDITA</div>
+  <div class="abs" id="sal" style="left:90px;right:90px;top:1480px;height:330px;opacity:0"></div>
+  <div class="foot">Esempio illustrativo · non è consulenza finanziaria · riskly.trade</div>`;},
+ draw(t){
+  const e=2, p=ease(cl((t-e)/.5)), vm=lerp(10000,9000,p), vi=lerp(10000,5000,p);
+  $('bM').textContent=it(vm)+' €'; $('bI').textContent=it(vi)+' €';
+  $('rM').style.width=vm/100+'%'; $('rI').style.width=vi/100+'%';
+  const pul=t>=e&&t-e<.35?1+.08*Math.sin((t-e)/.35*Math.PI):1;
+  $('fM').innerHTML=faccia(130,130,100,'#BFD2FF',t<e?0:1,pul); $('fI').innerHTML=faccia(130,130,100,'#FFC2BE',t<e?0:(t<3.2?4:5),pul);
+  $('h1').innerHTML=t<e?'<span class="ev">STESSO CONTO.</span>':'<span class="ev">PER TORNARE IN PARI</span>';
+  $('h2').textContent=t<e?'UNA PERDITA.':'SERVE…';
+  const dt=t-e; $('chip').style.opacity=dt>=0&&dt<.9?(dt<.1?dt/.1:1-fade(dt,.6,.9)):0;
+  const sal=$('sal'); sal.style.opacity=t<4?0:(t>11.4?cl(1-(t-11.4)/.6):fade(t,4,4.4));
+  const a=ease(cl((t-4.4)/2)), pm=11.1*a, pi=100*a;
+  sal.innerHTML=`<div class="t" style="top:0;font-size:60px;text-align:left;left:0;color:var(--blu)">METODO +${pm.toFixed(1).replace('.',',')}%</div>
+   <div class="abs" style="left:0;top:78px;width:100%;height:36px;border:5px solid #16181F;border-radius:20px;background:#eee;overflow:hidden"><i style="display:block;height:100%;width:${pm}%;background:var(--blu)"></i></div>
+   <div class="t" style="top:150px;font-size:60px;text-align:left;left:0;color:var(--rosso)">ISTINTO +${Math.round(pi)}%</div>
+   <div class="abs" style="left:0;top:228px;width:100%;height:36px;border:5px solid #16181F;border-radius:20px;background:#eee;overflow:hidden"><i style="display:block;height:100%;width:${pi}%;background:var(--rosso)"></i></div>`;
+  if(t>=8.2&&t<11.4){ $('h1').innerHTML='<span class="ev">PIÙ PERDI,</span>'; $('h2').textContent='PIÙ È RIPIDA LA SALITA.'; $('h2').style.fontSize='84px'; } else $('h2').style.fontSize='104px';
+  S.style.opacity=t>11.4?cl(1-(t-11.4)/.6):1;
+ },
+ sfx:[[2,'thud'],[4.4,'tick'],[5.4,'tick'],[6.4,'tick'],[8.2,'ding']]};
+/* ───────── SCENA E · DILEMMA LIMITE ───────── */
+SCENE.limite={dur:11,
+ setup(){S.innerHTML=`
+  <div class="t" style="top:140px;font-size:60px;letter-spacing:.06em"><span class="ev">DILEMMA DEL TRADER</span></div>
+  <div class="t" style="top:250px;font-size:96px">LIMITE GIORNALIERO:<br>5%.</div>
+  <div class="t" style="top:520px;font-size:56px;font-weight:600;padding:0 70px">Hai già perso 4 operazioni da 1%.<br>Cosa fai?</div>
+  <div class="card" id="cA" style="top:800px;height:360px"><div class="lab" style="color:var(--blu);font-size:64px">A</div>
+    <div class="t" style="top:120px;font-size:62px;padding:0 40px">MI FERMO QUI</div><div class="t" style="top:210px;font-size:44px;font-weight:600;padding:0 50px;opacity:.8">chiudo la giornata a −4%</div><div class="t" id="rA" style="top:275px;font-size:56px;color:var(--verde);opacity:0"></div></div>
+  <div class="card" id="cB" style="top:1220px;height:360px"><div class="lab" style="color:var(--blu);font-size:64px">B</div>
+    <div class="t" style="top:120px;font-size:62px;padding:0 40px">PROVO A RECUPERARE</div><div class="t" style="top:210px;font-size:44px;font-weight:600;padding:0 50px;opacity:.8">rischio ancora l’1%</div><div class="t" id="rB" style="top:275px;font-size:56px;color:var(--rosso);opacity:0"></div></div>
+  <div class="t" id="cd" style="top:1625px;font-size:120px"></div>
+  <div class="foot">Esempio: le regole cambiano da una prop firm all’altra · riskly.trade</div>`;},
+ draw(t){
+  $('cA').style.opacity=fade(t,.2,.6); $('cB').style.opacity=fade(t,.6,1);
+  $('cA').style.transform=`translateY(${(1-fade(t,.2,.6))*40}px)`; $('cB').style.transform=`translateY(${(1-fade(t,.6,1))*40}px)`;
+  const cd=$('cd'); cd.style.fontSize=(t>=4.4&&t<7.4)?'120px':'56px'; cd.style.lineHeight='1.25';
+  if(t<4.4){cd.innerHTML='<span class="ev" style="font-size:64px">Scrivi A o B nei commenti</span>';}
+  else if(t<7.4){const n=3-Math.floor(t-4.4); cd.innerHTML=`<span style="color:var(--rosso)">${n}</span>`;}
+  else if(t<9.4){cd.innerHTML='<span style="font-size:58px">Con B, una perdita e sei a <b style="color:var(--rosso)">−5%</b>.</span>';}
+  else {cd.innerHTML='<span class="ev" style="font-size:52px;line-height:1.25">Il limite è una regola,<br>non un suggerimento.</span>';}
+  const r=t>=7.4; const A=$('rA'),B=$('rB'); A.style.opacity=B.style.opacity=r?fade(t,7.4,7.8):0;
+  A.textContent='ancora in gara'; B.textContent='se perdi: limite superato';
+  $('cA').style.background= r?'#E8F7EE':'#fff'; $('cB').style.background= r?'#FDECEA':'#fff';
+  S.style.opacity=t>10.5?cl(1-(t-10.5)/.5):1;
+ },
+ sfx:[[4.4,'tick'],[5.4,'tick'],[6.4,'tick'],[7.4,'ding']]};
 window.vai=(nome)=>{window.SC=SCENE[nome];SC.setup();return SC.dur;};
 window.fotogramma=(t)=>{SC.draw(t);};
 window.sfxLista=(nome)=>SCENE[nome].sfx;
