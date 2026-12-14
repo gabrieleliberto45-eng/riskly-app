@@ -24,6 +24,22 @@ PESO = {'15m': 0.5, '30m': 0.75, '1h': 1, '4h': 2, 'G': 4, 'S': 8}
 QUI = os.path.dirname(os.path.abspath(__file__)); COP = os.path.join(QUI, '..', 'nuovo', 'news', 'copertine')
 UTC = dt.timezone.utc
 
+def spazia(vals, gap, lo, hi):
+    """posizioni delle etichette: parte dai valori reali e li allontana finché la distanza minima è rispettata (rilassamento), restando in [lo, hi]"""
+    idx = sorted(range(len(vals)), key=lambda i: -vals[i]); p = [vals[i] for i in idx]
+    for _ in range(400):
+        mosso = False
+        for k in range(1, len(p)):
+            d = p[k - 1] - p[k]
+            if d < gap - 1e-9:
+                s = (gap - d) / 2; p[k - 1] += s; p[k] -= s; mosso = True
+        p = [min(hi, max(lo, v)) for v in p]
+        if not mosso: break
+    out = [0] * len(vals)
+    for k, i in enumerate(idx): out[i] = p[k]
+    return out
+
+
 def scarica(iv='1h', rng='2y'):
     u = f'https://query1.finance.yahoo.com/v8/finance/chart/GC=F?interval={iv}&range={rng}'
     r = json.load(urllib.request.urlopen(urllib.request.Request(u, headers={'User-Agent': 'Mozilla/5.0'}), timeout=60))['chart']['result'][0]
@@ -154,17 +170,19 @@ def grafico(S, prezzo, sopra, sotto, ID, zone=()):
     axs[0].yaxis.set_major_formatter(matplotlib.ticker.FuncFormatter(lambda v, p: it(v)))
     f.text(0.05, 0.935, 'Oro (future COMEX) · key level del giorno', fontsize=26, fontweight='bold', color=BLU)
     f.text(0.05, 0.89, 'Livelli che hanno fatto da supporto e da resistenza (S = reazioni da supporto, R = da resistenza) su 15m, 30m, 1h, 4h, giornaliero e settimanale', fontsize=13.5, color=GRIGIO)
-    ys = []
-    for x in sorted(liv, key=lambda z: -z['livello']):                 # etichette a destra, evitando che si sovrappongano
-        y = x['livello']
-        if ys and ys[-1] - y < (ymax - ymin) * 0.05: y = ys[-1] - (ymax - ymin) * 0.05
-        ys.append(y)
+    voci = sorted(liv, key=lambda z: -z['livello'])
+    rng = ymax - ymin
+    pos = spazia([x['livello'] for x in voci] + [prezzo], rng * 0.05, ymin + rng * 0.02, ymax - rng * 0.02)
+    xr = len(pannelli[4][1])
+    for x, y in zip(voci, pos[:-1]):                                   # etichette a destra, senza sovrapposizioni
         tf = ' '.join(k for k in ('15m', '30m', '1h', '4h', 'G', 'S') if k in x['per_tf'])
-        axs[4].annotate(f"{it(x['livello'])}  S{x['supporto']} R{x['resistenza']}\n{tf}", xy=(len(pannelli[4][1]) + 1, x['livello']), xytext=(len(pannelli[4][1]) + 4, y),
+        axs[4].annotate(f"{it(x['livello'])}  S{x['supporto']} R{x['resistenza']}\n{tf}", xy=(xr + 1, x['livello']), xytext=(xr + 4, y),
                         fontsize=10.5, color=BLU, va='center', annotation_clip=False, arrowprops=dict(arrowstyle='-', color=GRIGIO, lw=0.7))
-    for z in zone:                                                     # etichetta dentro il rettangolo (a destra non c'è spazio con tanti livelli)
-        axs[4].text(len(pannelli[4][1]) * 0.57, z['a'] - 1.5, 'ZONA DI ATTENZIONE', fontsize=8.5, color=ZONA, fontweight='bold', va='top', zorder=7)
-    axs[4].annotate(f'prezzo {it(prezzo)}', xy=(len(pannelli[4][1]) + 1, prezzo), xytext=(len(pannelli[4][1]) + 4, prezzo - (ymax - ymin) * 0.04), fontsize=10.5, color=BLU, fontweight='bold', annotation_clip=False)
+    for z in zone:                                                     # etichetta dentro il rettangolo, con la larghezza in pip (1 pip = 0,10 $)
+        pip = round((z['a'] - z['da']) * 10)
+        axs[4].text(xr * 0.575, z['a'] - 1.5, f"ZONA {pip} pip", fontsize=9, color=ZONA, fontweight='bold', va='top', zorder=7)
+    axs[4].annotate(f'prezzo {it(prezzo)}', xy=(xr + 1, prezzo), xytext=(xr + 4, pos[-1]), fontsize=10.5, color=BLU, fontweight='bold', va='center', annotation_clip=False,
+                    arrowprops=dict(arrowstyle='-', color=BLU, lw=0.8))
     f.text(0.05, 0.02, 'Riskly News · dati Yahoo Finance (GC=F, 15 min e 1 ora) · livelli osservati dove il prezzo ha già reagito nei due sensi, non segnali · rettangolo blu = zona di particolare attenzione (livello visto su 4+ timeframe e vicino al prezzo)', fontsize=11.5, color=GRIGIO)
     out = os.path.join(COP, f'{ID}-key.jpg'); f.savefig(out, facecolor=CARTA, pil_kwargs={'quality': 90}); plt.close(f)
     o = subprocess.run([sys.executable, os.path.join(QUI, 'carica_copertina.py'), f'{ID}-key'], capture_output=True, text=True)

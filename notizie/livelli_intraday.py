@@ -19,6 +19,22 @@ IT = ZoneInfo('Europe/Rome')
 CARTA, BLU, ORO, GRIGIO, VERDE, ROSSO, VIOLA = '#F6F6F3', '#12263F', '#B8892E', '#8A8F94', '#2E7D5B', '#C8553D', '#7A4FB0'
 QUI = os.path.dirname(os.path.abspath(__file__)); COP = os.path.join(QUI, '..', 'nuovo', 'news', 'copertine')
 
+def spazia(vals, gap, lo, hi):
+    """posizioni delle etichette: parte dai valori reali e li allontana finché la distanza minima è rispettata (rilassamento), restando in [lo, hi]"""
+    idx = sorted(range(len(vals)), key=lambda i: -vals[i]); p = [vals[i] for i in idx]
+    for _ in range(400):
+        mosso = False
+        for k in range(1, len(p)):
+            d = p[k - 1] - p[k]
+            if d < gap - 1e-9:
+                s = (gap - d) / 2; p[k - 1] += s; p[k] -= s; mosso = True
+        p = [min(hi, max(lo, v)) for v in p]
+        if not mosso: break
+    out = [0] * len(vals)
+    for k, i in enumerate(idx): out[i] = p[k]
+    return out
+
+
 def scarica():
     u = 'https://query1.finance.yahoo.com/v8/finance/chart/GC=F?interval=5m&range=7d'
     r = json.load(urllib.request.urlopen(urllib.request.Request(u, headers={'User-Agent': 'Mozilla/5.0'}), timeout=60))['chart']['result'][0]
@@ -137,18 +153,18 @@ def grafico(B, prezzo, gruppi, ID, oggi):
             ax.axvline(i - 0.5, color='#C9C9C2', lw=1.2, zorder=1)
             ax.text(i + 1, ymax - (ymax - ymin) * 0.02, b['t'].strftime('%d/%m'), fontsize=11, color=GRIGIO, va='top')
     stile = {'ieri': (BLU, '-', 1.5), 'oggi': (VIOLA, '-', 1.2), 'sessione': (VERDE, '--', 1.2), 'pivot': (ORO, '-', 1.2), 'tondo': ('#B9B9B2', ':', 1.0)}
-    ys = []
-    for g in sorted(vis, key=lambda g: -g['prezzo']):
+    voci = sorted(vis, key=lambda g: -g['prezzo'])
+    rng = ymax - ymin
+    pos = spazia([g['prezzo'] for g in voci] + [prezzo], rng * 0.036, ymin + rng * 0.01, ymax - rng * 0.01)
+    for g, y in zip(voci, pos[:-1]):
         col, ls, lw = stile[g['tipo']]
         if any('VWAP' in nm for nm in g['nomi']): col, ls, lw = ORO, '--', 2.2
         ax.axhline(g['prezzo'], color=col, lw=lw, ls=ls, zorder=2, alpha=0.9)
-        y = g['prezzo']
-        if ys and ys[-1] - y < (ymax - ymin) * 0.034: y = ys[-1] - (ymax - ymin) * 0.034
-        ys.append(y)
         ax.annotate(f"{it(g['prezzo'])}  " + ' · '.join(g['nomi']), xy=(n + 1, g['prezzo']), xytext=(n + 3, y), fontsize=10.5, color=BLU, va='center', annotation_clip=False,
                     arrowprops=dict(arrowstyle='-', color=GRIGIO, lw=0.6))
     ax.axhline(prezzo, color=BLU, lw=1.1, ls=(0, (1, 2)), zorder=6)
-    ax.annotate(f'prezzo {it(prezzo)}', xy=(n + 1, prezzo), xytext=(n + 3, prezzo + (ymax - ymin) * 0.03), fontsize=11, color=BLU, fontweight='bold', annotation_clip=False)
+    ax.annotate(f'prezzo {it(prezzo)}', xy=(n + 1, prezzo), xytext=(n + 3, pos[-1]), fontsize=11, color=BLU, fontweight='bold', va='center', annotation_clip=False,
+                arrowprops=dict(arrowstyle='-', color=BLU, lw=0.8))
     ax.tick_params(colors=GRIGIO, labelsize=11); ax.set_xticks([])
     for sp in ax.spines.values(): sp.set_visible(False)
     ax.grid(axis='y', color='#E3E3DD', lw=0.8, zorder=0); ax.yaxis.set_major_formatter(matplotlib.ticker.FuncFormatter(lambda v, p: it(v)))
