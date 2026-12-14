@@ -157,20 +157,23 @@ def grafico(S, prezzo, sopra, sotto, ID, zone=()):
     liv = sorted(sopra + sotto, key=lambda x: x['livello'])
     ymin = min([x['livello'] for x in liv] + [prezzo]) * 0.985; ymax = max([x['livello'] for x in liv] + [prezzo]) * 1.015
     pannelli = [('Giornaliero · 6 mesi', S['G'][-130:], 0.7), ('4 ore · 3 settimane', S['4h'][-120:], 0.7), ('1 ora · 4 giorni', S['1h'][-92:], 0.7),
-                ('30 min · 2 giorni', S['30m'][-96:], 0.7), ('15 min · 1 giorno', S['15m'][-92:], 0.7)]
-    f, axs = plt.subplots(1, 5, figsize=(20, 9), dpi=100, sharey=True, gridspec_kw=dict(width_ratios=[1.2, 1, 1, 1, 1], wspace=0.0))
+                ('30 min · 2 giorni', S['30m'][-96:], 0.7), ('15 min · 1 giorno · ingrandito sul prezzo', S['15m'][-92:], 0.7)]
+    zlo = min([prezzo] + [z['da'] for z in zone]) - 12; zhi = max([prezzo] + [z['a'] for z in zone]) + 12    # ultimo pannello ingrandito: le zone da 50 pip si leggono
+    zlo, zhi = min(zlo, prezzo - 35), max(zhi, prezzo + 35)
+    f, axs = plt.subplots(1, 5, figsize=(20, 9), dpi=100, sharey=False, gridspec_kw=dict(width_ratios=[1.2, 1, 1, 1, 1.6], wspace=0.0))
     f.patch.set_facecolor(CARTA); sfondo(f)
     f.subplots_adjust(left=0.05, right=0.89, top=0.82, bottom=0.07)
     for ax, (tit, s, w) in zip(axs, pannelli):
         ax.set_facecolor('none'); candele(ax, s, w)
-        ax.set_xlim(-1, len(s) + 1); ax.set_ylim(ymin, ymax)
+        ax.set_xlim(-1, len(s) + 1); ax.set_ylim((zlo, zhi) if ax is axs[4] else (ymin, ymax))
+        if ax in (axs[1], axs[2], axs[3]): ax.tick_params(labelleft=False)
         ax.set_title(tit, fontsize=13, color=GRIGIO, loc='left', pad=8)
         ax.tick_params(colors=GRIGIO, labelsize=11); ax.set_xticks([])
         for sp in ax.spines.values(): sp.set_visible(False)
         ax.grid(axis='y', color='#14254A', lw=0.8, zorder=0)
         ax.axvline(-1, color='#2A3A5E', lw=1.2, zorder=1)                # separatore tra i pannelli
         for z in (zone if ax is axs[4] else ()):                        # un solo rettangolo per zona, nell'ultimo pannello: sopra le candele ma trasparente
-            x0 = len(s) * 0.55                                            # rettangolo corto: solo la parte destra del pannello
+            x0 = len(s) * 0.45                                            # rettangolo: parte destra del pannello
             ax.add_patch(plt.Rectangle((x0, z['da']), len(s) + 1 - x0, z['a'] - z['da'], facecolor=ZONA, alpha=0.22, edgecolor=ZONA, lw=1.6, zorder=4))
         for x in liv:
             ax.axhline(x['livello'], color='#E0B34A', lw=1.1, ls='-', zorder=5)       # linea continua sopra le candele, sottile e netta
@@ -178,17 +181,21 @@ def grafico(S, prezzo, sopra, sotto, ID, zone=()):
     axs[0].yaxis.set_major_formatter(matplotlib.ticker.FuncFormatter(lambda v, p: it(v)))
     f.text(0.05, 0.935, 'Oro (future COMEX) · key level del giorno', fontsize=26, fontweight='bold', color=BLU)
     f.text(0.05, 0.89, 'Livelli che hanno fatto da supporto e da resistenza (S = reazioni da supporto, R = da resistenza) su 15m, 30m, 1h, 4h, giornaliero e settimanale', fontsize=13.5, color=GRIGIO)
-    voci = sorted(liv, key=lambda z: -z['livello'])
-    rng = ymax - ymin
-    pos = spazia([x['livello'] for x in voci] + [prezzo], rng * 0.05, ymin + rng * 0.02, ymax - rng * 0.02)
-    xr = len(pannelli[4][1])
-    for x, y in zip(voci, pos[:-1]):                                   # etichette a destra, senza sovrapposizioni
+    near = [x for x in sorted(liv, key=lambda z: -z['livello']) if zlo <= x['livello'] <= zhi]
+    far = [x for x in liv if not (zlo <= x['livello'] <= zhi)]
+    xr = len(pannelli[4][1]); rng = zhi - zlo
+    pos = spazia([x['livello'] for x in near] + [prezzo], rng * 0.075, zlo + rng * 0.03, zhi - rng * 0.03)
+    for x, y in zip(near, pos[:-1]):                                   # livelli vicini: etichetta a destra dell'ultimo pannello
         tf = ' '.join(k for k in ('15m', '30m', '1h', '4h', 'G', 'S') if k in x['per_tf'])
         axs[4].annotate(f"{it(x['livello'])}  S{x['supporto']} R{x['resistenza']}\n{tf}", xy=(xr + 1, x['livello']), xytext=(xr + 4, y),
                         fontsize=10.5, color=BLU, va='center', annotation_clip=False, arrowprops=dict(arrowstyle='-', color=GRIGIO, lw=0.7))
+    import matplotlib.transforms as mt
+    tr = mt.blended_transform_factory(axs[0].transAxes, axs[0].transData)
+    for x in far:                                                      # livelli lontani: etichetta nel pannello giornaliero, a sinistra
+        axs[0].text(0.02, x['livello'] + (ymax - ymin) * 0.004, f"{it(x['livello'])}  S{x['supporto']} R{x['resistenza']}", transform=tr, fontsize=9.5, color=BLU, va='bottom', zorder=8)
     for z in zone:                                                     # etichetta dentro il rettangolo, con la larghezza in pip (1 pip = 0,10 $)
         pip = round((z['a'] - z['da']) * 10)
-        axs[4].text(xr * 0.575, z['a'] + 1.5, f"ZONA {pip} pip", fontsize=9, color=ZONA, fontweight='bold', va='bottom', zorder=7)
+        axs[4].text(xr * 0.47, z['a'] + 0.6, f"ZONA {pip} pip", fontsize=9, color=ZONA, fontweight='bold', va='bottom', zorder=7)
     axs[4].annotate(f'prezzo {it(prezzo)}', xy=(xr + 1, prezzo), xytext=(xr + 4, pos[-1]), fontsize=10.5, color='#0B1220', fontweight='bold', va='center', annotation_clip=False,
                     bbox=dict(boxstyle='square,pad=0.25', fc='white', ec='none'), arrowprops=dict(arrowstyle='-', color='white', lw=0.8))
     f.text(0.05, 0.02, 'Riskly News · dati Yahoo Finance (GC=F, 15 min e 1 ora) · livelli osservati dove il prezzo ha già reagito nei due sensi, non segnali · rettangolo blu = zona di particolare attenzione (livello visto su 4+ timeframe e vicino al prezzo)', fontsize=11.5, color=GRIGIO)
