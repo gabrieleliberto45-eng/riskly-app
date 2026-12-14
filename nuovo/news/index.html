@@ -31,6 +31,8 @@ a{color:inherit}
 .testata{font-family:var(--serif);font-size:30px;font-variant:small-caps;letter-spacing:.04em;text-decoration:none;color:var(--ink);font-weight:500}
 .testata b{color:var(--oro);font-weight:500}
 .testa .acc{position:absolute;right:14px;top:50%;transform:translateY(-50%);width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:none;color:var(--ink);display:grid;place-items:center;cursor:pointer}
+.testa .agg{position:absolute;right:60px;top:50%;transform:translateY(-50%);width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:none;color:var(--ink);display:grid;place-items:center;cursor:pointer}
+.testa .agg.gira svg{animation:giro .8s linear infinite}@keyframes giro{to{transform:rotate(360deg)}}
 .testa .indietro2{position:absolute;left:10px;top:50%;transform:translateY(-50%);width:38px;height:38px;border-radius:50%;border:none;background:var(--ink);color:var(--panel);display:none;place-items:center;cursor:pointer;font-size:20px}
 body.in-articolo .testa .indietro2{display:grid}
 /* quotazioni */
@@ -235,6 +237,7 @@ body.in-ai .invito{display:none}
   <button type="button" class="indietro2" onclick="location.hash=''" aria-label="Indietro">‹</button>
   <a class="testata" href="#" onclick="vaiSezione('home');return false">Riskly <b>News</b></a>
   <nav class="siti" aria-label="Siti Riskly"><a href="https://riskly.trade/?da=news#bot">Software</a><a href="https://strumenti.riskly.trade">Strumenti</a><a href="https://app.riskly.trade">Journal</a></nav>
+  <button type="button" class="agg" id="aggBtn" onclick="aggiorna(true)" aria-label="Aggiorna"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></button>
   <button type="button" class="acc" id="accBtn" onclick="accPulsante()" aria-label="Account"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></button>
 </div></header>
 <div class="nastro" id="nastro" aria-label="Quotazioni"></div>
@@ -307,6 +310,24 @@ async function caricaAnteprime(){
   ANTE = ANTE.concat(nuovi).sort((x, y) => x.data < y.data ? 1 : x.data > y.data ? -1 : String(y.creato || '').localeCompare(String(x.creato || '')) || (x.id < y.id ? 1 : -1));
   FINITI = (data || []).length < PAGINA;
 }
+
+/* ---------- aggiorna senza uscire e rientrare ---------- */
+let AGG_IN_CORSO = false, AGG_ULTIMO = Date.now();
+async function aggiorna(manuale){
+  if(AGG_IN_CORSO) return; AGG_IN_CORSO = true;
+  const b = document.getElementById('aggBtn'); if(b) b.classList.add('gira');
+  const y = window.scrollY;
+  try{
+    ANTE = []; LETTI = 0; FINITI = false;
+    await caricaAnteprime();
+    vista();                                   // ridisegna lista o articolo con i dati nuovi (anche le immagini)
+    window.scrollTo(0, y);
+    if(manuale) flash('Aggiornato.');
+  }catch(e){ if(manuale) flash('Non è andata, riprova.'); }
+  AGG_ULTIMO = Date.now(); AGG_IN_CORSO = false; if(b) b.classList.remove('gira');
+}
+document.addEventListener('visibilitychange', () => { if(document.visibilityState === 'visible' && Date.now() - AGG_ULTIMO > 60000) aggiorna(false); });
+setInterval(() => { if(document.visibilityState === 'visible' && Date.now() - AGG_ULTIMO > 180000) aggiorna(false); }, 60000);
 async function altri(b){
   b.disabled = true; b.textContent = 'Carico…';
   try{ await caricaAnteprime(); }catch(e){ flash('Non è andata, riprova.'); }
