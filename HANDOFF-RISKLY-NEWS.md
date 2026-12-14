@@ -198,3 +198,4 @@ python3 notizie/carica_copertina.py ID        # carica nel bucket e stampa l'ind
 ## Aggiunta 14/12: pip e grafici
 - Nel paragrafo delle zone di attenzione dei KEY LEVEL scrivi sempre la larghezza in pip (1 pip = 0,10 $ sull'oro; larghezza in $ × 10). Il grafico key mostra "ZONA N pip".
 - livelli_intraday.py e livelli_chiave.py usano spazia() per distanziare le etichette (compreso il prezzo): niente numeri sovrapposti.
+- 14/12 (Gabriele): i grafici livelli_intraday.py e livelli_chiave.py usano lo stile del suo TradingView: sfondo sfumato blu notte→nero, candele bianche (rialzo) e rosso scuro (ribasso), etichetta prezzo bianca, linee oro/viola/bianche.

@@ -18,8 +18,8 @@ except ImportError:
     import matplotlib; matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 
-ZONA = '#2F6FDE'
-CARTA, BLU, ORO, GRIGIO, VERDE, ROSSO = '#F6F6F3', '#12263F', '#D4AE5A', '#8A8F94', '#2E7D5B', '#C8553D'
+ZONA = '#6EA2FF'
+CARTA, BLU, ORO, GRIGIO, VERDE, ROSSO = '#020817', '#E8ECF4', '#E0B34A', '#8E99B0', '#FFFFFF', '#B3202E'   # stile TradingView di Gabriele
 PESO = {'15m': 0.5, '30m': 0.75, '1h': 1, '4h': 2, 'G': 4, 'S': 8}
 QUI = os.path.dirname(os.path.abspath(__file__)); COP = os.path.join(QUI, '..', 'nuovo', 'news', 'copertine')
 UTC = dt.timezone.utc
@@ -145,27 +145,35 @@ def attenzione(prezzo, A, sopra, sotto, n=2):
     c = sorted(c, key=lambda x: -x['punteggio'] / (1 + abs(x['livello'] - prezzo) / A['G']))[:n]
     return [dict(livello=x['livello'], da=round(x['livello'] - h, 1), a=round(x['livello'] + h, 1), supporto=x['supporto'], resistenza=x['resistenza']) for x in sorted(c, key=lambda x: -x['livello'])]
 
+def sfondo(f):
+    """sfondo sfumato come il grafico TradingView di Gabriele (14/12): blu notte in alto, nero in basso"""
+    import numpy as np
+    a = f.add_axes([0, 0, 1, 1], zorder=-10); a.axis('off')
+    top, bot = np.array([4, 20, 58]) / 255, np.array([1, 3, 8]) / 255
+    t = np.linspace(0, 1, 256)[:, None, None] ** 0.8
+    a.imshow(top * (1 - t) + bot * t, aspect='auto', extent=[0, 1, 0, 1], zorder=-10)
+
 def grafico(S, prezzo, sopra, sotto, ID, zone=()):
     liv = sorted(sopra + sotto, key=lambda x: x['livello'])
     ymin = min([x['livello'] for x in liv] + [prezzo]) * 0.985; ymax = max([x['livello'] for x in liv] + [prezzo]) * 1.015
     pannelli = [('Giornaliero · 6 mesi', S['G'][-130:], 0.7), ('4 ore · 3 settimane', S['4h'][-120:], 0.7), ('1 ora · 4 giorni', S['1h'][-92:], 0.7),
                 ('30 min · 2 giorni', S['30m'][-96:], 0.7), ('15 min · 1 giorno', S['15m'][-92:], 0.7)]
     f, axs = plt.subplots(1, 5, figsize=(20, 9), dpi=100, sharey=True, gridspec_kw=dict(width_ratios=[1.2, 1, 1, 1, 1], wspace=0.0))
-    f.patch.set_facecolor(CARTA)
+    f.patch.set_facecolor(CARTA); sfondo(f)
     f.subplots_adjust(left=0.05, right=0.89, top=0.82, bottom=0.07)
     for ax, (tit, s, w) in zip(axs, pannelli):
-        ax.set_facecolor(CARTA); candele(ax, s, w)
+        ax.set_facecolor('none'); candele(ax, s, w)
         ax.set_xlim(-1, len(s) + 1); ax.set_ylim(ymin, ymax)
         ax.set_title(tit, fontsize=13, color=GRIGIO, loc='left', pad=8)
         ax.tick_params(colors=GRIGIO, labelsize=11); ax.set_xticks([])
         for sp in ax.spines.values(): sp.set_visible(False)
-        ax.grid(axis='y', color='#E3E3DD', lw=0.8, zorder=0)
-        ax.axvline(-1, color='#C9C9C2', lw=1.2, zorder=1)                # separatore tra i pannelli
+        ax.grid(axis='y', color='#14254A', lw=0.8, zorder=0)
+        ax.axvline(-1, color='#2A3A5E', lw=1.2, zorder=1)                # separatore tra i pannelli
         for z in (zone if ax is axs[4] else ()):                        # un solo rettangolo per zona, nell'ultimo pannello: sopra le candele ma trasparente
             x0 = len(s) * 0.55                                            # rettangolo corto: solo la parte destra del pannello
             ax.add_patch(plt.Rectangle((x0, z['da']), len(s) + 1 - x0, z['a'] - z['da'], facecolor=ZONA, alpha=0.22, edgecolor=ZONA, lw=1.6, zorder=4))
         for x in liv:
-            ax.axhline(x['livello'], color='#B8892E', lw=1.1, ls='-', zorder=5)       # linea continua sopra le candele, sottile e netta
+            ax.axhline(x['livello'], color='#E0B34A', lw=1.1, ls='-', zorder=5)       # linea continua sopra le candele, sottile e netta
         ax.axhline(prezzo, color=BLU, lw=0.9, ls=(0, (1, 2)), zorder=6)    # prezzo: puntinato blu
     axs[0].yaxis.set_major_formatter(matplotlib.ticker.FuncFormatter(lambda v, p: it(v)))
     f.text(0.05, 0.935, 'Oro (future COMEX) · key level del giorno', fontsize=26, fontweight='bold', color=BLU)
@@ -181,8 +189,8 @@ def grafico(S, prezzo, sopra, sotto, ID, zone=()):
     for z in zone:                                                     # etichetta dentro il rettangolo, con la larghezza in pip (1 pip = 0,10 $)
         pip = round((z['a'] - z['da']) * 10)
         axs[4].text(xr * 0.575, z['a'] - 1.5, f"ZONA {pip} pip", fontsize=9, color=ZONA, fontweight='bold', va='top', zorder=7)
-    axs[4].annotate(f'prezzo {it(prezzo)}', xy=(xr + 1, prezzo), xytext=(xr + 4, pos[-1]), fontsize=10.5, color=BLU, fontweight='bold', va='center', annotation_clip=False,
-                    arrowprops=dict(arrowstyle='-', color=BLU, lw=0.8))
+    axs[4].annotate(f'prezzo {it(prezzo)}', xy=(xr + 1, prezzo), xytext=(xr + 4, pos[-1]), fontsize=10.5, color='#0B1220', fontweight='bold', va='center', annotation_clip=False,
+                    bbox=dict(boxstyle='square,pad=0.25', fc='white', ec='none'), arrowprops=dict(arrowstyle='-', color='white', lw=0.8))
     f.text(0.05, 0.02, 'Riskly News · dati Yahoo Finance (GC=F, 15 min e 1 ora) · livelli osservati dove il prezzo ha già reagito nei due sensi, non segnali · rettangolo blu = zona di particolare attenzione (livello visto su 4+ timeframe e vicino al prezzo)', fontsize=11.5, color=GRIGIO)
     out = os.path.join(COP, f'{ID}-key.jpg'); f.savefig(out, facecolor=CARTA, pil_kwargs={'quality': 90}); plt.close(f)
     o = subprocess.run([sys.executable, os.path.join(QUI, 'carica_copertina.py'), f'{ID}-key'], capture_output=True, text=True)

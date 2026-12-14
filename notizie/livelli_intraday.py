@@ -16,7 +16,8 @@ except ImportError:
 import matplotlib.pyplot as plt
 
 IT = ZoneInfo('Europe/Rome')
-CARTA, BLU, ORO, GRIGIO, VERDE, ROSSO, VIOLA = '#F6F6F3', '#12263F', '#B8892E', '#8A8F94', '#2E7D5B', '#C8553D', '#7A4FB0'
+CARTA, BLU, ORO, GRIGIO, VERDE, ROSSO, VIOLA = '#020817', '#E8ECF4', '#E0B34A', '#8E99B0', '#FFFFFF', '#B3202E', '#B48CFF'   # stile TradingView di Gabriele: sfondo blu notte, candele bianche/rosso scuro
+SESSIONE = '#4FD1A5'
 QUI = os.path.dirname(os.path.abspath(__file__)); COP = os.path.join(QUI, '..', 'nuovo', 'news', 'copertine')
 
 def spazia(vals, gap, lo, hi):
@@ -133,6 +134,14 @@ def fondi(liv, tol=4.0):
 
 def it(x): return f'{x:,.0f}'.replace(',', '.')
 
+def sfondo(f):
+    """sfondo sfumato come il grafico TradingView di Gabriele (14/12): blu notte in alto, nero in basso"""
+    import numpy as np
+    a = f.add_axes([0, 0, 1, 1], zorder=-10); a.axis('off')
+    top, bot = np.array([4, 20, 58]) / 255, np.array([1, 3, 8]) / 255
+    t = np.linspace(0, 1, 256)[:, None, None] ** 0.8
+    a.imshow(top * (1 - t) + bot * t, aspect='auto', extent=[0, 1, 0, 1], zorder=-10)
+
 def grafico(B, prezzo, gruppi, ID, oggi):
     c15, k = [], None
     for b in B[-700:]:
@@ -142,7 +151,7 @@ def grafico(B, prezzo, gruppi, ID, oggi):
     c15 = c15[-200:]
     vis = [g for g in gruppi if abs(g['prezzo'] - prezzo) <= 150 and not (g['tipo'] == 'tondo' and len(g['nomi']) == 1 and abs(g['prezzo'] - prezzo) > 100)]
     ymin = min([g['prezzo'] for g in vis] + [min(b['l'] for b in c15)]) - 8; ymax = max([g['prezzo'] for g in vis] + [max(b['h'] for b in c15)]) + 8
-    f, ax = plt.subplots(figsize=(20, 9), dpi=100); f.patch.set_facecolor(CARTA); ax.set_facecolor(CARTA)
+    f, ax = plt.subplots(figsize=(20, 9), dpi=100); f.patch.set_facecolor(CARTA); sfondo(f); ax.set_facecolor('none')
     f.subplots_adjust(left=0.05, right=0.78, top=0.84, bottom=0.08)
     for i, b in enumerate(c15):
         col = VERDE if b['c'] >= b['o'] else ROSSO
@@ -150,9 +159,9 @@ def grafico(B, prezzo, gruppi, ID, oggi):
     n = len(c15); ax.set_xlim(-1, n + 1); ax.set_ylim(ymin, ymax)
     for i, b in enumerate(c15):                                      # nuove giornate: separatore + etichetta
         if i and sessione(b['t']) != sessione(c15[i - 1]['t']):
-            ax.axvline(i - 0.5, color='#C9C9C2', lw=1.2, zorder=1)
+            ax.axvline(i - 0.5, color='#2A3A5E', lw=1.2, zorder=1)
             ax.text(i + 1, ymax - (ymax - ymin) * 0.02, b['t'].strftime('%d/%m'), fontsize=11, color=GRIGIO, va='top')
-    stile = {'ieri': (BLU, '-', 1.5), 'oggi': (VIOLA, '-', 1.2), 'sessione': (VERDE, '--', 1.2), 'pivot': (ORO, '-', 1.2), 'tondo': ('#B9B9B2', ':', 1.0)}
+    stile = {'ieri': (BLU, '-', 1.5), 'oggi': (VIOLA, '-', 1.2), 'sessione': (SESSIONE, '--', 1.2), 'pivot': (ORO, '-', 1.2), 'tondo': ('#5F6B85', ':', 1.0)}
     voci = sorted(vis, key=lambda g: -g['prezzo'])
     rng = ymax - ymin
     pos = spazia([g['prezzo'] for g in voci] + [prezzo], rng * 0.036, ymin + rng * 0.01, ymax - rng * 0.01)
@@ -163,13 +172,13 @@ def grafico(B, prezzo, gruppi, ID, oggi):
         ax.annotate(f"{it(g['prezzo'])}  " + ' · '.join(g['nomi']), xy=(n + 1, g['prezzo']), xytext=(n + 3, y), fontsize=10.5, color=BLU, va='center', annotation_clip=False,
                     arrowprops=dict(arrowstyle='-', color=GRIGIO, lw=0.6))
     ax.axhline(prezzo, color=BLU, lw=1.1, ls=(0, (1, 2)), zorder=6)
-    ax.annotate(f'prezzo {it(prezzo)}', xy=(n + 1, prezzo), xytext=(n + 3, pos[-1]), fontsize=11, color=BLU, fontweight='bold', va='center', annotation_clip=False,
-                arrowprops=dict(arrowstyle='-', color=BLU, lw=0.8))
+    ax.annotate(f'prezzo {it(prezzo)}', xy=(n + 1, prezzo), xytext=(n + 3, pos[-1]), fontsize=11, color='#0B1220', fontweight='bold', va='center', annotation_clip=False,
+                bbox=dict(boxstyle='square,pad=0.25', fc='white', ec='none'), arrowprops=dict(arrowstyle='-', color='white', lw=0.8))
     ax.tick_params(colors=GRIGIO, labelsize=11); ax.set_xticks([])
     for sp in ax.spines.values(): sp.set_visible(False)
-    ax.grid(axis='y', color='#E3E3DD', lw=0.8, zorder=0); ax.yaxis.set_major_formatter(matplotlib.ticker.FuncFormatter(lambda v, p: it(v)))
+    ax.grid(axis='y', color='#14254A', lw=0.8, zorder=0); ax.yaxis.set_major_formatter(matplotlib.ticker.FuncFormatter(lambda v, p: it(v)))
     f.text(0.05, 0.925, 'Oro (future COMEX) · livelli intraday', fontsize=26, fontweight='bold', color=BLU)
-    f.text(0.05, 0.88, 'Candele a 15 minuti · ieri: massimo, minimo, chiusura, VWAP (blu) · oggi: apertura, VWAP, estremi (viola) · Asia e Londra (verde tratteggiato) · pivot (oro) · numeri tondi (grigio)', fontsize=13, color=GRIGIO)
+    f.text(0.05, 0.88, 'Candele a 15 minuti · ieri: massimo, minimo, chiusura, VWAP (bianco) · oggi: apertura, VWAP, estremi (viola) · Asia e Londra (verde tratteggiato) · pivot (oro) · numeri tondi (grigio)', fontsize=13, color=GRIGIO)
     f.text(0.05, 0.02, 'Riskly News · dati Yahoo Finance (GC=F, 5 min) · il VWAP è la media dei prezzi pesata sui volumi dall\'apertura della giornata (23:00 italiane) · livelli osservati, non segnali', fontsize=11.5, color=GRIGIO)
     out = os.path.join(COP, f'{ID}-intra.jpg'); f.savefig(out, facecolor=CARTA, pil_kwargs={'quality': 90}); plt.close(f)
     o = subprocess.run([sys.executable, os.path.join(QUI, 'carica_copertina.py'), f'{ID}-intra'], capture_output=True, text=True)
