@@ -139,8 +139,8 @@ def candele(ax, s, larg):
 
 def attenzione(prezzo, A, sopra, sotto, n=2):
     """zone di particolare attenzione: livelli visti su almeno 4 timeframe e vicini al prezzo (entro 3 ATR giornalieri),
-    ordinati per punteggio diviso la distanza dal prezzo (in ATR giornalieri, +1); il rettangolo è ±0,3 ATR a 4 ore attorno al livello."""
-    h = 0.3 * A['4h']
+    ordinati per punteggio diviso la distanza dal prezzo (in ATR giornalieri, +1); il rettangolo è ±2,5 $ (50 pip) attorno al livello."""
+    h = min(0.3 * A['4h'], 2.5)           # Gabriele 14/12: zone di al massimo 50–60 pip (1 pip = 0,10 $), altrimenti ci si perde: ±2,5 $ = 50 pip
     c = [x for x in sopra + sotto if len(x['per_tf']) >= 4 and abs(x['livello'] - prezzo) <= 3 * A['G']]
     c = sorted(c, key=lambda x: -x['punteggio'] / (1 + abs(x['livello'] - prezzo) / A['G']))[:n]
     return [dict(livello=x['livello'], da=round(x['livello'] - h, 1), a=round(x['livello'] + h, 1), supporto=x['supporto'], resistenza=x['resistenza']) for x in sorted(c, key=lambda x: -x['livello'])]
@@ -188,7 +188,7 @@ def grafico(S, prezzo, sopra, sotto, ID, zone=()):
                         fontsize=10.5, color=BLU, va='center', annotation_clip=False, arrowprops=dict(arrowstyle='-', color=GRIGIO, lw=0.7))
     for z in zone:                                                     # etichetta dentro il rettangolo, con la larghezza in pip (1 pip = 0,10 $)
         pip = round((z['a'] - z['da']) * 10)
-        axs[4].text(xr * 0.575, z['a'] - 1.5, f"ZONA {pip} pip", fontsize=9, color=ZONA, fontweight='bold', va='top', zorder=7)
+        axs[4].text(xr * 0.575, z['a'] + 1.5, f"ZONA {pip} pip", fontsize=9, color=ZONA, fontweight='bold', va='bottom', zorder=7)
     axs[4].annotate(f'prezzo {it(prezzo)}', xy=(xr + 1, prezzo), xytext=(xr + 4, pos[-1]), fontsize=10.5, color='#0B1220', fontweight='bold', va='center', annotation_clip=False,
                     bbox=dict(boxstyle='square,pad=0.25', fc='white', ec='none'), arrowprops=dict(arrowstyle='-', color='white', lw=0.8))
     f.text(0.05, 0.02, 'Riskly News · dati Yahoo Finance (GC=F, 15 min e 1 ora) · livelli osservati dove il prezzo ha già reagito nei due sensi, non segnali · rettangolo blu = zona di particolare attenzione (livello visto su 4+ timeframe e vicino al prezzo)', fontsize=11.5, color=GRIGIO)
