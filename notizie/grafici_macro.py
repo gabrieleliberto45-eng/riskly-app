@@ -10,7 +10,7 @@ import matplotlib; matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 import matplotlib.dates as mdates
 
-CARTA, BLU, ORO, GRIGIO, ROSSO = '#F6F6F3', '#12263F', '#D4AE5A', '#8A8F94', '#C8553D'
+CARTA, BLU, ORO, GRIGIO, ROSSO = '#020817', '#E8ECF4', '#E0B34A', '#8E99B0', '#B3202E'   # stile TradingView di Gabriele (14/12)
 QUI = os.path.dirname(os.path.abspath(__file__))
 COP = os.path.join(QUI, '..', 'nuovo', 'news', 'copertine')
 
@@ -25,8 +25,16 @@ def quando(g): return f"oggi alle {ADESSO.strftime('%H:%M')}" if g == ADESSO.dat
 def it(x, d=2): return f'{x:,.{d}f}'.replace(',', 'X').replace('.', ',').replace('X', '.')
 def var(v, n): return v[-1] - v[-1 - n] if len(v) > n else None
 
+def sfondo(f):
+    """sfondo sfumato come il grafico TradingView di Gabriele: blu notte in alto, nero in basso"""
+    import numpy as np
+    g = f.add_axes([0, 0, 1, 1], zorder=-10); g.axis('off')
+    top, bot = np.array([4, 20, 58]) / 255, np.array([1, 3, 8]) / 255
+    t = np.linspace(0, 1, 256)[:, None, None] ** 0.8
+    g.imshow(top * (1 - t) + bot * t, aspect='auto', extent=[0, 1, 0, 1], zorder=-10)
+
 def base(titolo, sotto):
-    f, a = plt.subplots(figsize=(16, 9), dpi=100); f.patch.set_facecolor(CARTA); a.set_facecolor(CARTA)
+    f, a = plt.subplots(figsize=(16, 9), dpi=100); f.patch.set_facecolor(CARTA); sfondo(f); a.set_facecolor('none')
     for s in a.spines.values(): s.set_visible(False)
     a.grid(axis='y', color=BLU, alpha=.08); a.tick_params(colors=BLU, labelsize=15, length=0)
     a.yaxis.tick_right(); a.xaxis.set_major_formatter(mdates.DateFormatter('%d/%m'))
@@ -44,7 +52,7 @@ d = serie('DX-Y.NYB'); x = [a for a, _ in d]; v = [b for _, b in d]
 m50 = [sum(v[i - 49:i + 1]) / 50 if i >= 49 else None for i in range(len(v))]
 f, a = base('Indice del dollaro (DXY)', f'ultimi 6 mesi · {it(v[-1])} ({quando(x[-1])})')
 a.plot(x, v, color=BLU, lw=3); a.plot([p for p, q in zip(x, m50) if q], [q for q in m50 if q], color=ORO, lw=2.2, label='media 50 giorni')
-a.scatter([x[-1]], [v[-1]], color=ORO, s=110, zorder=5, edgecolor=BLU, linewidth=2)
+a.scatter([x[-1]], [v[-1]], color=ORO, s=110, zorder=5, edgecolor='#020817', linewidth=2)
 a.annotate(it(v[-1]), (x[-1], v[-1]), xytext=(-14, 16), textcoords='offset points', ha='right', fontsize=20, fontweight='bold', color=BLU)
 a.legend(frameon=False, fontsize=15, labelcolor=BLU, loc='upper left')
 f.savefig(os.path.join(COP, f'{ID}-dxy.jpg'), facecolor=CARTA, pil_kwargs={'quality': 88}); plt.close(f)
@@ -54,7 +62,7 @@ y10 = dict(serie('^TNX')); y2 = dict(serie('^FVX')); gg = sorted(set(y10) & set(
 f, a = base('Rendimenti dei titoli di Stato USA', f'ultimi 6 mesi · 10 anni {it(y10[gg[-1]])}% · 5 anni {it(y2[gg[-1]])}% ({quando(gg[-1])})')
 a.plot(gg, [y10[g] for g in gg], color=BLU, lw=3, label='10 anni'); a.plot(gg, [y2[g] for g in gg], color=ORO, lw=3, label='5 anni')
 for s, c in ((y10, BLU), (y2, ORO)):
-    a.scatter([gg[-1]], [s[gg[-1]]], color=c, s=100, zorder=5, edgecolor=BLU, linewidth=1.5)
+    a.scatter([gg[-1]], [s[gg[-1]]], color=c, s=100, zorder=5, edgecolor='#020817', linewidth=1.5)
 a.yaxis.set_major_formatter(plt.FuncFormatter(lambda t, _: it(t) + '%')); a.legend(frameon=False, fontsize=15, labelcolor=BLU, loc='upper left')
 f.savefig(os.path.join(COP, f'{ID}-tassi.jpg'), facecolor=CARTA, pil_kwargs={'quality': 88}); plt.close(f)
 v10 = [y10[g] for g in gg]; v2 = [y2[g] for g in gg]

@@ -53,29 +53,37 @@ num = dict(
     fonte='Yahoo Finance, oro future COMEX (GC=F), dati giornalieri')
 print(json.dumps(num, indent=1, ensure_ascii=False))
 
+def sfondo(f):
+    """sfondo sfumato come il grafico TradingView di Gabriele: blu notte in alto, nero in basso"""
+    import numpy as np
+    g = f.add_axes([0, 0, 1, 1], zorder=-10); g.axis('off')
+    top, bot = np.array([4, 20, 58]) / 255, np.array([1, 3, 8]) / 255
+    t = np.linspace(0, 1, 256)[:, None, None] ** 0.8
+    g.imshow(top * (1 - t) + bot * t, aspect='auto', extent=[0, 1, 0, 1], zorder=-10)
+
 # grafico: candele degli ultimi 3 mesi, medie a 20/50/200, zone osservate (larghe mezzo ATR)
 if len(sys.argv) > 1:
     v = d[-66:]
-    fig, ax = plt.subplots(figsize=(16, 9), dpi=100); fig.patch.set_facecolor('#0B0D0C'); ax.set_facecolor('#0B0D0C')
+    fig, ax = plt.subplots(figsize=(16, 9), dpi=100); fig.patch.set_facecolor('#020817'); sfondo(fig); ax.set_facecolor('none')
     for i, (_, o, h, l, cl) in enumerate(v):
-        col = '#2BD98B' if cl >= o else '#FF4D5E'
+        col = '#FFFFFF' if cl >= o else '#B3202E'
         ax.plot([i, i], [l, h], color=col, lw=1.4)
         ax.add_patch(Rectangle((i - .32, min(o, cl)), .64, max(abs(cl - o), .3), color=col))
-    for n, col in [(20, '#F9D27A'), (50, '#F2B83A'), (200, '#7FA5FF')]:
+    for n, col in [(20, '#8FD3FF'), (50, '#F2B83A'), (200, '#7FA5FF')]:
         mm = [media(c[:len(c) - 66 + i + 1], n) for i in range(len(v))]
         ax.plot(range(len(v)), mm, color=col, lw=2.2, label=f'media {n} giorni')
     for z in (tondi_sotto if not sotto else []):
-        ax.axhline(z, color='#9AA39A', lw=1, ls=':'); ax.text(len(v) - 9, z + a / 8, f'{z:,.0f}'.replace(',', '.'), color='#9AA39A', fontsize=15, va='center')
+        ax.axhline(z, color='#8E99B0', lw=1, ls=':'); ax.text(len(v) - 9, z + a / 8, f'{z:,.0f}'.replace(',', '.'), color='#8E99B0', fontsize=15, va='center')
     for z, col in [(x, '#FF4D5E') for x in sopra] + [(x, '#2BD98B') for x in sotto]:
         ax.axhspan(z - a / 4, z + a / 4, color=col, alpha=.12)
         ax.text(len(v) + .5, z, f'{z:,.0f}'.replace(',', '.'), color=col, fontsize=17, va='center', weight='bold')
-    ax.axhline(ult[4], color='#ECEEEA', lw=1, ls='--')
+    ax.axhline(ult[4], color='#FFFFFF', lw=1, ls='--')
     ax.text(.97, .97, 'XAU · ORO (future COMEX) · giornaliero', transform=ax.transAxes, color='#F2B83A', fontsize=20, weight='bold', va='top', ha='right')
-    ax.text(.97, .91, f'{"Ultimo prezzo" if ult[0] >= dt.datetime.now(dt.timezone.utc).date() else "Chiusura"} {ult[0].strftime("%d/%m")}: {ult[4]:,.1f} $'.replace(',', 'X').replace('.', ',').replace('X', '.'), transform=ax.transAxes, color='#ECEEEA', fontsize=17, va='top', ha='right')
-    ax.legend(loc='upper right', bbox_to_anchor=(.97, .86), facecolor='#0B0D0C', edgecolor='#232823', labelcolor='#C3CAC5', fontsize=13)
-    ax.tick_params(colors='#9AA39A', labelsize=14); ax.set_xticks([]); ax.yaxis.tick_right()
+    ax.text(.97, .91, f'{"Ultimo prezzo" if ult[0] >= dt.datetime.now(dt.timezone.utc).date() else "Chiusura"} {ult[0].strftime("%d/%m")}: {ult[4]:,.1f} $'.replace(',', 'X').replace('.', ',').replace('X', '.'), transform=ax.transAxes, color='#FFFFFF', fontsize=17, va='top', ha='right')
+    ax.legend(loc='upper right', bbox_to_anchor=(.97, .86), facecolor='#020817', edgecolor='#14254A', labelcolor='#C9D2E3', fontsize=13)
+    ax.tick_params(colors='#8E99B0', labelsize=14); ax.set_xticks([]); ax.yaxis.tick_right()
     ax.yaxis.set_major_formatter(matplotlib.ticker.FuncFormatter(lambda y, _: f'{y:,.0f}'.replace(',', '.')))
     for s in ax.spines.values(): s.set_visible(False)
-    ax.yaxis.grid(color='#1C211E', lw=1); ax.set_xlim(-1, len(v) + 4)
-    fig.text(.012, .02, 'Riskly News · Setup XAU · livelli osservati, non segnali', color='#6E746F', fontsize=13)
+    ax.yaxis.grid(color='#14254A', lw=1); ax.set_xlim(-1, len(v) + 4)
+    fig.text(.012, .02, 'Riskly News · Setup XAU · livelli osservati, non segnali', color='#6B7794', fontsize=13)
     plt.tight_layout(); plt.savefig(sys.argv[1], facecolor=fig.get_facecolor())

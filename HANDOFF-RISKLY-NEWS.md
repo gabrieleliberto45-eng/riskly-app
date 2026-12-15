@@ -193,3 +193,13 @@ python3 notizie/carica_copertina.py ID        # carica nel bucket e stampa l'ind
 - [ ] Orari in ora italiana, controllati sul calendario.
 - [ ] Copertina guardata e già caricata; l'indirizzo nel campo `copertina`.
 - [ ] Dopo l'insert: select di verifica, poi commit e push di copertina e grafici.
+
+
+## Aggiunta 14/12: pip e grafici
+- Nel paragrafo delle zone di attenzione dei KEY LEVEL scrivi sempre la larghezza in pip (1 pip = 0,10 $ sull'oro; larghezza in $ × 10). Il grafico key mostra "ZONA N pip".
+- livelli_intraday.py e livelli_chiave.py usano spazia() per distanziare le etichette (compreso il prezzo): niente numeri sovrapposti.
+- 14/12 (Gabriele): i grafici livelli_intraday.py e livelli_chiave.py usano lo stile del suo TradingView: sfondo sfumato blu notte→nero, candele bianche (rialzo) e rosso scuro (ribasso), etichetta prezzo bianca, linee oro/viola/bianche.
+- 14/12: anche copertina del Setup (setup_xau.py) e grafici dollaro/rendimenti (grafici_macro.py) hanno lo stesso stile scuro.
+- 14/12 (Gabriele: "le zone sono di max 50–60 pip, altrimenti ti perdi"): le zone di attenzione dei key level sono ora ±2,5 $ = 50 pip (attenzione() in livelli_chiave.py); scrivi 50 pip nel paragrafo delle zone.
+- 14/12: nel grafico key l'ultimo pannello (15m) è ingrandito attorno al prezzo (±35 $ almeno) per leggere le zone da 50 pip; le etichette dei livelli lontani stanno a sinistra, nel pannello giornaliero.
+- 14/12: il sito (nuovo/news/index.html) ha il pulsante Aggiorna e mostra **testo** del corpo come parte evidenziata (<mark>). Negli articoli metti tra ** ** solo i numeri/livelli chiave (circa 15–20 per Setup). Deploy Netlify fatto il 14/12 su richiesta di Gabriele.
