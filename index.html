@@ -3126,7 +3126,8 @@ function daRiga(r){
     shotUrl: '',
     fonte: r.fonte || 'manuale',
     conto: r.bot_dettagli && r.bot_dettagli.conto != null ? String(r.bot_dettagli.conto) : '',
-    bot: r.bot_dettagli && r.bot_dettagli.bot ? String(r.bot_dettagli.bot) : ''
+    bot: r.bot_dettagli && r.bot_dettagli.bot ? String(r.bot_dettagli.bot) : '',
+    bd: r.bot_dettagli && typeof r.bot_dettagli === 'object' ? r.bot_dettagli : {}
   };
 }
 
@@ -4198,6 +4199,40 @@ function j_statGruppo(list, filtro){
 }
 const j_pct = v => (v >= 0 ? '+' : '−') + j_num(Math.abs(v), 2) + '%';
 
+/* dati tecnici mandati dal bot (nomi diversi accettati): lotti, apertura, chiusura, durata, prezzi, massimo raggiunto */
+function j_bd(t, ...chiavi){ const d = t.bd || {}; for(const k of chiavi){ if(d[k] != null && d[k] !== '') return d[k]; } return null; }
+function j_durataTesto(min){
+  min = Math.round(Number(min)); if(!isFinite(min) || min < 0) return '';
+  if(min < 60) return min + ' min';
+  const h = Math.floor(min / 60), m = min % 60;
+  if(h < 24) return h + ' h' + (m ? ' ' + m + ' min' : '');
+  return Math.floor(h / 24) + ' g ' + (h % 24) + ' h';
+}
+function j_righeTecniche(t, riga){
+  const ap = j_bd(t, 'apertura', 'ora_apertura', 'open_time'), ch = j_bd(t, 'chiusura', 'ora_chiusura', 'close_time');
+  let dur = j_bd(t, 'durata_min', 'durata');
+  if(dur == null && ap && ch){ const a = Date.parse(String(ap).replace(/\./g, '-').replace(' ', 'T')), c = Date.parse(String(ch).replace(/\./g, '-').replace(' ', 'T')); if(isFinite(a) && isFinite(c) && c >= a) dur = (c - a) / 60000; }
+  const lotti = j_bd(t, 'lotti', 'volume'), pa = j_bd(t, 'prezzo_apertura', 'prezzo_ingresso', 'open_price'), pc = j_bd(t, 'prezzo_chiusura', 'close_price');
+  const sl = j_bd(t, 'sl', 'stop_loss'), tp = j_bd(t, 'tp', 'take_profit'), mfe = j_bd(t, 'mfe', 'massimo_raggiunto'), ticket = j_bd(t, 'ticket');
+  const R = t.risk > 0 ? t.pnl / t.risk : null;
+  const out = [];
+  if(ap) out.push(riga('Apertura', esc(ap)));
+  if(ch) out.push(riga('Chiusura', esc(ch)));
+  if(dur != null && j_durataTesto(dur)) out.push(riga('Durata', esc(j_durataTesto(dur))));
+  if(lotti != null) out.push(riga('Lottaggio', esc(j_num(Number(lotti), 2))));
+  if(pa != null) out.push(riga('Prezzo di apertura', esc(pa)));
+  if(pc != null) out.push(riga('Prezzo di chiusura', esc(pc)));
+  if(sl != null && Number(sl)) out.push(riga('Stop loss', esc(sl)));
+  if(tp != null && Number(tp)) out.push(riga('Take profit', esc(tp)));
+  if(mfe != null && isFinite(Number(mfe))){
+    const m = Number(mfe);
+    out.push(riga('Massimo raggiunto', esc(j_fmt(m)) + (t.risk > 0 ? ' · ' + j_num(m / t.risk, 2) + 'R' : '')));
+    if(m > 0 && t.pnl > 0) out.push(riga('Quanto ne hai incassato', j_num(Math.min(t.pnl / m, 1) * 100, 0) + '%'));
+    else if(m > 0 && t.pnl <= 0) out.push(riga('Sfuggito', 'Era in utile di ' + esc(j_soldi(m, 2)) + ' prima di chiudere in perdita', 'down'));
+  }
+  if(ticket != null) out.push(riga('Ticket', esc(ticket)));
+  return out.join('');
+}
 function j_apriOp(id){
   const lista = j_lista();
   const t = lista.find(x => x.id === id);
@@ -4218,7 +4253,7 @@ function j_apriOp(id){
 
   const campi = Object.values(METODI).flatMap(m => m.campi);
   const scag = j_scagParse((t.dettagli || {}).scaglioni);
-  const dett = Object.entries(t.dettagli || {}).filter(([k, v]) => v && !['scaglioni', 'shot_conf', 'stop', 'bot', 'conto'].includes(k)).map(([k, v]) => {
+  const dett = Object.entries(t.dettagli || {}).filter(([k, v]) => v && !['scaglioni', 'shot_conf', 'stop', 'bot', 'conto', 'apertura', 'ora_apertura', 'open_time', 'chiusura', 'ora_chiusura', 'close_time', 'durata_min', 'durata', 'lotti', 'volume', 'prezzo_apertura', 'prezzo_ingresso', 'open_price', 'prezzo_chiusura', 'close_price', 'sl', 'stop_loss', 'tp', 'take_profit', 'mfe', 'massimo_raggiunto', 'ticket'].includes(k)).map(([k, v]) => {
     const c = campi.find(x => x.id === k);
     return [c ? c.nome : (k === 'ingresso' ? 'Prezzo d\'ingresso' : (k === 'regole' ? 'Regole rispettate' : k)), v];
   });
@@ -4252,7 +4287,7 @@ function j_apriOp(id){
         riga(`${k + 1}° · ${x.l.toFixed(2)} lotti`, J_ESITI[x.e].nome + j_scagPip(x) + (x.e === 'tp' || x.e === 'sl' ? ' pip' : ''), x.e === 'tp' ? 'up' : (x.e === 'sl' ? 'down' : ''))).join('')}
       ` : ''}
 
-    ${t.fonte === 'bot' ? `<div class="jop-sez">ARRIVATA DAL SOFTWARE</div>${riga('Bot', esc(t.bot || 'non indicato'))}${riga('Conto MetaTrader', esc(t.conto || '—'))}${riga('Conto del journal', esc((j_conti().find(c => c.id === j_contoDi(t)) || {}).nome || 'Conto principale'))}` : ''}
+    ${t.fonte === 'bot' ? `<div class="jop-sez">ARRIVATA DAL SOFTWARE</div>${riga('Bot', esc(t.bot || 'non indicato'))}${riga('Conto MetaTrader', esc(t.conto || '—'))}${riga('Conto del journal', esc((j_conti().find(c => c.id === j_contoDi(t)) || {}).nome || 'Conto principale'))}${j_righeTecniche(t, riga)}` : ''}
     ${dett.length ? `<div class="jop-sez">DETTAGLI DEL METODO</div>${dett.map(([k, v]) => riga(esc(k), esc(v))).join('')}` : ''}
 
     ${t.nota ? `<div class="jop-sez">NOTA</div><div class="jop-nota">${esc(t.nota)}</div>` : ''}
