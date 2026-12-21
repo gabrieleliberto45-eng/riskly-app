@@ -1429,6 +1429,14 @@ body{padding-top:0}
   .jobi-r{margin-top:9px}
   .jobi-r-t{display:flex;justify-content:space-between;gap:10px;font-size:.74rem;color:var(--dim);margin-bottom:4px}
   .jobi-r-t em{font-style:normal;font-family:'JetBrains Mono',monospace;color:var(--dim2)}
+  .jprot-barre{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin-bottom:12px}
+  .jprot-riga{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid var(--line);font-size:.88rem}
+  .jprot-riga span{color:var(--dim)}.jprot-riga b{font-weight:600}.jprot-riga b.down{color:#C2361F}
+  .jprot-sez{margin:14px 0 8px;font-size:.7rem;letter-spacing:.07em;text-transform:uppercase;color:var(--dim)}
+  .jprot-stor{display:flex;align-items:flex-end;gap:5px;height:56px}
+  .jprot-g{flex:1;height:100%;display:flex;align-items:flex-end}
+  .jprot-g i{display:block;width:100%;border-radius:3px 3px 0 0}
+  .jprot-g i.su{background:var(--up)}.jprot-g i.giu{background:var(--down)}
   .jobi-bar{height:7px;border-radius:99px;background:color-mix(in srgb,var(--line) 70%,transparent);overflow:hidden}
   .jobi-bar i{display:block;height:100%;border-radius:99px;background:var(--up);transition:width .4s}
   .jobi-r.perdita .jobi-bar i{background:var(--down)}
@@ -2380,6 +2388,10 @@ html body.in-app .pd-g .jcard-head{margin-bottom:6px;flex-wrap:wrap;gap:6px 10px
       </div>
 
       <!-- obiettivi di profitto e limiti di perdita, del giorno e della settimana: si aggiornano con ogni operazione -->
+      <div class="jcard jobi" id="jprot" hidden>
+        <div class="jcard-head"><h3>Protezione del conto</h3><span class="jmeta" id="protStato"></span></div>
+        <div id="protCorpo"></div>
+      </div>
       <div class="jcard jobi" id="jobi">
         <div class="jcard-head"><button type="button" class="jtend" onclick="j_tendina('jobi')" aria-expanded="true"><h3>Obiettivi e limiti</h3><i class="jtend-f" aria-hidden="true"></i><span class="jobi-riass" id="obiRiass"></span></button><button type="button" class="btn" id="obiModifica" onclick="j_apriObiettivi()">Imposta</button></div>
         <div id="obiCorpo"></div>
@@ -4395,6 +4407,7 @@ function j_renderAll(){
   j_renderConti();
   j_renderConto();
   j_renderObiettivi();
+  j_renderProtezione();
   j_renderKPIs(list);
   j_renderSpunti(list);
   p_render(list);
@@ -5661,6 +5674,51 @@ function j_inizioSettimana(d = new Date()){
   const x = new Date(d.getFullYear(), d.getMonth(), d.getDate());
   x.setDate(x.getDate() - (x.getDay() + 6) % 7);
   return isoLocale(x);
+}
+/* protezione del conto: quanto manca a ogni soglia di rischio, oggi e questa settimana, con lo storico degli ultimi 14 giorni */
+function j_renderProtezione(){
+  const box = document.getElementById('jprot'); if(!box) return;
+  const lista = j_lista();
+  if(!lista.length){ box.hidden = true; return; }
+  box.hidden = false;
+  const o = j_obiettivi(), r = ck_regole(), g = ck_giornata(), oggi = isoLocale(), lun = j_inizioSettimana();
+  const base = (d) => j_saldoAl(d);
+  const lim = (v, d) => v ? (o.u === 'pct' ? base(d) * v / 100 : v) : 0;
+  const limG = lim(o.gl, oggi), limS = lim(o.sl, lun);
+  const pnlS = lista.filter(t => t.date >= lun && t.date <= oggi).reduce((a, t) => a + (Number(t.pnl) || 0), 0);
+  /* drawdown attuale: distanza dal punto più alto del conto */
+  let cum = 0, picco = 0, ddMax = 0;
+  [...lista].sort((a, b) => (a.date + (a.ora || '')).localeCompare(b.date + (b.ora || ''))).forEach(t => { cum += t.pnl; if(cum > picco) picco = cum; ddMax = Math.max(ddMax, picco - cum); });
+  const ddAtt = Math.max(picco - cum, 0);
+  const barre = [];
+  const barra = (nome, val, max, testo) => {
+    const p = max > 0 ? Math.min(100, Math.max(0, val / max * 100)) : 0;
+    const cl = p >= 100 ? 'ko' : p >= 75 ? 'att' : 'ok';
+    barre.push({ cl, p, html: `<div class="jobi-r perdita"><div class="jobi-r-t"><span>${nome}</span><i class="pbadge ${cl}">${cl === 'ko' ? 'Soglia toccata' : cl === 'att' ? 'Vicino' : 'Entro la soglia'}</i></div>
+      <div class="jobi-bar"><i style="width:${p}%"></i></div><div class="jobi-r-v"><em style="font-style:normal">${testo}</em><b>${Math.round(p)}%</b></div></div>` });
+  };
+  if(limG) barra('Perdita di oggi', Math.max(-g.pnl, 0), limG, `${esc(j_soldi(Math.max(-g.pnl, 0), 0))} su ${esc(j_soldi(limG, 0))}`);
+  if(limS) barra('Perdita della settimana', Math.max(-pnlS, 0), limS, `${esc(j_soldi(Math.max(-pnlS, 0), 0))} su ${esc(j_soldi(limS, 0))}`);
+  if(r.maxTrade > 0) barra('Operazioni di oggi', g.n, r.maxTrade, `${g.n} su ${r.maxTrade}`);
+  if(r.maxFila > 0) barra('Perdite di fila oggi', g.fila, r.maxFila, `${g.fila} su ${r.maxFila}`);
+  /* bot del conto: fermi o in pausa */
+  const bot = (typeof b_stati !== 'undefined' ? b_stati : []).filter(s => j_demo || j_contoDiMT(s.conto) === j_contoId());
+  const fermi = bot.filter(s => ['pausa', 'bloccato'].includes((s.dati || {}).stato));
+  const toccate = barre.filter(b => b.cl === 'ko').length, vicine = barre.filter(b => b.cl === 'att').length;
+  const stato = toccate || fermi.some(s => (s.dati || {}).stato === 'bloccato') ? ['ko', 'Fermati'] : vicine || fermi.length ? ['att', 'Attenzione'] : ['ok', 'Tutto in ordine'];
+  document.getElementById('protStato').innerHTML = `<i class="pbadge ${stato[0]}">${stato[1]}</i>`;
+  /* storico: risultato di ognuno degli ultimi 14 giorni di operatività */
+  const perG = {}; lista.forEach(t => perG[t.date] = (perG[t.date] || 0) + t.pnl);
+  const gg = Object.keys(perG).sort().slice(-14);
+  const mx = Math.max(...gg.map(d => Math.abs(perG[d])), 1);
+  const stor = gg.length ? `<div class="jprot-sez">Storico del rischio · ultimi ${gg.length} giorni</div><div class="jprot-stor">${gg.map(d => {
+    const v = perG[d];
+    return `<div class="jprot-g" title="${d}: ${esc(j_fmt(v))}"><i class="${v >= 0 ? 'su' : 'giu'}" style="height:${Math.max(4, Math.abs(v) / mx * 100)}%"></i></div>`; }).join('')}</div>` : '';
+  const botTxt = bot.length ? `<div class="jprot-riga"><span>Software del conto</span><b>${bot.length - fermi.length} attivi${fermi.length ? ' · ' + fermi.length + ' fermi' : ''}</b></div>` : '';
+  const vuote = !barre.length ? '<div class="jobi-vuoto">Imposta una perdita massima nei tuoi obiettivi e le regole della checklist: qui vedrai quanto manca a ogni soglia.</div>' : '';
+  document.getElementById('protCorpo').innerHTML = `${vuote}<div class="jprot-barre">${barre.map(b => b.html).join('')}</div>
+    <div class="jprot-riga"><span>Drawdown attuale</span><b class="${ddAtt ? 'down' : ''}">${ddAtt ? '−' + esc(j_soldi(ddAtt, 0)) : 'al massimo'}</b></div>
+    <div class="jprot-riga"><span>Drawdown massimo</span><b>${ddMax ? '−' + esc(j_soldi(ddMax, 0)) : '—'}</b></div>${botTxt}${stor}`;
 }
 function j_renderObiettivi(){
   const box = document.getElementById('jobi');
