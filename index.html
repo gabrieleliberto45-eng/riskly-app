@@ -2283,6 +2283,7 @@ html body.in-app .pd-g .jcard-head{margin-bottom:6px;flex-wrap:wrap;gap:6px 10px
         <div class="jseg" id="fPeriodo"></div>
         <div class="jfiltri-altri" id="fAltri" hidden>
         <select id="fSimbolo" aria-label="Simbolo" onchange="j_setFiltro('simbolo', this.value)"></select>
+        <select id="fBot" aria-label="Bot" onchange="j_setFiltro('bot', this.value)" hidden></select>
         <select id="fStrategia" aria-label="Strategia" onchange="j_setFiltro('strategia', this.value)"></select>
         <select id="fDir" aria-label="Direzione" onchange="j_setFiltro('dir', this.value)">
           <option value="">Long e short</option>
@@ -3110,7 +3111,8 @@ function daRiga(r){
     shot: r.screenshot || '',
     shotUrl: '',
     fonte: r.fonte || 'manuale',
-    conto: r.bot_dettagli && r.bot_dettagli.conto != null ? String(r.bot_dettagli.conto) : ''
+    conto: r.bot_dettagli && r.bot_dettagli.conto != null ? String(r.bot_dettagli.conto) : '',
+    bot: r.bot_dettagli && r.bot_dettagli.bot ? String(r.bot_dettagli.bot) : ''
   };
 }
 
@@ -3831,7 +3833,7 @@ function j_metrics(list){
 /* ---------- Filtri ---------- */
 
 const PERIODI = [['tutto','Tutto'],['7','7g'],['30','30g'],['90','90g'],['mese','Mese'],['anno','Anno']];
-const FILTRO_VUOTO = { periodo:'tutto', simbolo:'', strategia:'', dir:'', emo:'', giorno:'', cerca:'' };
+const FILTRO_VUOTO = { periodo:'tutto', simbolo:'', bot:'', strategia:'', dir:'', emo:'', giorno:'', cerca:'' };
 let j_filtro = { ...FILTRO_VUOTO };
 const SENZA_STRATEGIA = '__nessuna';
 
@@ -3855,6 +3857,7 @@ function j_filtrati(opz = {}){
     (!da || t.date >= da) &&
     (opz.senzaData || !f.giorno || t.date === f.giorno) &&
     (!f.simbolo || t.symbol === f.simbolo) &&
+    (!f.bot || (f.bot === '__manuale' ? t.fonte !== 'bot' : t.bot === f.bot)) &&
     (!f.strategia || (f.strategia === SENZA_STRATEGIA ? !t.strategy : t.strategy === f.strategia)) &&
     (!f.dir || t.dir === f.dir) &&
     (typeof p_slicePassa !== 'function' || p_slicePassa(t, opz)) &&
@@ -3884,7 +3887,7 @@ function j_azzeraFiltri(){
 function j_opzioni(sel, testoTutti, valori){
   const el = document.getElementById(sel);
   if(!el) return;
-  const attuale = j_filtro[{fSimbolo:'simbolo', fStrategia:'strategia', fEmo:'emo'}[sel]];
+  const attuale = j_filtro[{fSimbolo:'simbolo', fBot:'bot', fStrategia:'strategia', fEmo:'emo'}[sel]];
   el.innerHTML = `<option value="">${testoTutti}</option>` +
     valori.map(([v, t]) => `<option value="${esc(v)}"${v === attuale ? ' selected' : ''}>${esc(t)}</option>`).join('');
 }
@@ -3897,7 +3900,7 @@ function j_altriFiltri(apri){
 }
 function j_renderFiltri(){
   document.querySelector('.jfiltri').style.display = j_lista().length ? '' : 'none';
-  const nAltri = ['simbolo', 'strategia', 'dir', 'emo', 'cerca'].filter(k => j_filtro[k]).length;
+  const nAltri = ['simbolo', 'bot', 'strategia', 'dir', 'emo', 'cerca'].filter(k => j_filtro[k]).length;
   document.getElementById('fAltriN').textContent = nAltri ? String(nAltri) : '';
   document.getElementById('fAltriBtn').hidden = !j_lista().length;
   document.getElementById('fPeriodo').innerHTML = PERIODI.map(([v, t]) =>
@@ -3910,6 +3913,12 @@ function j_renderFiltri(){
   const senza = lista.some(t => !t.strategy);
 
   j_opzioni('fSimbolo', 'Tutti i simboli', simboli.map(s => [s, s]));
+  const bots = [...new Set(lista.filter(t => t.fonte === 'bot' && t.bot).map(t => t.bot))].sort();
+  const fb = document.getElementById('fBot');
+  if(fb){
+    fb.hidden = !(bots.length || lista.some(t => t.fonte === 'bot'));
+    j_opzioni('fBot', 'Tutti i bot', bots.map(b => [b, b]).concat(lista.some(t => t.fonte === 'bot' && !t.bot) ? [] : []).concat(lista.some(t => t.fonte !== 'bot') ? [['__manuale', 'Inserite a mano']] : []));
+  }
   j_opzioni('fStrategia', 'Tutte le strategie',
     strategie.map(s => [s, s]).concat(senza ? [[SENZA_STRATEGIA, 'Senza strategia']] : []));
   j_opzioni('fEmo', "Ogni stato d'animo", EMOZIONI.map(e => [e.id, e.nome]));
@@ -4100,7 +4109,7 @@ function j_renderTable(list){
     const gruppi = j_dettagliGruppi(t, img);
     return `<tr class="jclic" tabindex="0" role="button" aria-label="Apri la scheda di ${esc(t.symbol)} del ${j_dataBreve(t.date)}" onclick="j_clicRiga(event,'${id}')" onkeydown="if(event.key==='Enter'&&event.target===this)j_apriOp('${id}')">
       <td style="color:var(--dim)">${j_dataBreve(t.date)}${t.ora?' <span style="color:var(--dim2);font-size:.9em">'+esc(t.ora)+'</span>':''}</td>
-      <td>${esc(t.symbol)}${t.fonte==='bot'?'<span class="pill bot" title="Arrivata dal software di MetaTrader">AUTO</span>':''}</td>
+      <td>${esc(t.symbol)}${t.fonte==='bot'?`<span class="pill bot" title="Arrivata dal software di MetaTrader${t.conto ? ' · conto ' + esc(t.conto) : ''}">${esc(t.bot || 'AUTO')}</span>`:''}</td>
       <td><span class="pill ${t.dir}">${t.dir==='long'?'Long':'Short'}</span></td>
       <td class="bar-cell ${j_cl(t.pnl)}"><span class="bar-fill" style="width:${w}%;background:${t.pnl>=0?'#1E7F45':'#C2361F'}"></span><span style="position:relative">${j_fmt(t.pnl)}</span></td>
       <td class="${t.risk>0?j_cl(t.pnl):''}" style="${t.risk>0?'':'color:var(--dim2)'}">${r}</td>
@@ -4195,7 +4204,7 @@ function j_apriOp(id){
 
   const campi = Object.values(METODI).flatMap(m => m.campi);
   const scag = j_scagParse((t.dettagli || {}).scaglioni);
-  const dett = Object.entries(t.dettagli || {}).filter(([k, v]) => v && !['scaglioni', 'shot_conf', 'stop'].includes(k)).map(([k, v]) => {
+  const dett = Object.entries(t.dettagli || {}).filter(([k, v]) => v && !['scaglioni', 'shot_conf', 'stop', 'bot', 'conto'].includes(k)).map(([k, v]) => {
     const c = campi.find(x => x.id === k);
     return [c ? c.nome : (k === 'ingresso' ? 'Prezzo d\'ingresso' : (k === 'regole' ? 'Regole rispettate' : k)), v];
   });
@@ -4209,7 +4218,7 @@ function j_apriOp(id){
   document.getElementById('opCorpo').innerHTML = `
     <div class="jop-top">
       <div>
-        <div class="jop-sim" id="opSim">${esc(t.symbol)} <span class="pill ${t.dir}">${t.dir === 'long' ? 'Long' : 'Short'}</span>${t.fonte === 'bot' ? ' <span class="pill bot">BOT</span>' : ''}</div>
+        <div class="jop-sim" id="opSim">${esc(t.symbol)} <span class="pill ${t.dir}">${t.dir === 'long' ? 'Long' : 'Short'}</span>${t.fonte === 'bot' ? ' <span class="pill bot">' + esc(t.bot || 'BOT') + '</span>' : ''}</div>
         <div class="jop-quando">${gg} ${j_dataBreve(t.date)}${t.ora ? ' · ' + esc(t.ora) : ''} · operazione ${i + 1} di ${ord.length}</div>
       </div>
       <span class="jop-esito">${esito.toUpperCase()}</span>
@@ -4229,6 +4238,7 @@ function j_apriOp(id){
         riga(`${k + 1}° · ${x.l.toFixed(2)} lotti`, J_ESITI[x.e].nome + j_scagPip(x) + (x.e === 'tp' || x.e === 'sl' ? ' pip' : ''), x.e === 'tp' ? 'up' : (x.e === 'sl' ? 'down' : ''))).join('')}
       ` : ''}
 
+    ${t.fonte === 'bot' ? `<div class="jop-sez">ARRIVATA DAL SOFTWARE</div>${riga('Bot', esc(t.bot || 'non indicato'))}${riga('Conto MetaTrader', esc(t.conto || '—'))}${riga('Conto del journal', esc((j_conti().find(c => c.id === j_contoDi(t)) || {}).nome || 'Conto principale'))}` : ''}
     ${dett.length ? `<div class="jop-sez">DETTAGLI DEL METODO</div>${dett.map(([k, v]) => riga(esc(k), esc(v))).join('')}` : ''}
 
     ${t.nota ? `<div class="jop-sez">NOTA</div><div class="jop-nota">${esc(t.nota)}</div>` : ''}
@@ -5351,6 +5361,18 @@ function j_salvaConto(campi){
   const id = j_contoId();
   return j_salvaConti(j_conti().map(c => c.id === id ? Object.assign({}, c, campi) : c));
 }
+/* un conto del journal per ogni conto MetaTrader che oggi finisce mischiato nel principale (Premium) */
+async function j_separaMT(){
+  const conti = j_conti();
+  const mappati = new Set(conti.flatMap(x => x.mt || []));
+  const liberi = j_mtVisti().filter(n => !mappati.has(n));
+  if(liberi.length < 2) { j_flash('I conti sono già separati.'); return; }
+  const libere = J_MAX_CONTI - conti.length;
+  const daCreare = liberi.slice(1);   /* il primo resta nel principale */
+  if(daCreare.length > libere){ j_flash(`Servono ${daCreare.length} conti nuovi ma ne restano ${libere}.`, true); return; }
+  const nuovi = daCreare.map((n, i) => ({ id: 'c' + (Date.now() + i).toString(36), nome: 'MetaTrader ' + n, mt: [n] }));
+  if(await j_salvaConti(conti.concat(nuovi))){ j_renderAll(); j_apriConti(); j_flash(`Creati ${nuovi.length} conti: ora ogni conto MetaTrader ha il suo.`); }
+}
 function j_apriConti(){
   if(!utente || j_demo) return;
   const conti = j_conti(), id = j_contoId(), premium = pianoAttivo() === 'premium';
@@ -5370,7 +5392,8 @@ function j_apriConti(){
   }).join('');
   const piede = document.getElementById('contiPiede');
   const avvisoMT = conti.length > 1 && liberi.length ? `<div class="jcl-nota">Le operazioni dei software (conto MetaTrader ${liberi.join(', ')}) arrivano nel «${esc(conti[0].nome)}». Se vuoi che arrivino in un altro conto, tocca «Sposta qui i bot» su quel conto.</div>` : '';
-  if(premium && conti.length < J_MAX_CONTI) piede.innerHTML = avvisoMT + `<button type="button" class="btn pri wide" onclick="j_nuovoConto()">+ Aggiungi un conto</button><div class="jcl-nota">Puoi avere fino a ${J_MAX_CONTI} conti (${conti.length} su ${J_MAX_CONTI}).</div>`;
+  const sep = premium && liberi.length > 1 ? `<button type="button" class="btn wide" style="margin-bottom:10px" onclick="j_separaMT()">Separa i ${liberi.length} conti MetaTrader in conti diversi</button>` : '';
+  if(premium && conti.length < J_MAX_CONTI) piede.innerHTML = avvisoMT + sep + `<button type="button" class="btn pri wide" onclick="j_nuovoConto()">+ Aggiungi un conto</button><div class="jcl-nota">Puoi avere fino a ${J_MAX_CONTI} conti (${conti.length} su ${J_MAX_CONTI}).</div>`;
   else if(premium) piede.innerHTML = avvisoMT + `<div class="jcl-nota">Hai raggiunto il massimo di ${J_MAX_CONTI} conti.</div>`;
   else piede.innerHTML = `<div class="jcl-nota">Con il piano Premium puoi collegare fino a ${J_MAX_CONTI} conti allo stesso account, ognuno con le sue operazioni.</div><button type="button" class="btn wide" style="margin-top:10px" onclick="location.href='https://riskly.trade/#prezzi'">Vedi il piano Premium</button>`;
   document.getElementById('modConti').classList.add('on');
@@ -6573,6 +6596,14 @@ async function b_assegnaNuovi(){
   const id = j_contoId();
   nuovi.forEach(n => visti[n] = id);
   try{ localStorage.setItem('riskly-mt-visti', JSON.stringify(visti)); }catch(e){}
+  if(pianoAttivo() === 'premium' && j_conti().length < J_MAX_CONTI){
+    /* conto MetaTrader nuovo mentre ne esiste già uno: ha il suo conto del journal, così non si mischia */
+    const gia = j_mtVisti().filter(n => !nuovi.includes(n) && !(j_conti().flatMap(x => x.mt || [])).includes(n)).length || j_conti().some(x => (x.mt || []).length);
+    if(gia){
+      const cs = j_conti(), crea = nuovi.slice(0, J_MAX_CONTI - cs.length).map((n, i) => ({ id: 'c' + (Date.now() + i).toString(36), nome: 'MetaTrader ' + n, mt: [n] }));
+      if(crea.length && await j_salvaConti(cs.concat(crea))){ j_renderAll(); j_flash(`Nuovo conto MetaTrader ${crea.map(c => c.mt[0]).join(', ')}: creato un conto dedicato.`); return; }
+    }
+  }
   if(id === '1') return;   /* nel conto principale non serve collegarlo: è già il conto di partenza */
   const conti = j_conti(), c = conti.find(x => x.id === id);
   if(c && await j_salvaConti(conti.map(x => x.id === id ? Object.assign({}, x, { mt: [...new Set([...(x.mt || []), ...nuovi])] }) : x))){
