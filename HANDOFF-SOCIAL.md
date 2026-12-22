@@ -165,3 +165,6 @@ Voce dei reel: **ElevenLabs** (voce «Marco»), chiave in `ELEVEN_API_KEY` (vari
 3. **Instagram:** scegliere gli argomenti dei 4–5 caroselli, preparare 2 proposte di stile con anteprima (una slide ciascuna), farsi approvare, poi produrre la serie, programmarla e dire a Gabriele quali post vecchi archiviare.
 4. **TikTok e YouTube Short:** proporre un piano di contenuti brevi, ciascuno con UN link a uno strumento gratuito, e un modo per misurare le visite (pannello Gestione). Produrre solo dopo l'approvazione.
 5. Aggiornare questo file con ciò che si decide.
+
+## 23 dicembre 2026 · TikTok, nuovo stile "La Chat"
+30 video (Metodo contro Istinto, stile chat) in `social/tiktok/chat/` (`testi.js` i copioni, `rendi.js` li genera). Programmati su Metricool uno al giorno alle 13:00 dal 23/12/2026 al 21/01/2027. 5 scene Quaderno in piu in `social/tiktok/quaderno/out/` (non programmate). Gabriele: "fai tu, non chiedermi niente".
