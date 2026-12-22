@@ -167,4 +167,4 @@ Voce dei reel: **ElevenLabs** (voce «Marco»), chiave in `ELEVEN_API_KEY` (vari
 5. Aggiornare questo file con ciò che si decide.
 
 ## 23 dicembre 2026 · TikTok, nuovo stile "La Chat"
-30 video (Metodo contro Istinto, stile chat) in `social/tiktok/chat/` (`testi.js` i copioni, `rendi.js` li genera). Programmati su Metricool uno al giorno alle 13:00 dal 23/12/2026 al 21/01/2027. 5 scene Quaderno in piu in `social/tiktok/quaderno/out/` (non programmate). Gabriele: "fai tu, non chiedermi niente".
+30 video (Metodo contro Istinto, stile chat) in `social/tiktok/chat/` (`testi.js` i copioni, `rendi.js` li genera). Programmati su Metricool uno al giorno alle 13:00 dal 23/12/2026 al 21/01/2027. 5 scene Quaderno in piu in `social/tiktok/quaderno/out/` (non programmate). Gabriele: "fai tu, non chiedermi niente". Gli stessi 30 anche su Instagram (Reel) e YouTube (Short), alle 18:30, stesse date.
