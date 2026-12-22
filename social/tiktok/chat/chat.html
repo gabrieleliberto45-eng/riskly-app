@@ -1,0 +1,36 @@
+<!doctype html><html lang="it"><head><meta charset="utf-8"><style>
+@font-face{font-family:'Archivo';src:url(archivo.woff2) format('woff2');font-weight:100 900;font-stretch:62% 125%}
+*{margin:0;padding:0;box-sizing:border-box}
+#s{width:1080px;height:1920px;overflow:hidden;position:relative;background:#0D1017;color:#fff;font-family:'Archivo',sans-serif}
+#h{position:absolute;left:60px;right:60px;top:150px;font-weight:900;font-stretch:80%;font-size:100px;line-height:1.02;white-space:pre-line;text-align:center;color:#FFE45C}
+#vp{position:absolute;left:50px;right:50px;top:480px;height:1140px;overflow:hidden}
+#c{position:absolute;left:0;right:0;top:0}
+.r{display:flex;gap:18px;align-items:flex-end;margin-bottom:26px}.r.I{flex-direction:row-reverse}
+.av{width:92px;height:92px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:48px;background:#2F6BFF}.I .av{background:#FF4B3E}
+.b{max-width:770px;background:#1C2230;border-radius:40px 40px 40px 10px;padding:22px 34px 26px;font-size:50px;line-height:1.18;font-weight:600}
+.I .b{border-radius:40px 40px 10px 40px;background:#3A1D22}
+.n{font:800 30px 'Archivo';letter-spacing:.08em;margin-bottom:6px;color:#7FA6FF}.I .n{color:#FF8B82}
+.big{margin:8px 0 30px;text-align:center;white-space:pre-line;font-weight:900;font-stretch:80%;font-size:104px;line-height:1.05;background:#fff;color:#0D1017;border-radius:40px;padding:34px 20px}
+.dots{display:inline-block;letter-spacing:8px;font-size:60px;opacity:.6}
+#f{position:absolute;inset:0;background:#FFE45C;color:#0D1017;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 80px;text-align:center}
+#f b{font-weight:900;font-stretch:80%;font-size:112px;line-height:1.05}
+#f span{position:absolute;bottom:380px;font-weight:700;font-size:40px}
+#foot{position:absolute;left:0;right:0;bottom:250px;text-align:center;font-size:28px;font-weight:600;opacity:.5}
+</style></head><body><div id="s"><div id="h"></div><div id="vp"><div id="c"></div></div><div id="foot">Esempio illustrativo · non è consulenza finanziaria · riskly.trade</div><div id="f"><b></b><span>riskly.trade</span></div></div>
+<script src="testi.js"></script><script>
+let T,msgs,at,fineT,dur;const $=q=>document.querySelector(q),cl=x=>Math.max(0,Math.min(1,x));
+window.vai=i=>{T=TESTI[i];msgs=T[1];at=[];let t=0;
+ msgs.forEach((m,k)=>{at.push(t);const prossimo=msgs[k+1];t+=Math.max(1.15,.55+m[1].length*.04)+(prossimo&&prossimo[0]==='!'?.35:0)+(m[0]==='!'?.8:0);});
+ fineT=t+.5;dur=Math.round((fineT+2.8)*24)/24;
+ $('#h').textContent=T[0];$('#f b').textContent=T[2];
+ $('#c').innerHTML=msgs.map(([w,x])=>w==='!'?`<div class="big"></div>`:`<div class="r ${w}"><div class="av">${w}</div><div class="b"><div class="n">${w==='M'?'METODO':'ISTINTO'}</div><div class="x"></div></div></div>`).join('');
+ return {dur,pop:at.map((a,k)=>[a,msgs[k][0]]),fine:fineT};};
+window.fotogramma=t=>{const els=[...$('#c').children];let h=0;
+ els.forEach((e,k)=>{const d=t-at[k],[w,x]=msgs[k];
+  if(d<0){e.style.display='none';return;}e.style.display=w==='!'?'block':'flex';
+  const scrive=k>0&&w!=='!'&&d<.35;if(w==='!')e.textContent=x;else e.querySelector('.x').innerHTML=scrive?'<span class="dots">•••</span>':x.replace(/</g,'&lt;');
+  const p=cl(d/.18);e.style.opacity=k===0?1:p;e.style.transform=w==='!'?`scale(${k===0?1:1.12-.12*p})`:`translateY(${k===0?0:(1-p)*30}px)`;
+  h=e.offsetTop+e.offsetHeight;});
+ $('#c').style.top=Math.min(0,1140-h-10)+'px';
+ const f=$('#f');f.style.opacity=cl((t-fineT)/.25);};
+</script></body></html>

@@ -178,6 +178,76 @@ SCENE.limite={dur:11,
  },
  sfx:[[4.4,'tick'],[5.4,'tick'],[6.4,'tick'],[7.4,'ding']]};
 
+/* ───────── SETTIMANA 2 ───────── */
+const FOOT='<div class="foot">Esempio illustrativo · non è consulenza finanziaria · riskly.trade</div>';
+const fine=(t,a)=>{S.style.opacity=t>a?cl(1-(t-a)/.5):1;};
+const ev=(txt,fs=104)=>`<span class="ev" style="font-size:${fs}px">${txt}</span>`;
+const duo=(subM,subI)=>`
+  <div class="card" style="top:560px;height:430px"><div class="lab" style="color:var(--blu)">METODO</div><div class="sub">${subM}</div><div class="bal" id="bM"></div><svg id="fM" width="260" height="260" style="left:30px;top:150px"></svg><div class="barra"><i id="rM" style="background:var(--blu)"></i></div></div>
+  <div class="card" style="top:1070px;height:430px"><div class="lab" style="color:var(--rosso)">ISTINTO</div><div class="sub">${subI}</div><div class="bal" id="bI"></div><svg id="fI" width="260" height="260" style="left:30px;top:150px"></svg><div class="barra"><i id="rI" style="background:var(--rosso)"></i></div></div>`;
+
+SCENE.stop={dur:12,
+ setup(){S.innerHTML=`<div class="t" style="top:150px;font-size:104px">${ev('STESSO LOTTO.')}<br>STOP DIVERSI.</div>
+  <div class="t" style="top:420px;font-size:52px;font-weight:600">Oro (XAUUSD) · lotto 0,10</div>${duo('stop a 10 $ di distanza','stop a 40 $ di distanza')}
+  <div class="t" id="fin" style="top:1570px;font-size:76px;padding:0 50px"></div>${FOOT}`;},
+ draw(t){const p=ease(cl((t-3)/1.6));
+  $('bM').textContent='−'+it(100*p)+' $';$('bI').textContent='−'+it(400*p)+' $';$('bM').style.color=$('bI').style.color='var(--rosso)';
+  $('rM').style.width=25*p+'%';$('rI').style.width=100*p+'%';
+  $('fM').innerHTML=faccia(130,130,100,'#BFD2FF',t<4.6?0:1);$('fI').innerHTML=faccia(130,130,100,'#FFC2BE',t<3?0:(t<4.6?4:2));
+  $('fin').innerHTML=t<6.4?'':(t<9?'Stesso lotto,<br><b style="color:var(--rosso)">perdita 4 volte più grande.</b>':ev('Prima lo stop,<br>poi il lotto.',80));
+  fine(t,11.5);},
+ sfx:[[3,'tick'],[3.8,'tick'],[4.6,'thud'],[9,'ding']]};
+
+SCENE.raddoppio={dur:14,
+ setup(){S.innerHTML=`<div class="t" style="top:140px;font-size:92px">RADDOPPIO DOPO<br>OGNI PERDITA.</div>
+  <div class="t" style="top:380px;font-size:56px;font-weight:600">Conto: 1.000 € · primo rischio: 10 €</div>
+  ${[10,20,40,80,160,320].map((v,i)=>`<div class="card" id="r${i}" style="top:${500+i*140}px;height:112px;opacity:0"><div class="lab" style="top:28px;color:var(--rosso)">PERDITA ${i+1}</div><div class="bal" style="top:6px;font-size:82px;color:var(--rosso)">−${v} €</div></div>`).join('')}
+  <div class="t" id="tot" style="top:1370px;font-size:150px;color:var(--rosso)"></div>
+  <div class="t" id="fin" style="top:1570px;font-size:66px;padding:0 50px"></div>
+  <svg id="fc" width="250" height="250" style="left:415px;top:1610px"></svg>${FOOT}`;},
+ draw(t){const V=[10,20,40,80,160,320];let k=0,sum=0;V.forEach((v,i)=>{const e=1.6+i*1.15;const o=fade(t,e,e+.2);const c=$('r'+i);c.style.opacity=o;c.style.transform=`translateX(${(1-o)*-60}px)`;if(t>=e){k++;sum+=v;}});
+  $('tot').textContent=k?'−'+it(sum)+' €':'';
+  $('fc').innerHTML=t<9?faccia(125,125,90,'#FFC2BE',Math.min(k,5)):'';
+  $('fin').innerHTML=t<9?'':(t<11.4?'Il 63% del conto<br>in 6 operazioni.':ev('Dopo una perdita<br>il lotto non si tocca.',74));
+  fine(t,13.5);},
+ sfx:[[1.6,'thud'],[2.75,'thud'],[3.9,'thud'],[5.05,'thud'],[6.2,'thud'],[7.35,'thud'],[11.4,'ding']]};
+
+SCENE.quante={dur:13,
+ setup(){S.innerHTML=`<div class="t" style="top:150px;font-size:88px">QUANTE PERDITE<br>PER PERDERE ${ev('IL 10%?',88)}</div>${duo('rischia l’1% a operazione','rischia il 5% a operazione')}
+  <div class="t" id="fin" style="top:1570px;font-size:76px;padding:0 50px"></div>${FOOT}`;},
+ draw(t){const km=cl(Math.floor((t-2)/.6)+1,0,11),ki=cl(Math.floor((t-2)/.6)+1,0,3);
+  $('bM').textContent=it(km);$('bI').textContent=it(ki);
+  $('rM').style.width=cl((1-Math.pow(.99,km))/.10,0,1)*100+'%';$('rI').style.width=cl((1-Math.pow(.95,ki))/.10,0,1)*100+'%';
+  $('fM').innerHTML=faccia(130,130,100,'#BFD2FF',km>=11?1:0);$('fI').innerHTML=faccia(130,130,100,'#FFC2BE',[0,1,3,5][ki]);
+  $('fin').innerHTML=t<3.6?'':(t<8.8?'<b style="color:var(--rosso)">Istinto: 3 bastano.</b>':(t<10.8?'<b style="color:var(--blu)">Metodo: ne servono 11.</b>':ev('Quale conto regge<br>una brutta settimana?',70)));
+  fine(t,12.5);},
+ sfx:[[2,'tick'],[2.6,'tick'],[3.2,'thud'],[4.4,'tick'],[5.6,'tick'],[6.8,'tick'],[8,'thud'],[10.8,'ding']]};
+
+SCENE.costi={dur:12,
+ setup(){S.innerHTML=`<div class="t" style="top:150px;font-size:96px">IL COSTO CHE<br>${ev('NON GUARDI.',96)}</div>
+  <div class="t" style="top:420px;font-size:52px;font-weight:600">7 € di costi a operazione · 20 giorni al mese</div>${duo('1 operazione al giorno','3 operazioni al giorno')}
+  <div class="t" id="fin" style="top:1570px;font-size:76px;padding:0 50px"></div>${FOOT}`;},
+ draw(t){const p=ease(cl((t-2)/3));
+  $('bM').textContent='−'+it(140*p)+' €';$('bI').textContent='−'+it(420*p)+' €';$('bM').style.color=$('bI').style.color='var(--rosso)';
+  $('rM').style.width=p*100/3+'%';$('rI').style.width=p*100+'%';
+  $('fM').innerHTML=faccia(130,130,100,'#BFD2FF',0);$('fI').innerHTML=faccia(130,130,100,'#FFC2BE',t<2?0:(t<5?1:2));
+  $('fin').innerHTML=t<6?'':(t<9?'E non hai ancora<br>sbagliato niente.':ev('Più operazioni<br>non vuol dire più guadagni.',68));
+  fine(t,11.5);},
+ sfx:[[2,'tick'],[3,'tick'],[4,'tick'],[5,'thud'],[9,'ding']]};
+
+SCENE.pari={dur:11,
+ setup(){S.innerHTML=`<div class="t" style="top:150px;font-size:60px;letter-spacing:.06em">${ev('DILEMMA DEL TRADER',60)}</div>
+  <div class="t" style="top:260px;font-size:90px;padding:0 50px">VINCI 3 VOLTE QUELLO CHE RISCHI.</div>
+  <div class="t" style="top:580px;font-size:56px;font-weight:600;padding:0 60px">Quante operazioni devi vincere per andare in pari?</div>
+  <div class="card" id="cA" style="top:800px;height:300px"><div class="lab" style="color:var(--blu);font-size:64px">A</div><div class="t" style="top:110px;font-size:110px">1 SU 4</div></div>
+  <div class="card" id="cB" style="top:1160px;height:300px"><div class="lab" style="color:var(--blu);font-size:64px">B</div><div class="t" style="top:110px;font-size:110px">1 SU 2</div></div>
+  <div class="t" id="cd" style="top:1560px;font-size:120px;padding:0 40px"></div><div class="foot">Senza contare i costi · non è consulenza finanziaria · riskly.trade</div>`;},
+ draw(t){$('cA').style.opacity=fade(t,.2,.6);$('cB').style.opacity=fade(t,.6,1);const cd=$('cd');
+  cd.innerHTML=t<4.4?ev('Scrivi A o B nei commenti',62):(t<7.4?`<span style="color:var(--rosso)">${3-Math.floor(t-4.4)}</span>`:(t<9?'<span style="font-size:64px">Risposta: <b style="color:var(--verde)">A</b>.</span>':'<span style="font-size:52px;display:block;line-height:1.25">1 vinta (+3) copre 3 perse (−3).</span>'));
+  const r=t>=7.4;$('cA').style.background=r?'#E8F7EE':'#fff';$('cB').style.background=r?'#FDECEA':'#fff';
+  fine(t,10.5);},
+ sfx:[[4.4,'tick'],[5.4,'tick'],[6.4,'tick'],[7.4,'ding']]};
+
 /* ───────── OGGETTI DA SCRIVANIA (gommina, squadretta, matita) lungo il bordo alto ───────── */
 const PROPS=`<svg id="props" width="1080" height="260" style="left:0;top:0;pointer-events:none;overflow:visible">
  <defs><filter id="om" x="-20%" y="-20%" width="150%" height="160%"><feDropShadow dx="5" dy="7" stdDeviation="0" flood-color="#16181F" flood-opacity=".28"/></filter></defs>
