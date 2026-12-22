@@ -171,3 +171,4 @@ Voce dei reel: **ElevenLabs** (voce «Marco»), chiave in `ELEVEN_API_KEY` (vari
 
 ## 23 dicembre 2026 · Instagram, due caroselli nuovi
 Richiesta di Gabriele: «programma un paio di post su Insta usando il design del momento». Stile dei caroselli ig-01…05 (`prop3.html`). `ig-06-lotto` (lun 28/12 ore 11:00, link /lotto) e `ig-07-serie-perdite` (mer 30/12 ore 11:00, link /rovina), solo Instagram, al mattino per non sovrapporsi ai reel La Chat delle 18:30. Per rigenerare solo alcune serie: `rendi2.js lotto serie`.
+**Reel su Instagram (Gabriele, 23/12: «devono stare nella sezione reel»):** sempre `showReelOnFeed: false`, mai nella griglia. Corretti i 30 reel La Chat già programmati (23/12–21/01).
