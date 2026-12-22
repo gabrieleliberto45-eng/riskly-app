@@ -5,260 +5,49 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Riskly News · oro, dollaro, Fed e tassi ogni giorno</title>
 <meta name="description" content="Ogni giorno quello che muove oro, dollaro, Fed e tassi: fatti verificati, spiegati in modo semplice, con gli orari italiani. Niente previsioni.">
-<meta name="theme-color" content="#F3F4F1">
+<meta name="theme-color" content="#12263F">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" href="/favicon-32.png" type="image/png"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <script>try{ if(localStorage.getItem('riskly-tema') === 'scuro') document.documentElement.setAttribute('data-tema', 'scuro'); }catch(e){}</script>
-<style>
-/* Riskly News (news.riskly.trade): sotto sito in abbonamento (Gabriele, 1° novembre 2026).
+<!-- Riskly News (news.riskly.trade): sotto sito in abbonamento (Gabriele, 1° novembre 2026).
    Titolo e sommario pubblici (vista notizie_anteprima), articolo intero solo per abbonati Riskly News, il Premium del journal non è incluso (tabella notizie, RLS in supabase/news.sql).
-   3 novembre 2026: struttura "da app" (Gabriele: "una cosa del genere vorrei per Riskly News"): quotazioni in alto, articolo in evidenza,
-   lista con miniature, pagina articolo con immagine grande, barra in basso e menu Altro. */
-@font-face{font-family:'Archivo';src:url(/fonts/archivo.woff2) format('woff2');font-weight:100 900;font-stretch:62% 125%;font-display:swap}
-@font-face{font-family:'Martian Mono';src:url(/fonts/martian-mono.woff2) format('woff2');font-weight:100 800;font-stretch:75% 112.5%;font-display:swap}
-:root{--bg:#F2F2EF;--panel:#FFFFFF;--ink:#15181B;--ink2:#4B525A;--ink3:#8A8F94;--line:#E2E3E0;--amber:#F2B83A;--oro:#B88A1E;--blu:#1D4FC4;--verde:#0F8A4F;--rosso:#C62F3B;
-  --serif:'Iowan Old Style','Palatino Linotype',Palatino,'Book Antiqua',Georgia,serif}
-html[data-tema="scuro"]{--bg:#121214;--panel:#1B1B1F;--ink:#ECEEEA;--ink2:#C6C6CC;--ink3:#9A9AA1;--line:#2A2A30;--oro:#F2B83A;--blu:#7FA5FF;--verde:#4FD08F;--rosso:#FF7A85}
-*{box-sizing:border-box}
-html,body{margin:0;background:var(--bg);color:var(--ink);font-family:'Archivo',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
-a{color:inherit}
-.lato{display:none}
-.app{max-width:760px;margin:0 auto;min-height:100vh;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
-/* testata */
-.testa{position:sticky;top:0;z-index:30;background:var(--panel);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top)}
-.testa-in{height:62px;display:flex;align-items:center;justify-content:center;position:relative}
-.siti{position:absolute;left:16px;display:flex;gap:4px}.siti a{font-size:14px;color:var(--ink2,#555);text-decoration:none;padding:8px 10px;border-radius:6px}.siti a:hover{color:var(--ink);background:rgba(0,0,0,.05)}@media(max-width:760px){.siti{display:none}}body.in-articolo .siti{display:none}
-.testata{font-family:var(--serif);font-size:30px;font-variant:small-caps;letter-spacing:.04em;text-decoration:none;color:var(--ink);font-weight:500}
-.testata b{color:var(--oro);font-weight:500}
-.testa .acc{position:absolute;right:14px;top:50%;transform:translateY(-50%);width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:none;color:var(--ink);display:grid;place-items:center;cursor:pointer}
-.testa .agg{position:absolute;right:60px;top:50%;transform:translateY(-50%);width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:none;color:var(--ink);display:grid;place-items:center;cursor:pointer}
-.testa .agg.gira svg{animation:giro .8s linear infinite}@keyframes giro{to{transform:rotate(360deg)}}
-.testa .indietro2{position:absolute;left:10px;top:50%;transform:translateY(-50%);width:38px;height:38px;border-radius:50%;border:none;background:var(--ink);color:var(--panel);display:none;place-items:center;cursor:pointer;font-size:20px}
-body.in-articolo .testa .indietro2{display:grid}
-/* quotazioni */
-.nastro{overflow:hidden;padding:12px 0;background:var(--panel);border-bottom:1px solid var(--line);-webkit-mask-image:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent);mask-image:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent)}
-/* 3 novembre: le quotazioni scorrono da sole (Gabriele); si fermano col dito o col mouse sopra */
-.nastro .scorre{display:flex;gap:28px;width:max-content;padding-left:16px;animation:nastro var(--durata,40s) linear infinite}
-.nastro:hover .scorre,.nastro:active .scorre{animation-play-state:paused}
-@keyframes nastro{to{transform:translateX(-50%)}}
-@media (prefers-reduced-motion:reduce){.nastro{overflow-x:auto}.nastro .scorre{animation:none}}
-.nastro::-webkit-scrollbar{display:none}
-.q{flex:0 0 auto;font-variant-numeric:tabular-nums}
-.q .n{font:700 11px 'Martian Mono';letter-spacing:.04em;color:var(--ink3)}
-.q .p{font:700 15px 'Archivo';margin-top:2px}
-.q .v{font:600 12px 'Archivo';margin-top:1px}
-.q .v.su{color:var(--verde)}.q .v.giu{color:var(--rosso)}
-/* 14 novembre: striscia dei prezzi blu notte come su riskly.trade (Gabriele: "i colori uguali a tutti i siti") */
-.nastro{background:#12263F!important;border-bottom:1px solid rgba(255,255,255,.08)!important;color:#fff}
-.nastro .q .n{color:#AEBBCB}.nastro .q .p{color:#fff}
-.nastro .q .v.su{color:#6FD3A4}.nastro .q .v.giu{color:#FF8E82}
-html[data-tema="scuro"] .nastro{background:#0B1626!important}
-/* prossimo dato */
-.ncal{margin:14px 16px 0;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:6px 6px 4px}
-.ncal-t{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;padding:8px 10px 6px}.ncal-t b{font:700 15px 'Archivo';color:var(--ink)}.ncal-t span{font-size:12.5px;color:var(--ink3)}
-.ncal-t a{margin-left:auto;font:600 13.5px 'Archivo';color:var(--oro);text-decoration:none}
-.ncal-r{display:flex;align-items:center;gap:12px;padding:10px;border-top:1px solid var(--line);text-decoration:none;color:var(--ink);min-height:44px}
-.ncal-r:hover{background:rgba(127,127,127,.06)}
-.ncal-q{flex:0 0 58px;text-align:center;font:600 14px 'Martian Mono',ui-monospace,monospace;color:var(--ink)}.ncal-q small{display:block;font:600 11px 'Archivo';color:var(--oro);text-transform:capitalize}
-.ncal-r img{flex:0 0 20px;width:20px;height:14px;border-radius:2px;object-fit:cover;box-shadow:0 0 0 1px rgba(127,127,127,.3)}
-.ncal-n{flex:1;min-width:0}.ncal-n b{display:block;font:600 14.5px/1.3 'Archivo'}.ncal-n small{font-size:12.5px;color:var(--ink3)}.ncal-n em{font-style:normal;font-weight:700;color:var(--oro)}
-.ncal-v{font:600 12px 'Archivo';color:var(--ink3)}
-@media(min-width:980px){.ncal{margin-left:0;margin-right:0}}
-.oggi{margin:14px 16px 0;background:var(--panel);border-radius:16px;padding:14px 16px;display:flex;align-items:center;gap:14px;border:1px solid var(--line)}
-.oggi .ora{font:800 18px 'Martian Mono';color:var(--oro);min-width:60px}
-.oggi .t{font-size:14px;line-height:1.35;color:var(--ink2)}.oggi .t b{color:var(--ink)}
-/* articolo in evidenza */
-.evid{display:block;margin:14px 16px 0;background:var(--panel);border-radius:18px;overflow:hidden;text-decoration:none;color:inherit;border:1px solid var(--line)}
-.evid img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;background:#0B0D0C}
-.evid .txt{padding:14px 16px 16px}
-.evid h2{font-family:var(--serif);font-weight:500;font-size:25px;line-height:1.2;margin:6px 0 6px}
-.evid p{margin:0;color:var(--ink2);font-size:15px;line-height:1.45;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
-.data{font-size:13px;color:var(--oro);font-weight:600}
-/* lista */
-.lista{margin:14px 16px 0;background:var(--panel);border-radius:18px;border:1px solid var(--line);padding:4px 14px}
-.riga{display:flex;gap:14px;padding:14px 0;border-bottom:1px solid var(--line);text-decoration:none;color:inherit}
-.riga:last-child{border-bottom:none}
-.riga img,.riga .ph{flex:0 0 128px;height:86px;border-radius:10px;object-fit:cover;background:#0B0D0C}
-.riga .txt{min-width:0;display:flex;flex-direction:column;gap:4px}
-.riga h3{font-family:var(--serif);font-weight:500;font-size:18px;line-height:1.22;margin:0;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
-.chip{display:inline-flex;align-items:center;gap:5px;font:700 10.5px 'Martian Mono';letter-spacing:.06em;text-transform:uppercase;color:var(--oro)}
-.chip .lk{width:16px;height:16px;border-radius:50%;background:var(--amber);display:inline-grid;place-items:center}
-.chip.fed,.chip.tassi{color:var(--blu)}.chip.dollaro{color:var(--verde)}.chip.straordinarie,.chip.dati{color:var(--rosso)}
-.sez{margin:22px 16px 0;font:700 12px 'Martian Mono';letter-spacing:.12em;color:var(--ink3);text-transform:uppercase}
-/* riquadri */
-.abbonati{margin:14px 16px 0;display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:14px 16px;border:1.5px solid var(--amber);border-radius:16px;background:color-mix(in srgb,var(--amber) 10%,var(--panel))}
-.abbonati p{margin:0;flex:1 1 220px;font-size:14px;line-height:1.45;color:var(--ink2)}.abbonati p b{color:var(--ink)}
-.campana{margin:12px 16px 0;display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 16px;border:1px solid var(--line);border-radius:16px;background:var(--panel);font-size:14px;line-height:1.45;color:var(--ink2)}
-.campana p{margin:0;flex:1 1 220px}.campana p b{color:var(--ink)}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1.5px solid var(--ink);background:none;color:var(--ink);font:700 15px 'Archivo';padding:10px 16px;border-radius:12px;cursor:pointer;text-decoration:none}
-.btn.pri{background:var(--ink);color:var(--panel)}.btn.amb{background:var(--amber);border-color:var(--amber);color:#2B1E00}.btn.wide{width:100%}
-.campana .btn{padding:8px 13px;font-size:14px}
-.altri{text-align:center;margin:18px 0 8px}
-.vuoto{color:var(--ink2);padding:24px 16px}
-/* pagina articolo */
-.pezzo{background:var(--panel);min-height:80vh;padding-bottom:30px}
-.pezzo .cop{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;background:#0B0D0C}
-.pezzo .corpo{padding:18px 20px 0}
-.bollino{display:table;margin:-14px auto 12px;position:relative;background:var(--amber);color:#2B1E00;font:700 12px 'Archivo';padding:6px 14px;border-radius:999px}
-.bollino.cat{background:var(--ink);color:var(--panel)}
-.pezzo h1{font-family:var(--serif);font-weight:500;font-size:clamp(26px,6vw,36px);line-height:1.18;text-align:center;margin:4px 0 10px}
-.firma{text-align:center;color:var(--oro);font-size:14px;line-height:1.5}
-.sep{width:120px;height:1px;background:var(--line);margin:18px auto 20px}
-.pezzo .somm{font-size:18px;font-weight:600;line-height:1.5;margin:0 0 18px}
-.pat{display:block;margin:10px 0 6px;line-height:1.5}.term{display:flex;gap:8px;align-items:flex-start;font-size:13px;line-height:1.4;margin:8px 0}.term input{margin-top:3px}
-.pezzo h2.par{font:700 13px 'Archivo';letter-spacing:.08em;color:var(--oro);margin:26px 0 8px;padding-top:14px;border-top:1px solid var(--line)}
-.pezzo mark{background:linear-gradient(transparent 55%,rgba(212,174,90,.45) 55%);color:inherit;font-weight:700;padding:0 1px}
-.pezzo p{font-size:17px;line-height:1.7;margin:0 0 16px}
-.pezzo figure.graf{margin:8px 0 22px}.pezzo figure.graf img{display:block;width:100%;height:auto;border-radius:10px;border:1px solid var(--line)}.pezzo figure.graf figcaption{font-size:13px;color:var(--ink3,#8A8F94);margin-top:6px}
-.tab{width:100%;border-collapse:collapse;margin:6px 0 22px;font-size:15px}
-.tab td{padding:10px 4px;border-bottom:1px solid var(--line)}
-.tab{table-layout:fixed}.tab td:first-child{width:38%;padding-right:10px}
-.tab td:last-child{text-align:right;font:700 13px 'Martian Mono';white-space:normal;overflow-wrap:anywhere;line-height:1.45}
-/* 3 novembre: righe lunghe (zone del Setup XAU) uscivano dallo schermo e allargavano la pagina */
-html,body{overflow-x:clip}.pezzo,.corpo{max-width:100%;min-width:0}
-.nota-setup{font-size:14px;color:var(--ink3);border:1px dashed var(--line);border-radius:12px;padding:10px 14px;margin:0 0 18px}
-.box{border-left:4px solid var(--oro);background:color-mix(in srgb,var(--amber) 9%,var(--panel));border-radius:12px;padding:14px 18px;margin:22px 0}
-.box b{display:block;margin-bottom:6px}.box ul{margin:0;padding-left:20px}.box li{margin:5px 0;line-height:1.5}
-.fonti{font-size:14px;color:var(--ink2)}
-.muro{position:relative;margin-top:6px;border:1.5px solid var(--amber);border-radius:20px;padding:24px 20px;text-align:center;background:var(--panel)}
-.muro::before{content:'';position:absolute;left:0;right:0;top:-90px;height:90px;background:linear-gradient(transparent,var(--panel));pointer-events:none}
-.muro h3{font-family:var(--serif);font-weight:500;font-size:24px;margin:0 0 8px}
-.muro p{font-size:15px;line-height:1.5;color:var(--ink2);margin:0 0 16px}
-.muro .opz{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
-.muro small{display:block;margin-top:12px;color:var(--ink3);font-size:13px}
-.finto{filter:blur(5px);user-select:none;pointer-events:none;opacity:.6}
-.avviso{font-size:13px;color:var(--ink3);line-height:1.5;margin-top:22px}
-.pezzo .campana{margin:16px 0 0}
-/* barra in basso */
-.barra{position:fixed;left:0;right:0;bottom:0;z-index:40;background:var(--panel);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
-.barra-in{max-width:760px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr)}
-.barra button{background:none;border:none;color:var(--ink);font:500 12px 'Archivo';display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 0 8px;cursor:pointer}
-.barra button svg{width:26px;height:26px}
-.barra button.on{color:var(--oro)}
-/* menu Altro */
-.foglio{position:fixed;inset:0;z-index:50;background:rgba(10,12,11,.45);display:none}
-.foglio.on{display:block}
-.foglio-in{position:absolute;left:0;right:0;bottom:0;max-height:82vh;overflow:auto;background:var(--panel);border-radius:22px 22px 0 0;padding:10px 0 calc(90px + env(safe-area-inset-bottom))}
-.foglio-in .mani{width:44px;height:5px;border-radius:9px;background:var(--line);margin:4px auto 10px}
-.voce{display:flex;align-items:center;gap:16px;padding:14px 22px;border-bottom:1px solid var(--line);font-size:17px;text-decoration:none;color:var(--ink);background:none;border-left:none;border-right:none;border-top:none;width:100%;text-align:left;font-family:'Archivo';cursor:pointer}
-.voce svg{width:22px;height:22px;color:var(--oro);flex:0 0 22px}
-.voce small{margin-left:auto;color:var(--ink3);font-size:13px}
-.legale{padding:16px 22px;font-size:12px;color:var(--ink3);line-height:1.6}
-/* accesso */
-.velo{position:fixed;inset:0;z-index:60;background:rgba(21,24,27,.55);display:none;align-items:center;justify-content:center;padding:18px}
-.velo.on{display:flex}
-.modale{background:var(--panel);border-radius:22px;padding:26px 24px;width:100%;max-width:420px;position:relative}
-.modale h3{margin:0 0 6px;font-size:24px;font-family:var(--serif);font-weight:500}
-.modale p{margin:0 0 16px;color:var(--ink2);line-height:1.45}
-.modale label{display:block;font-weight:700;font-size:14px;margin:12px 0 6px}
-.modale input{width:100%;font:16px 'Archivo';padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink)}
-.modale .x{position:absolute;right:14px;top:12px;background:none;border:none;font-size:22px;cursor:pointer;color:var(--ink)}
-.modale .err{color:var(--rosso);font-size:14px;min-height:20px;margin:10px 0}
-.modale .cambia{background:none;border:none;color:var(--oro);font:700 14px 'Archivo';cursor:pointer;margin-top:12px;padding:0}
-.flash{position:fixed;left:50%;bottom:100px;transform:translateX(-50%);background:var(--ink);color:var(--panel);padding:12px 18px;border-radius:12px;font-weight:600;z-index:70;display:none;max-width:90vw}
-/* guida "aggiungi alla Home" (3 novembre 2026) */
-.passi{list-style:none;margin:6px 0 18px;padding:0;counter-reset:p}
-.passi li{counter-increment:p;display:flex;gap:12px;align-items:flex-start;margin:0 0 14px;line-height:1.45;color:var(--ink2)}
-.passi li::before{content:counter(p);flex:none;width:28px;height:28px;border-radius:50%;background:var(--amber);color:#2B1E00;font:800 14px 'Archivo';display:grid;place-items:center}
-.passi li b{color:var(--ink)}.passi svg{vertical-align:-4px}
-.invito{position:fixed;left:12px;right:12px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:41;max-width:560px;margin:0 auto;background:var(--panel);border:1px solid var(--line);border-radius:18px;box-shadow:0 10px 30px rgba(0,0,0,.18);padding:14px 44px 14px 14px;display:flex;gap:12px;align-items:center;font-size:14px;line-height:1.4;color:var(--ink2);animation:su .35s ease-out}
-.invito img{width:44px;height:44px;border-radius:11px;flex:none}.invito b{color:var(--ink)}
-.invito .btn{padding:7px 12px;font-size:13.5px;margin-top:8px}
-.invito .x{position:absolute;right:8px;top:6px;background:none;border:none;font-size:22px;color:var(--ink3);cursor:pointer;padding:4px 8px}
-@keyframes su{from{transform:translateY(20px);opacity:0}}
-body.in-ai .invito{display:none}
-/* assistente AI (3 novembre 2026) */
-
-.ai{padding:8px 16px 150px}
-.ai-int{margin:18px 0 8px}.ai-int h2{font:500 28px var(--serif);margin:0 0 6px}.ai-int p{color:var(--ink2);margin:0 0 12px;line-height:1.45}
-.ai-es{display:flex;flex-direction:column;gap:8px;margin:12px 0}
-.ai-es button{text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px;font:15px 'Archivo';color:var(--ink);cursor:pointer}
-.ai-m{margin:14px 0;line-height:1.55;font-size:16px}
-.ai-m.tu{margin-left:15%;background:var(--ink);color:var(--panel);padding:10px 14px;border-radius:16px 16px 4px 16px;white-space:pre-wrap}
-.ai-m.ai-r{background:var(--panel);border:1px solid var(--line);padding:12px 16px;border-radius:16px 16px 16px 4px}
-.ai-m.ai-r p{margin:0 0 10px}.ai-m.ai-r p:last-child{margin:0}.ai-m.ai-r ul{margin:4px 0 10px;padding-left:20px}
-.ai-m .stato{color:var(--ink3);font-size:14px}
-.ai-fonti{margin-top:10px;font-size:13px;color:var(--ink3)}.ai-fonti a{color:var(--ink2);display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.ai-box{position:fixed;left:0;right:0;bottom:calc(64px + env(safe-area-inset-bottom));z-index:39;background:var(--bg);border-top:1px solid var(--line);padding:10px 12px}
-.ai-box form{max-width:736px;margin:0 auto;display:flex;gap:8px;align-items:flex-end}
-.ai-box textarea{flex:1;resize:none;font:16px 'Archivo';padding:11px 14px;border:1.5px solid var(--line);border-radius:14px;background:var(--panel);color:var(--ink);max-height:140px}
-.ai-box button{flex:none;width:46px;height:46px;border-radius:50%;border:none;background:var(--amber);color:#2B1E00;cursor:pointer;display:grid;place-items:center}
-.ai-box small{display:block;max-width:736px;margin:6px auto 0;color:var(--ink3);font-size:11.5px}
-/* 3 novembre: versione per computer (Gabriele: "dal computer si vede male") */
-@media (min-width:980px){
-  .app{max-width:1180px;padding-bottom:40px}
-  .testa .indietro2{left:24px}.testa .acc{right:24px}
-  .barra{position:sticky;top:calc(62px + env(safe-area-inset-top));bottom:auto;border-top:none;border-bottom:1px solid var(--line);max-width:1180px;margin:0 auto;padding:0}
-  .barra-in{max-width:none;display:flex;justify-content:center;gap:8px}
-  .barra button{flex-direction:row;gap:8px;font-size:15px;padding:12px 18px;border-bottom:2px solid transparent}
-  .barra button svg{width:20px;height:20px}
-  .barra button.on{border-bottom-color:var(--oro)}
-  #vista.v-lista{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:0 24px;padding:0 24px 30px;align-items:start}
-  #vista.v-lista>*{margin-left:0;margin-right:0}
-  #vista.v-lista .oggi,#vista.v-lista .sez,#vista.v-lista .altri,#vista.v-lista .vuoto{grid-column:1/-1}
-  #vista.v-lista .evid{grid-column:1;margin-top:18px}
-  #vista.v-lista .evid h2{font-size:32px}
-  #vista.v-lista .lista{grid-column:2;grid-row:2 / span 6;margin-top:18px}
-  #vista.v-lista .evid{grid-row:2}
-  #vista.v-lista .abbonati,#vista.v-lista .campana,#vista.v-lista .rapp-box{grid-column:1}
-  #vista.v-lista .schede{grid-column:1;display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}
-  .scheda{display:block;background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden;text-decoration:none;color:inherit}
-  .scheda img,.scheda .ph{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;background:#0B0D0C}
-  .scheda .txt{padding:10px 14px 14px;display:flex;flex-direction:column;gap:5px}
-  .scheda h3{font-family:var(--serif);font-weight:500;font-size:19px;line-height:1.22;margin:0;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
-  .riga img,.riga .ph{flex-basis:140px;height:92px}
-  .pezzo{max-width:860px;margin:24px auto 0;border-radius:20px;border:1px solid var(--line);overflow:hidden}
-  #vista.v-articolo{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:0 24px;padding:0 24px 30px;align-items:start}
-  #vista.v-articolo .pezzo{max-width:none;margin:24px 0 0}
-  #vista.v-articolo .lato{position:sticky;top:130px;margin-top:24px;display:flex;flex-direction:column;gap:16px}
-  #vista.v-articolo .lato .ncal{margin:0}
-  .lato-ult{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:8px}
-  .lato-ult>b{display:block;font:700 15px 'Archivo';padding:8px 8px 6px;color:var(--ink)}
-  .lato-ult a{display:flex;gap:10px;align-items:flex-start;padding:8px;border-top:1px solid var(--line);text-decoration:none;color:var(--ink)}
-  .lato-ult a:hover{background:rgba(127,127,127,.06)}
-  .lato-ult img,.lato-ult .ph{flex:0 0 84px;width:84px;height:56px;border-radius:8px;object-fit:cover;background:#0B0D0C}
-  .lato-ult span{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-width:0}
-  .lato-ult em{font-style:normal;font-family:var(--serif);font-size:15.5px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
-  .pezzo .cop{aspect-ratio:16/8;max-height:460px}
-  .pezzo .corpo{padding:26px 56px 0}
-  .pezzo p{font-size:18px}
-  .ai{max-width:860px;margin:0 auto}
-  .ai-box{bottom:0}
-  .invito{bottom:24px}
-}
-@media(min-width:761px){.app{border-left:1px solid var(--line);border-right:1px solid var(--line)}}
-@media(max-width:420px){.riga img,.riga .ph{flex-basis:112px;height:78px}.riga h3{font-size:16.5px}.testata{font-size:27px}}
-</style>
-<link rel="stylesheet" href="/serio.css?v=5">
-<link rel="stylesheet" href="/paletta.css?v=2">
+   Grafica: tutto in stile.css (22 dicembre 2026). -->
+<link rel="preload" href="/fonts/InstrumentSerif-400-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/InstrumentSans-400-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/stile.css?v=1">
 </head>
 <body>
 <div class="app">
 <header class="testa"><div class="testa-in">
-  <button type="button" class="indietro2" onclick="location.hash=''" aria-label="Indietro">‹</button>
+  <button type="button" class="tondo indietro2" onclick="location.hash=''" aria-label="Indietro"><svg class="ico" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
   <a class="testata" href="#" onclick="vaiSezione('home');return false">Riskly <b>News</b></a>
   <nav class="siti" aria-label="Siti Riskly"><a href="https://riskly.trade/?da=news#bot">Software</a><a href="https://strumenti.riskly.trade">Strumenti</a><a href="https://app.riskly.trade">Journal</a></nav>
-  <button type="button" class="agg" id="aggBtn" onclick="aggiorna(true)" aria-label="Aggiorna"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></button>
-  <button type="button" class="acc" id="accBtn" onclick="accPulsante()" aria-label="Account"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></button>
+  <button type="button" class="tondo agg" id="aggBtn" onclick="aggiorna(true)" aria-label="Aggiorna"><svg class="ico" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></button>
+  <button type="button" class="tondo acc" id="accBtn" onclick="accPulsante()" aria-label="Account"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></button>
 </div></header>
 <div class="nastro" id="nastro" aria-label="Quotazioni"></div>
-<main id="vista"></main>
+<main id="vista"><div class="attesa" aria-label="Caricamento"><i></i><i></i><i></i><i></i><i></i><i></i></div></main>
+<footer class="piede"><div class="piede-in">
+  <span class="testata">Riskly <b>News</b></span>
+  <nav aria-label="Link utili"><a href="https://riskly.trade/?da=news#bot">Software e corsi</a><a href="https://strumenti.riskly.trade/calendario">Calendario economico</a><a href="https://strumenti.riskly.trade/">Calcolatori</a><a href="https://app.riskly.trade/">Journal</a><a href="https://riskly.trade/privacy.html">Privacy</a><a href="https://riskly.trade/termini.html">Termini</a><button type="button" data-cookie-pref onclick="window.rCookiePreferenze&&rCookiePreferenze()">Preferenze cookie</button></nav>
+  <p>Riskly News è un contenuto informativo ed educativo: non è consulenza finanziaria, né una previsione o un segnale operativo. Il trading con leva (forex, CFD) comporta un alto rischio: puoi perdere tutto il capitale.</p>
+</div></footer>
 </div>
 <nav class="barra" aria-label="Sezioni"><div class="barra-in">
-  <button type="button" data-s="home" class="on" onclick="vaiSezione('home')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Home</button>
-  <button type="button" data-s="oro" onclick="vaiSezione('oro')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="6" rx="7" ry="2.6"/><path d="M5 6v4c0 1.4 3.1 2.6 7 2.6S19 11.4 19 10V6M5 10v4c0 1.4 3.1 2.6 7 2.6s7-1.2 7-2.6v-4M5 14v4c0 1.4 3.1 2.6 7 2.6s7-1.2 7-2.6v-4"/></svg>Oro</button>
-  <button type="button" data-s="dati" onclick="vaiSezione('dati')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Dati USA</button>
-  <button type="button" data-s="fed" onclick="vaiSezione('fed')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10h18M5 10v8M9 10v8M15 10v8M19 10v8M3 21h18M12 3l9 5H3z"/></svg>Fed e tassi</button>
-  <button type="button" data-s="altro" onclick="apriAltro()"><svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>Altro</button>
+  <button type="button" data-s="home" class="on" onclick="vaiSezione('home')"><svg class="ico" viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Home</button>
+  <button type="button" data-s="oro" onclick="vaiSezione('oro')"><svg class="ico" viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="7" ry="2.6"/><path d="M5 6v4c0 1.4 3.1 2.6 7 2.6S19 11.4 19 10V6M5 10v4c0 1.4 3.1 2.6 7 2.6s7-1.2 7-2.6v-4M5 14v4c0 1.4 3.1 2.6 7 2.6s7-1.2 7-2.6v-4"/></svg>Oro</button>
+  <button type="button" data-s="dati" onclick="vaiSezione('dati')"><svg class="ico" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Dati USA</button>
+  <button type="button" data-s="fed" onclick="vaiSezione('fed')"><svg class="ico" viewBox="0 0 24 24"><path d="M3 10h18M5 10v8M9 10v8M15 10v8M19 10v8M3 21h18M12 3l9 5H3z"/></svg>Fed e tassi</button>
+  <button type="button" data-s="altro" onclick="apriAltro()"><svg class="ico" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>Altro</button>
 </div></nav>
 <div class="foglio" id="foglio" onclick="if(event.target===this) chiudiAltro()"><div class="foglio-in" id="foglioIn"></div></div>
 <div class="velo" id="velo" onclick="if(event.target===this) accChiudi()">
   <form class="modale" id="accForm" onsubmit="accInvia(event)">
-    <button type="button" class="x" onclick="accChiudi()" aria-label="Chiudi">×</button>
+    <button type="button" class="tondo x" onclick="accChiudi()" aria-label="Chiudi"><svg class="ico" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     <h3 id="accTit">Accedi</h3>
     <p id="accSub">Usa lo stesso account di riskly.trade e del journal.</p>
     <div id="accNomeBox"><label for="accNome">Nome</label><input id="accNome" autocomplete="given-name"></div>
-    <div id="accEtaBox" class="eta-box"><label for="accNasc">Data di nascita</label><input id="accNasc" type="date" autocomplete="bday" max="2100-01-01"><small style="display:block;opacity:.75;margin:4px 0 8px">Serve solo a verificare l'età minima (18 anni). Non la salviamo.</small><label style="display:flex;gap:8px;align-items:flex-start;font-weight:400;line-height:1.4"><input id="accTerm" type="checkbox" style="width:auto;margin-top:3px"><span>Ho letto i <a href="https://riskly.trade/#termini" target="_blank" rel="noopener">Termini di servizio</a> e l'<a href="https://riskly.trade/privacy.html" target="_blank" rel="noopener">Informativa privacy</a>.</span></label></div>
+    <div id="accEtaBox" class="eta-box"><label for="accNasc">Data di nascita</label><input id="accNasc" type="date" autocomplete="bday" max="2100-01-01"><small class="nota-eta">Serve solo a verificare l'età minima (18 anni). Non la salviamo.</small><label style="display:flex;gap:8px;align-items:flex-start;font-weight:400;line-height:1.4"><input id="accTerm" type="checkbox" style="width:auto;margin-top:3px"><span>Ho letto i <a href="https://riskly.trade/#termini" target="_blank" rel="noopener">Termini di servizio</a> e l'<a href="https://riskly.trade/privacy.html" target="_blank" rel="noopener">Informativa privacy</a>.</span></label></div>
     <label for="accEmail">Email</label><input id="accEmail" type="email" required autocomplete="email">
     <label for="accPass">Password</label><input id="accPass" type="password" required minlength="6" autocomplete="current-password">
     <div class="err" id="accErr"></div>
@@ -267,7 +56,8 @@ body.in-ai .invito{display:none}
   </form>
 </div>
 <div class="velo" id="guidaVelo" onclick="if(event.target===this) guidaChiudi()"><div class="modale" id="guidaIn"></div></div>
-<div class="flash" id="flash"></div>
+<dialog class="zoom" id="zoom"><button type="button" class="tondo x" onclick="document.getElementById('zoom').close()" aria-label="Chiudi"><svg class="ico" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="piano"><img alt=""></div></dialog>
+<div class="flash" id="flash" role="status"></div>
 
 <script src="/js/supabase.js"></script>
 <script>
@@ -294,6 +84,8 @@ let ANTE = [], filtro = 'tutti';
 
 /* **testo** negli articoli = parte evidenziata (si applica dopo esc, quindi resta sicuro) */
 const evid = h => h.replace(/\*\*(.+?)\*\*/g, '<mark>$1</mark>');
+/* i numeri non si spezzano a fine riga: «3.604 $», «3.660–3.665 $», «5,01 %» */
+const unito = x => x.replace(/(\d) (?=[$€%]|pip\b|punti base\b|miliardi\b)/g, '$1\u00a0').replace(/(\d)–(?=\d)/g, '$1\u2060–\u2060');
 const esc = x => String(x == null ? '' : x).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const dataIt = d => { try{ return new Date(d + 'T12:00:00').toLocaleDateString('it-IT', { weekday: 'long', day: 'numeric', month: 'long' }); }catch(e){ return d; } };
 function flash(t){ const f = document.getElementById('flash'); f.textContent = t; f.style.display = 'block'; clearTimeout(flash.t); flash.t = setTimeout(() => f.style.display = 'none', 3200); }
@@ -317,14 +109,14 @@ async function caricaAnteprime(){
 /* ---------- aggiorna senza uscire e rientrare ---------- */
 let AGG_IN_CORSO = false, AGG_ULTIMO = Date.now();
 async function aggiorna(manuale){
-  if(AGG_IN_CORSO) return; AGG_IN_CORSO = true;
+  if(AGG_IN_CORSO || (!manuale && (document.body.classList.contains('in-ai') || document.querySelector('.velo.on,.foglio.on,.zoom[open]')))) return; AGG_IN_CORSO = true;
   const b = document.getElementById('aggBtn'); if(b) b.classList.add('gira');
   const y = window.scrollY;
   try{
     ANTE = []; LETTI = 0; FINITI = false;
     await caricaAnteprime();
-    vista();                                   // ridisegna lista o articolo con i dati nuovi (anche le immagini)
-    window.scrollTo(0, y);
+    await vista(true);                         // ridisegna lista o articolo solo se qualcosa è cambiato, senza spostare il lettore
+    if(manuale || Math.abs(window.scrollY - y) > 2) window.scrollTo(0, y);
     if(manuale) flash('Aggiornato.');
   }catch(e){ if(manuale) flash('Non è andata, riprova.'); }
   AGG_ULTIMO = Date.now(); AGG_IN_CORSO = false; if(b) b.classList.remove('gira');
@@ -363,10 +155,10 @@ function campana(){
   // notifiche già accese: niente riquadro (Gabriele, 2 novembre); per spegnerle resta il link in fondo alla pagina
   const sp = document.getElementById('spegni'); if(sp) sp.hidden = st !== 'on';
   if(st === 'on') return '';
-  if(st === 'negato') return `<div class="campana"><p>🔕 Hai bloccato le notifiche per questo sito: riattivale dalle impostazioni del browser (lucchetto accanto all'indirizzo).</p></div>`;
-  if(st === 'ios') return `<div class="campana"><p>🔔 <b>Vuoi un avviso a ogni articolo?</b> Su iPhone serve aggiungere Riskly News alla schermata Home: ci vogliono 10 secondi.</p><button type="button" class="btn amb" onclick="guidaApri()">Come si fa</button></div>`;
+  if(st === 'negato') return `<div class="campana"><svg class="ico" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10 21h4"/></svg><p>Hai bloccato le notifiche per questo sito: riattivale dalle impostazioni del browser (lucchetto accanto all'indirizzo).</p></div>`;
+  if(st === 'ios') return `<div class="campana"><svg class="ico" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10 21h4"/></svg><p><b>Vuoi un avviso a ogni articolo?</b> Su iPhone serve aggiungere Riskly News alla schermata Home: ci vogliono 10 secondi.</p><button type="button" class="btn amb" onclick="guidaApri()">Come si fa</button></div>`;
   if(st === 'no') return '';
-  return `<div class="campana"><p>🔔 <b>Avvisami quando esce un articolo:</b> l'articolo del giorno, il Setup XAU e l'analisi appena esce un dato.</p><button type="button" class="btn amb" onclick="avvisiAccendi(this)">Attiva le notifiche</button></div>`;
+  return `<div class="campana"><svg class="ico" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10 21h4"/></svg><p><b>Avvisami quando esce un articolo:</b> l'articolo del giorno, il Setup XAU e l'analisi appena esce un dato.</p><button type="button" class="btn amb" onclick="avvisiAccendi(this)">Attiva le notifiche</button></div>`;
 }
 function ridisegna(){ vista(); }
 async function avvisiAccendi(b){
@@ -407,11 +199,14 @@ if(AVVISI && navigator.serviceWorker) navigator.serviceWorker.register('/sw.js')
 const SEZIONI = { home: null, oro: ['setup', 'oro'], dati: ['dati'], fed: ['fed', 'tassi'], straordinarie: ['straordinarie'], settimana: ['settimana'], dollaro: ['dollaro'] };
 const TITOLI_SEZ = { home: '', oro: 'Oro e Setup XAU', dati: 'Dati USA appena usciti', fed: 'Fed, tassi e banche centrali', straordinarie: 'Notizie straordinarie', settimana: 'La settimana', dollaro: 'Dollaro' };
 let sezione = 'home';
-const lucchetto = '<span class="lk"><svg width="9" height="9" viewBox="0 0 24 24" fill="#2B1E00"><path d="M7 10V7a5 5 0 0 1 10 0v3h1a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V11a1 1 0 0 1 1-1zm2 0h6V7a3 3 0 0 0-6 0z"/></svg></span>';
+const lucchetto = '<span class="lk"><svg viewBox="0 0 24 24" role="img" aria-label="Per abbonati"><path d="M7 10V7a5 5 0 0 1 10 0v3h1a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V11a1 1 0 0 1 1-1zm2 0h6V7a3 3 0 0 0-6 0z"/></svg></span>';
 const oraIt = c => { try{ return c ? new Date(c).toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Rome' }) : ''; }catch(e){ return ''; } };
-const quando = a => dataBreve(a.data) + (a.creato ? ' · ' + oraIt(a.creato) : '');
-const dataBreve = d => { try{ return new Date(d + 'T12:00:00').toLocaleDateString('it-IT', { day: '2-digit', month: '2-digit', year: 'numeric' }); }catch(e){ return d; } };
 function chip(a){ return `<span class="chip ${esc(a.categoria)}">${ACC.accesso ? '' : lucchetto}${esc(CAT[a.categoria] || a.categoria)}</span>`; }
+const foto = (a, subito) => a.copertina ? `<img src="${esc(a.copertina)}" alt="" width="1600" height="900"${subito ? '' : ' loading="lazy"'}>` : '<span class="ph"></span>';
+const oggiIso = () => new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Rome' }), ieriIso = () => new Date(Date.now() - 864e5).toLocaleDateString('sv-SE', { timeZone: 'Europe/Rome' });
+const giornoIt = d => d === oggiIso() ? 'Oggi' : d === ieriIso() ? 'Ieri' : dataIt(d);
+const giornoBreve = d => d === oggiIso() ? 'Oggi' : d === ieriIso() ? 'Ieri' : new Date(d + 'T12:00:00').toLocaleDateString('it-IT', { day: 'numeric', month: 'short' });
+function meta(a, soloOra){ const o = a.creato ? oraIt(a.creato) : ''; return `<div class="meta">${chip(a)}<span>${esc(soloOra ? o : giornoBreve(a.data) + (o ? ', ' + o : ''))}</span></div>`; }
 function bloccoAbbonati(){ return bloccoAbb() + campana(); }
 function bloccoAbb(){
   if(ACC.accesso) return '';   // già abbonato: il riquadro non serve (Gabriele, 2 novembre)
@@ -424,80 +219,123 @@ function vistaLista(){
   document.getElementById('vista').className = 'v-lista';
   const cats = SEZIONI[sezione];
   const lista = ANTE.filter(a => !cats || cats.includes(a.categoria));
-  const [primo, ...tutti] = lista;
-  // sul computer 4 articoli vanno a schede sotto quello in evidenza, gli altri nella colonna a destra (3 novembre)
-  const pc = window.matchMedia && matchMedia('(min-width:980px)').matches;
-  const schede = pc ? tutti.slice(0, 4) : [], resto = pc ? tutti.slice(4) : tutti;
+  const [primo, ...tutti] = lista, schede = tutti.slice(0, 4), giorni = [];
+  tutti.slice(4).forEach(a => { const g = giorni[giorni.length - 1]; if(g && g.d === a.data) g.a.push(a); else giorni.push({ d: a.data, a: [a] }); });
+  const casa = sezione === 'home', fianco = casa ? CAL_HTML + bloccoAbbonati() + '<div data-rapp data-nome="Riskly News" class="rapp-box"></div>' : '';
   document.getElementById('vista').innerHTML = `
-    ${sezione === 'home' ? OGGI_HTML : `<div class="sez">${esc(TITOLI_SEZ[sezione] || '')}</div>`}
-    ${primo ? `<a class="evid" href="#/${esc(primo.id)}">${primo.copertina ? `<img src="${esc(primo.copertina)}" alt="">` : ''}
-      <div class="txt">${chip(primo)}<h2>${esc(primo.titolo)}</h2><p>${esc(primo.sommario)}</p><div class="data" style="margin-top:8px">${esc(quando(primo))}</div></div></a>` : '<p class="vuoto">Nessun articolo in questa sezione per ora.</p>'}
-    ${schede.length ? `<div class="schede">${schede.map(a => `<a class="scheda" href="#/${esc(a.id)}">${a.copertina ? `<img src="${esc(a.copertina)}" alt="" loading="lazy">` : '<span class="ph"></span>'}<div class="txt">${chip(a)}<h3>${esc(a.titolo)}</h3><span class="data">${esc(quando(a))}</span></div></a>`).join('')}</div>` : ''}
-    ${sezione === 'home' ? CAL_HTML : ''}
-    ${sezione === 'home' ? bloccoAbbonati() : ''}
-    ${sezione === 'home' ? '<div data-rapp data-nome="Riskly News" class="rapp-box"></div>' : ''}
-    ${resto.length ? `<div class="lista">${resto.map(a => `<a class="riga" href="#/${esc(a.id)}">${a.copertina ? `<img src="${esc(a.copertina)}" alt="" loading="lazy">` : '<span class="ph"></span>'}
-      <div class="txt">${chip(a)}<h3>${esc(a.titolo)}</h3><span class="data">${esc(quando(a))}</span></div></a>`).join('')}</div>` : ''}
-    ${FINITI ? '' : '<div class="altri"><button type="button" class="btn" onclick="altri(this)">Mostra articoli precedenti</button></div>'}`;
+    ${casa ? '' : `<h1 class="titolo-sez">${esc(TITOLI_SEZ[sezione] || '')}</h1>`}
+    ${primo ? `<section class="prima">${casa ? OGGI_HTML : ''}<a class="evid" href="#/${esc(primo.id)}">${foto(primo, true)}<div class="txt"><h2>${esc(unito(primo.titolo))}</h2><p>${esc(unito(primo.sommario))}</p>${meta(primo)}</div></a>
+      ${schede.length ? `<div class="schede">${schede.map(a => `<a class="scheda" href="#/${esc(a.id)}">${foto(a)}<div class="txt"><h3>${esc(unito(a.titolo))}</h3>${meta(a)}</div></a>`).join('')}</div>` : ''}</section>` : '<p class="vuoto">Nessun articolo in questa sezione per ora.</p>'}
+    ${fianco ? `<aside class="fianco">${fianco}</aside>` : ''}
+    ${giorni.length || !FINITI ? `<section class="elenco">${giorni.map(g => `<section class="giorno"><h2 class="titolo-b">${esc(giornoIt(g.d))}</h2><div>${g.a.map(a => `<a class="riga" href="#/${esc(a.id)}">${foto(a)}<div class="txt"><h3>${esc(unito(a.titolo))}</h3>${meta(a, true)}</div></a>`).join('')}</div></section>`).join('')}
+    ${FINITI ? '' : '<div class="altri"><button type="button" class="btn" onclick="altri(this)">Mostra articoli precedenti</button></div>'}</section>` : ''}`;
   if(window.rAppMonta) rAppMonta();
 }
-async function vistaArticolo(id){
+let ART_CHIAVE = '';
+async function vistaArticolo(id, resta){
   const v = document.getElementById('vista');
   document.body.classList.add('in-articolo');
-  v.className = 'v-articolo';
   let a = ANTE.find(x => x.id === id);
   if(!a){   // link a un articolo vecchio non ancora caricato nella lista
     const { data } = await sb.from('notizie_anteprima').select('*').eq('id', id).maybeSingle();
     if(data){ a = data; ANTE.push(data); }
   }
-  if(!a){ v.innerHTML = `<div class="pezzo"><div class="corpo"><p class="vuoto">Articolo non trovato.</p></div></div>`; return; }
+  if(!a){ v.className = 'v-articolo'; ART_CHIAVE = ''; v.innerHTML = `<div class="pezzo"><div class="corpo"><p class="vuoto">Articolo non trovato.</p></div></div>`; return; }
   document.title = a.titolo + ' · Riskly News';
   let pieno = null;
   if(ACC.accesso){
     const { data } = await sb.from('notizie').select('*').eq('id', id).maybeSingle();
     pieno = data;
   }
-  const testa = `${a.copertina ? `<img class="cop" src="${esc(a.copertina)}" alt="">` : '<div style="height:24px"></div>'}
-    <div class="corpo">${pieno ? `<span class="bollino cat">${esc(CAT[a.categoria] || a.categoria)}</span>` : '<span class="bollino">Solo per gli abbonati</span>'}
-    <h1>${esc(a.titolo)}</h1>
-    <div class="firma">Scritto il ${esc(dataBreve(a.data))}${a.creato ? ' alle ' + esc(oraIt(a.creato)) : ''}<br>da Redazione Riskly News</div><div class="sep"></div>
-    <p class="somm">${esc(a.sommario)}</p>`;
+  /* aggiornamento automatico: se l'articolo è lo stesso non si ridisegna niente (chi legge non perde il segno) */
+  const chiave = JSON.stringify([id, ACC.accesso, !!ACC.utente, a.titolo, a.sommario, a.copertina, pieno]);
+  if(resta && chiave === ART_CHIAVE && v.className === 'v-articolo') return;
+  ART_CHIAVE = chiave; v.className = 'v-articolo';
+  const corpo = pieno ? pieno.corpo || [] : [], P = parti(corpo), parole = corpo.concat(a.sommario).join(' ').split(/\s+/).length;
+  const agg = P.find(p => /^AGGIORNAMENTO/.test(p.t || ''));
+  const testa = `<h1>${esc(unito(a.titolo))}</h1><p class="somm">${esc(unito(a.sommario))}</p>
+    <div class="meta"><span class="chip ${esc(a.categoria)}">${esc(CAT[a.categoria] || a.categoria)}</span><span>${esc(dataIt(a.data))}${a.creato ? ', ore ' + esc(oraIt(a.creato)) : ''}</span>${pieno ? `<span>${Math.max(1, Math.round(parole / 200))} min di lettura</span>` : '<span>Solo per gli abbonati</span>'}</div>
+    ${a.copertina ? `<img class="cop" src="${esc(a.copertina)}" alt="" width="1600" height="900">` : ''}`;
+  const indice = P.filter(p => p.t && !p.trenta);
+  const voci = indice.length > 3 ? `<ol>${indice.map(p => `<li><a href="#" data-vai="${p.id}">${esc(unito(p.titolo))}</a></li>`).join('')}</ol>` : '';
   if(pieno){
+    const trenta = P.find(p => p.trenta);
     v.innerHTML = `<article class="pezzo">${testa}
+      ${agg ? `<a class="salta" href="#" data-vai="${agg.id}"><span><b>${esc(agg.titolo)}.</b> Leggi cosa è cambiato</span><svg class="ico" viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></svg></a>` : ''}
+      ${trenta ? `<section class="trenta"><h2>${esc(trenta.titolo)}</h2><dl>${trenta.r.map(x => { const m = /^([^:]{2,40}):\s+(.*)$/.exec(x); return m ? `<div${/^prezzo/i.test(m[1]) ? ' class="ora-qui"' : ''}><dt>${esc(m[1])}</dt><dd>${evid(esc(unito(m[2])))}</dd></div>` : `<div><dt></dt><dd>${evid(esc(x))}</dd></div>`; }).join('')}</dl></section>` : ''}
       ${a.categoria === 'setup' ? '<p class="nota-setup">Setup XAU descrive cosa ha fatto l\'oro e dove ha girato di recente: sono livelli osservati, non segnali. Non indicano dove comprare o vendere.</p>' : ''}
-      ${(pieno.tabella || []).length ? `<table class="tab">${pieno.tabella.map(r => `<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td></tr>`).join('')}</table>` : ''}
-      ${(pieno.corpo || []).map(p => { const gr = /^GRAFICO\|(https:\/\/swlztverwfgdgchgpudt\.supabase\.co\/storage\/v1\/object\/public\/copertine\/[\w.-]+\.(?:jpg|png))\|(.*)$/.exec(p); if(gr) return `<figure class="graf"><img src="${esc(gr[1])}" alt="${esc(gr[2])}" loading="lazy"><figcaption>${esc(gr[2])}</figcaption></figure>`; return (p.length < 90 && p === p.toUpperCase() && /[A-ZÀ-Ü]{3}/.test(p)) ? `<h2 class="par">${esc(p)}</h2>` : `<p>${evid(esc(p))}</p>`; }).join('')}
-      ${(pieno.da_guardare || []).length ? `<div class="box"><b>Da guardare</b><ul>${pieno.da_guardare.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>` : ''}
-      ${(pieno.fonti || []).length ? `<p class="fonti">Fonti: ${pieno.fonti.map(f => `<a href="${esc(f.url)}" target="_blank" rel="noopener">${esc(f.nome)}</a>`).join(' · ')}</p>` : ''}
-      <p class="avviso">Contenuto informativo ed educativo, non è consulenza finanziaria né una previsione. Il trading con leva comporta un alto rischio: puoi perdere tutto il capitale.</p>${campana()}</div></article>`;
+      ${voci ? `<details class="indice"><summary>In questo articolo<svg class="ico" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></summary>${voci}</details>` : ''}
+      ${(pieno.tabella || []).length ? `<table class="tab">${pieno.tabella.map(r => `<tr><td>${esc(unito(r[0]))}</td><td>${esc(unito(r[1]))}</td></tr>`).join('')}</table>` : ''}
+      ${P.filter(p => !p.trenta).map(p => (p.t ? `<h2 class="par${p === agg ? ' nuovo' : ''}" id="${p.id}">${esc(unito(p.titolo))}</h2>` : '') + p.r.map(riga).join('')).join('')}
+      ${(pieno.da_guardare || []).length ? `<section class="box"><h2>Da guardare</h2><ul>${pieno.da_guardare.map(x => `<li>${evid(esc(unito(x)))}</li>`).join('')}</ul></section>` : ''}
+      ${(pieno.fonti || []).length ? `<section class="fonti"><h2>Fonti</h2><ul>${pieno.fonti.map(f => `<li><a href="${esc(f.url)}" target="_blank" rel="noopener">${esc(f.nome)}</a></li>`).join('')}</ul></section>` : ''}
+      <p class="avviso">Contenuto informativo ed educativo, non è consulenza finanziaria né una previsione. Il trading con leva comporta un alto rischio: puoi perdere tutto il capitale.</p>${campana()}</article>`;
   } else {
     v.innerHTML = `<article class="pezzo">${testa}
-      <p class="finto">Il resto dell'articolo spiega i numeri della giornata, cosa li ha mossi e cosa guardare nei prossimi giorni, con gli orari italiani e le fonti.</p>
-      <div class="muro"><h3>Continua a leggere con Riskly News</h3>
+      <p class="finto" aria-hidden="true">Il resto dell'articolo spiega i numeri della giornata, cosa li ha mossi e cosa guardare nei prossimi giorni, con gli orari italiani e le fonti.</p>
+      <section class="muro"><h2>Continua a leggere con Riskly News</h2>
         <p>Ogni mattina l'articolo completo su oro, dollaro, Fed e tassi, con il riquadro "Da guardare" e le fonti.${ACC.utente ? '' : ' Prima accedi o crea un account gratis.'}</p>
         <div class="opz">${ACC.utente ? `<button class="btn amb" onclick="abbonati('mensile')">Abbonati${PREZZO.mensile ? ' · ' + esc(PREZZO.mensile) : ''}</button>${PAGA.annuale ? `<button class="btn" onclick="abbonati('annuale')">Annuale${PREZZO.annuale ? ' · ' + esc(PREZZO.annuale) : ''}</button>` : ''}`
           : `<button class="btn pri" onclick="accApri('registrati', 'abbonati')">Crea un account</button><button class="btn" onclick="accApri('accedi')">Accedi</button>`}</div>
-        <small class="pat">Abbonamento mensile: <b>6,99 € al mese</b>, si rinnova da solo ogni mese. Disdici quando vuoi scrivendo a info@riskly.trade: resta attivo fino alla fine del mese pagato.</small>${ACC.utente ? '<label class="term"><input type="checkbox" id="abTerm"> Accetto i <a href="https://riskly.trade/#termini" target="_blank" rel="noopener">Termini di servizio</a> e il rinnovo automatico mensile.</label>' : ''}</div>${campana()}</div></article>`;
+        <small class="pat">Abbonamento mensile: <b>6,99 € al mese</b>, si rinnova da solo ogni mese. Disdici quando vuoi scrivendo a info@riskly.trade: resta attivo fino alla fine del mese pagato.</small>${ACC.utente ? '<label class="term"><input type="checkbox" id="abTerm"><span>Accetto i <a href="https://riskly.trade/#termini" target="_blank" rel="noopener">Termini di servizio</a> e il rinnovo automatico mensile.</span></label>' : ''}</section>${campana()}</article>`;
   }
-  /* 16 novembre (Gabriele: "dal computer si vede a metà schermo"): sul computer accanto all'articolo una colonna con calendario e ultimi articoli */
-  const altri = ANTE.filter(x => x.id !== id).slice(0, 6);
-  v.insertAdjacentHTML('beforeend', `<aside class="lato">${CAL_HTML}${altri.length ? `<section class="lato-ult"><b>Ultimi articoli</b>${altri.map(x => `<a href="#/${esc(x.id)}">${x.copertina ? `<img src="${esc(x.copertina)}" alt="" loading="lazy">` : '<span class="ph"></span>'}<span>${chip(x)}<em>${esc(x.titolo)}</em></span></a>`).join('')}</section>` : ''}</aside>`);
-  window.scrollTo(0, 0);
+  /* 16 novembre (Gabriele: "dal computer si vede a metà schermo"): accanto all'articolo una colonna con calendario, ultimi articoli e indice; sul telefono sta sotto */
+  const altri = ANTE.filter(x => x.id !== id).slice(0, 4);
+  v.insertAdjacentHTML('beforeend', `<aside class="lato">${CAL_HTML}${altri.length ? `<section class="lato-ult"><h2 class="titolo-b">Ultimi articoli</h2>${altri.map(x => `<a href="#/${esc(x.id)}">${foto(x)}<span><em>${esc(unito(x.titolo))}</em>${meta(x)}</span></a>`).join('')}</section>` : ''}${pieno && voci ? `<nav class="lato-ind" aria-label="In questo articolo"><h2 class="titolo-b">In questo articolo</h2>${voci}</nav>` : ''}</aside>`);
+  if(!resta) window.scrollTo(0, 0);
 }
-function vista(){
+/* ---------- pezzi dell'articolo (22 dicembre 2026) ----------
+   Nel database il corpo è un elenco di paragrafi; una riga breve in MAIUSCOLO è il titolo della parte che segue. */
+const eTitolo = p => p.length < 90 && p === p.toUpperCase() && /[A-ZÀ-Ü]{3}/.test(p) && !p.startsWith('GRAFICO|');
+const NOMI = {}; 'Fed FedWatch BCE Riskly USA Italia Europa Asia Londra New York Wall Street Treasury Nasdaq Nvidia Warsh Powell Williams Lagarde Trump Congresso Natale Capodanno Pasqua Michigan Hormuz Iran Israele Cina Giappone Germania Francia Russia Ucraina Medio Oriente Brent Bitcoin CPI PCE PPI PIL NFP ISM ADP JOLTS PMI GDP FOMC BoE BoJ OPEC ATR RSI VWAP POC VAH VAL XAU USD EUR DXY COMEX ETF S&P'.split(' ').forEach(n => NOMI[n.toLowerCase()] = n);
+function titoloParte(t, testo){   // da "PERCHÉ L'ORO SCENDE" a "Perché l'oro scende", lasciando le maiuscole a sigle e nomi
+  let primo = true;
+  return t.toLowerCase().replace(/[a-zà-ü&]+(?:[a-zà-ü0-9&]*)/gi, (w, i, tutto) => {
+    let r = NOMI[w] || '';
+    if(!r && w.length > 3){   // nome non in elenco: vale come lo scrive l'articolo in mezzo a una frase
+      const G = w[0].toUpperCase() + w.slice(1), conta = x => testo.split(new RegExp('[a-zà-ü,’\']\\s?' + x + '(?![a-zà-ü])')).length - 1;
+      if(conta(G) > conta(w)) r = G;
+    }
+    if(!r) r = w;
+    if(primo){ primo = false; r = r[0].toUpperCase() + r.slice(1); }
+    return r;
+  });
+}
+function parti(corpo){
+  const testo = corpo.filter(p => !eTitolo(p)).join(' '), out = [];
+  corpo.forEach(p => {
+    if(eTitolo(p)) out.push({ t: p, titolo: titoloParte(p, testo), id: 'parte-' + out.length, trenta: p === 'IN 30 SECONDI', r: [] });
+    else if(/^Contenuto informativo ed educativo/.test(p)) return;   // l'avviso c'è già in fondo a ogni articolo
+    else { if(!out.length) out.push({ r: [] }); out[out.length - 1].r.push(p); }
+  });
+  return out;
+}
+function riga(p){
+  const gr = /^GRAFICO\|(https:\/\/swlztverwfgdgchgpudt\.supabase\.co\/storage\/v1\/object\/public\/copertine\/[\w.-]+\.(?:jpg|png))\|(.*)$/.exec(p);
+  if(gr) return `<figure class="graf"><button type="button" data-zoom aria-label="Ingrandisci il grafico"><img src="${esc(gr[1])}" alt="${esc(gr[2])}" loading="lazy"><span class="lente"><svg class="ico" viewBox="0 0 24 24"><path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5"/></svg></span></button><figcaption>${esc(unito(gr[2]))}</figcaption></figure>`;
+  return `<p>${evid(esc(unito(p)))}</p>`;
+}
+document.addEventListener('click', e => {
+  const vai = e.target.closest('[data-vai]'), z = e.target.closest('[data-zoom]');
+  if(vai){ e.preventDefault(); const el = document.getElementById(vai.dataset.vai); if(el) el.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); }
+  if(z){ const d = document.getElementById('zoom'), im = d.querySelector('img'), da = z.querySelector('img'); im.src = da.src; im.alt = da.alt; d.showModal();
+    const p = d.querySelector('.piano'), fine = () => { p.scrollLeft = p.scrollWidth; }; im.complete ? fine() : im.onload = fine; }   // si apre sul lato destro, dove ci sono prezzo e livelli
+});
+function vista(resta){
   const h = location.hash.replace(/^#\/?/, '');
   document.body.classList.remove('in-ai'); const box = document.getElementById('aiBox'); if(box) box.remove();
-  if(h === 'ai') vistaAI(); else if(h) vistaArticolo(decodeURIComponent(h)); else { document.title = 'Riskly News · oro, dollaro, Fed e tassi ogni giorno'; vistaLista(); }
+  if(h === 'ai') vistaAI(); else if(h) return vistaArticolo(decodeURIComponent(h), resta === true); else { document.title = 'Riskly News · oro, dollaro, Fed e tassi ogni giorno'; vistaLista(); }
 }
 /* ---------- quotazioni e prossimo dato (funzione news-prezzi, ogni minuto) ---------- */
 const PREZZI_URL = 'https://swlztverwfgdgchgpudt.supabase.co/functions/v1/news-prezzi';
 let OGGI_HTML = '';
-const num = (x, d) => Number(x).toLocaleString('it-IT', { minimumFractionDigits: d, maximumFractionDigits: d });
+const num = (x, d) => Number(x).toLocaleString('it-IT', { minimumFractionDigits: d, maximumFractionDigits: d, useGrouping: 'always' });
 async function prezzi(){
   try{
     const j = await (await fetch(PREZZI_URL)).json();
     const pezzi = (j.prezzi || []).map(q => { const su = q.v >= 0, d = q.dec;
-      return `<div class="q"><div class="n">${esc(q.nome)}</div><div class="p">${num(q.p, d)}</div><div class="v ${su ? 'su' : 'giu'}">${su ? '+' : '−'}${num(Math.abs(q.v), d)} (${su ? '+' : '−'}${num(Math.abs(q.vp), 2)}%)</div></div>`; }).join('');
+      const tasso = q.s === '^TNX', val = tasso ? num(Math.abs(q.v * 100), 1) + ' pb' : num(Math.abs(q.vp), 2) + '%';   // i rendimenti si leggono in punti base
+      return `<div class="q"><span class="n">${esc(q.nome)}</span><span class="p">${num(q.p, d)}${tasso ? '%' : ''}</span><span class="v ${su ? 'su' : 'giu'}">${su ? '+' : '−'}${val}</span></div>`; }).join('');
     // due copie una dopo l'altra: l'animazione scorre di metà e riparte senza salti
     const n = document.getElementById('nastro'), sc = n.querySelector('.scorre');
     if(sc){ sc.innerHTML = pezzi + pezzi; } else { n.innerHTML = `<div class="scorre">${pezzi + pezzi}</div>`; }
@@ -514,7 +352,7 @@ prezzi(); setInterval(prezzi, 60000);
    i prossimi dati ad alto impatto dal database Riskly (tabella cal_eventi, aggiornata ogni minuto); tutto il calendario su strumenti.riskly.trade/calendario */
 let CAL_HTML = '';
 const CAL_PAG = 'https://strumenti.riskly.trade/calendario';
-function calN(v, u){ if(v === null || v === undefined || v === '') return '—'; const n = Number(v); return (isNaN(n) ? String(v) : n.toLocaleString('it-IT', { maximumFractionDigits: 2 })) + (u === '%' ? '%' : u ? ' ' + u : ''); }
+function calN(v, u){ if(v === null || v === undefined || v === '') return '—'; const n = Number(v); return (isNaN(n) ? String(v) : n.toLocaleString('it-IT', { maximumFractionDigits: 2 }).replace('-', '−')) + (u === '%' ? '%' : u ? ' ' + u : ''); }
 async function calendarioNews(){
   try{
     const da = new Date(Date.now() - 3 * 3600e3).toISOString(), a = new Date(Date.now() + 7 * 86400e3).toISOString();
@@ -526,11 +364,11 @@ async function calendarioNews(){
     const prima = CAL_HTML;
     const giorno = d => { const x = new Date(d), oggi = new Date(), dom = new Date(Date.now() + 86400e3);
       return x.toDateString() === oggi.toDateString() ? 'Oggi' : x.toDateString() === dom.toDateString() ? 'Domani' : x.toLocaleDateString('it-IT', { weekday: 'short', day: 'numeric' }); };
-    CAL_HTML = righe.length ? `<section class="ncal" aria-label="Calendario economico"><div class="ncal-t"><b>Calendario economico</b><span>dati ad alto impatto</span><a href="${CAL_PAG}">Tutto il calendario →</a></div>
+    CAL_HTML = righe.length ? `<section class="ncal" aria-label="Calendario economico"><div class="ncal-t"><h2 class="titolo-b">Calendario economico</h2><a href="${CAL_PAG}">Vedi tutto</a></div>
       ${righe.map(e => { const uscito = e.actual !== null && e.actual !== undefined && e.actual !== '';
         return `<a class="ncal-r" href="${CAL_PAG}"><span class="ncal-q"><small>${esc(giorno(e.date))}</small>${new Date(e.date).toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' })}</span>
         <img src="/bandiere/${esc(String(e.country).toLowerCase())}.svg" alt="" width="20" height="14"><span class="ncal-n"><b>${esc(window.calNomeNuovo ? calNomeNuovo(e.title) : e.title)}</b>
-        <small>${uscito ? `<em>Uscito ${esc(calN(e.actual, e.unit))}</em> · previsto ${esc(calN(e.forecast, e.unit))}` : `previsto ${esc(calN(e.forecast, e.unit))} · precedente ${esc(calN(e.previous, e.unit))}`}</small></span><span class="ncal-v">${esc(e.currency || '')}</span></a>`; }).join('')}</section>` : '';
+        <small>${uscito ? `<em>Uscito ${esc(calN(e.actual, e.unit))}</em><span>Previsto ${esc(calN(e.forecast, e.unit))}</span>` : `<span>Previsto ${esc(calN(e.forecast, e.unit))}</span><span>Precedente ${esc(calN(e.previous, e.unit))}</span>`}</small></span></a>`; }).join('')}</section>` : '';
     if(prima !== CAL_HTML && !location.hash.replace(/^#\/?/, '') && sezione === 'home') vistaLista();
   }catch(e){}
 }
@@ -641,7 +479,7 @@ function guidaApri(){
       <li><span>Apri <b>Riskly News</b> dalla nuova icona sulla Home e tocca <b>Attiva le notifiche</b>.</span></li></ol>`;
   else if(GUIDA.evento) h = `<h3>Installa Riskly News</h3><p>Lo apri come un'app, dalla schermata Home, e ricevi gli avvisi a ogni articolo.</p>`;
   else h = `<h3>Aggiungi Riskly News alla Home</h3><p>${GUIDA.android ? 'Tocca i tre puntini ⋮ del browser e scegli <b>Installa app</b> o <b>Aggiungi a schermata Home</b>.' : 'Dal menu del browser scegli <b>Installa</b> o <b>Aggiungi alla schermata Home</b>. Le notifiche le puoi attivare anche senza.'}</p>`;
-  document.getElementById('guidaIn').innerHTML = `<button type="button" class="x" onclick="guidaChiudi()" aria-label="Chiudi">×</button>${h}
+  document.getElementById('guidaIn').innerHTML = `<button type="button" class="tondo x" onclick="guidaChiudi()" aria-label="Chiudi"><svg class="ico" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>${h}
     ${!GUIDA.app && GUIDA.evento ? '<button type="button" class="btn amb wide" onclick="guidaInstalla()">Installa</button>' : '<button type="button" class="btn pri wide" onclick="guidaChiudi()">Ho capito</button>'}`;
   document.getElementById('guidaVelo').classList.add('on');
 }
@@ -658,42 +496,45 @@ function invito(){
     if(document.getElementById('invito') || document.querySelector('.velo.on')) return;
     guidaSalva({ ultimo: Date.now() });
     const el = document.createElement('div'); el.className = 'invito'; el.id = 'invito';
-    el.innerHTML = `<img src="/apple-touch-icon.png" alt=""><div><b>Tieni Riskly News sul telefono</b><br>Aprilo come un'app e ricevi un avviso a ogni articolo.<br><button type="button" class="btn amb" onclick="guidaApri()">${GUIDA.ios ? 'Come si fa' : 'Installa'}</button></div><button type="button" class="x" onclick="invitoChiudi()" aria-label="Chiudi">×</button>`;
+    el.innerHTML = `<img src="/apple-touch-icon.png" alt=""><div><b>Tieni Riskly News sul telefono</b><br>Aprilo come un'app e ricevi un avviso a ogni articolo.<br><button type="button" class="btn amb" onclick="guidaApri()">${GUIDA.ios ? 'Come si fa' : 'Installa'}</button></div><button type="button" class="tondo x" onclick="invitoChiudi()" aria-label="Chiudi"><svg class="ico" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>`;
     document.body.appendChild(el);
   }, 8000);
 }
 if(GUIDA.app) guidaSalva({ fatto: 1 });
 /* sul computer la barra va in alto, sotto la testata (3 novembre) */
 const PC = matchMedia('(min-width:980px)');
-function posBarra(){ const b = document.querySelector('.barra'); if(PC.matches) document.querySelector('.testa').after(b); else document.body.insertBefore(b, document.getElementById('foglio')); }
+function posBarra(){ const b = document.querySelector('.barra'); if(PC.matches) document.querySelector('.testa .testata').after(b); else document.body.insertBefore(b, document.getElementById('foglio')); }
 posBarra(); const cambiaPC = () => { posBarra(); vista(); }; PC.addEventListener ? PC.addEventListener('change', cambiaPC) : PC.addListener(cambiaPC);
 /* ---------- menu Altro ---------- */
 function apriAltro(){
   const st = avvisiStato();
-  const v = (ico, testo, az, extra = '') => `<button type="button" class="voce" onclick="${az}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ico}</svg>${testo}${extra}</button>`;
-  const l = (ico, testo, href) => `<a class="voce" href="${href}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ico}</svg>${testo}<small>↗</small></a>`;
-  document.getElementById('foglioIn').innerHTML = `<div class="mani"></div>
+  const v = (ico, testo, az, extra = '') => `<button type="button" class="voce" onclick="${az}"><svg class="ico" viewBox="0 0 24 24">${ico}</svg>${testo}${extra}</button>`;
+  const l = (ico, testo, href) => `<a class="voce" href="${href}" target="_blank" rel="noopener"><svg class="ico" viewBox="0 0 24 24">${ico}</svg>${testo}<svg class="ico fuori" viewBox="0 0 24 24"><path d="M7 17L17 7M9 7h8v8"/></svg></a>`;
+  document.getElementById('foglioIn').innerHTML = `<div class="mani"></div><div class="gruppo">
     ${v('<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.9A8 8 0 1 1 21 12z"/>', 'Chiedi a Riskly AI', "chiudiAltro();location.hash='ai'")}
     ${v('<path d="M12 2 3 21h18z"/><path d="M12 9v5M12 17h.01"/>', 'Notizie straordinarie', "vaiSezione('straordinarie')")}
     ${v('<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>', 'La settimana', "vaiSezione('settimana')")}
     ${v('<path d="M12 2v20M17 6H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>', 'Dollaro', "vaiSezione('dollaro')")}
+    </div><div class="gruppo">
     ${l('<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 14h.01M12 14h.01M16 14h.01"/>', 'Calendario economico', 'https://strumenti.riskly.trade/calendario')}
     ${l('<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 12h.01M12 12h.01M16 12h.01M8 16h.01M12 16h.01M16 16h.01"/>', 'Calcolatori di rischio', 'https://strumenti.riskly.trade/')}
     ${l('<path d="M4 19V5M4 19h16M7 15l4-5 3 3 5-6"/>', 'Journal di trading', 'https://app.riskly.trade/')}
     ${l('<path d="M12 3v18M3 12h18"/>', 'Software e corsi Riskly', 'https://riskly.trade/?da=news#bot')}
+    </div><div class="gruppo">
     ${st === 'on' ? v('<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10 21h4"/><path d="M3 3l18 18"/>', 'Disattiva le notifiche', 'avvisiSpegni();chiudiAltro()') : st === 'off' ? v('<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10 21h4"/>', 'Attiva le notifiche', 'chiudiAltro();avvisiAccendi()') : ''}
     ${GUIDA.app ? '' : v('<rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/>', 'Aggiungi alla schermata Home', 'chiudiAltro();guidaApri()')}
     ${ACC.accesso ? '' : v('<path d="M12 2l3 7h7l-5.5 4 2 7L12 16l-6.5 4 2-7L2 9h7z"/>', 'Abbonati a Riskly News', "chiudiAltro();abbonati()", PREZZO.mensile ? `<small>${esc(PREZZO.mensile)}</small>` : '')}
     ${v('<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>', 'Tema chiaro o scuro', 'tema()')}
     ${v('<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>', ACC.utente ? 'Esci dall\'account' : 'Accedi o registrati', 'chiudiAltro();accPulsante()', ACC.utente ? `<small>${esc(ACC.utente.email || '')}</small>` : '')}
-    ${l('<path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/>', 'Privacy', 'https://riskly.trade/privacy.html')}
-    ${l('<path d="M6 3h9l3 3v15H6z"/><path d="M9 9h6M9 13h6M9 17h4"/>', 'Termini', 'https://riskly.trade/termini.html')}
-    <p class="legale">Riskly News è un contenuto informativo ed educativo: non è consulenza finanziaria, né una previsione o un segnale operativo. Il trading con leva (forex, CFD) comporta un alto rischio: puoi perdere tutto il capitale.</p>`;
+    </div>`;
+  // su computer il menu si apre sotto il pulsante "Altro"
+  const fi = document.getElementById('foglioIn'), bt = document.querySelector('.barra [data-s="altro"]').getBoundingClientRect();
+  fi.style.cssText = innerWidth >= 980 && bt.width ? `right:auto;left:${Math.max(16, Math.min(bt.left - 12, innerWidth - 396))}px` : '';
   document.getElementById('foglio').classList.add('on');
   document.querySelectorAll('.barra button').forEach(b => b.classList.toggle('on', b.dataset.s === 'altro'));
 }
 function chiudiAltro(){ document.getElementById('foglio').classList.remove('on'); barraOn(); }
-window.addEventListener('hashchange', vista);
+window.addEventListener('hashchange', () => vista());
 
 /* ---------- abbonamento ---------- */
 function abbonati(tipo){

@@ -4,15 +4,16 @@
      Una scena disegnata per argomento (niente persone reali, niente foto inventate) + categoria, titolo e numero chiave.
      Uso: python3 notizie/illustra.py ID SCENA CATEGORIA "TITOLO" ["NUMERO"] -->
 <style>
-@font-face{font-family:'Archivo';src:url(../nuovo/news/fonts/archivo.woff2) format('woff2');font-weight:100 900;font-stretch:62% 125%}
-@font-face{font-family:'Martian Mono';src:url(../nuovo/news/fonts/martian-mono.woff2) format('woff2');font-weight:100 800}
+@font-face{font-family:'Archivo';src:url(../nuovo/news/fonts/InstrumentSans-700-normal-latin.woff2) format('woff2');font-weight:100 900}
+@font-face{font-family:'Instrument Serif';src:url(../nuovo/news/fonts/InstrumentSerif-400-normal-latin.woff2) format('woff2')}
+@font-face{font-family:'Martian Mono';src:url(../nuovo/news/fonts/InstrumentSans-600-normal-latin.woff2) format('woff2');font-weight:100 900}
 *{margin:0;padding:0;box-sizing:border-box}
 html,body{width:1600px;height:900px;overflow:hidden;background:#0B0D0C}
 #scena{position:absolute;inset:0}
 #velo{position:absolute;inset:0;background:linear-gradient(180deg,rgba(6,7,7,0) 38%,rgba(6,7,7,.55) 62%,rgba(6,7,7,.94) 100%)}
 #testo{position:absolute;left:84px;right:84px;bottom:70px;color:#F5F3EC;font-family:'Archivo'}
-#chip{display:inline-block;font:800 26px 'Martian Mono';letter-spacing:.12em;text-transform:uppercase;padding:9px 20px;border-radius:99px;background:#F2B83A;color:#1B1300;margin-bottom:22px}
-#tit{font-family:'Iowan Old Style','Palatino Linotype',Palatino,Georgia,serif;font-size:64px;line-height:1.1;font-weight:600;text-shadow:0 4px 24px rgba(0,0,0,.6);max-width:1300px}
+#chip{display:inline-block;font:800 26px 'Martian Mono';padding:9px 22px;border-radius:8px;background:#D4AE5A;color:#12263F;margin-bottom:22px}
+#tit{font-family:'Instrument Serif',Georgia,serif;font-size:84px;line-height:1.02;font-weight:400;text-shadow:0 4px 24px rgba(0,0,0,.6);max-width:1300px}
 #num{position:absolute;right:70px;top:62px;font:800 64px 'Archivo';font-stretch:85%;color:#fff;background:rgba(10,12,11,.72);border:2px solid rgba(242,184,58,.75);padding:10px 26px;border-radius:18px;display:none}
 #logo{position:absolute;left:84px;top:58px;display:flex;align-items:center;gap:14px;font:800 30px 'Archivo';color:#fff;text-shadow:0 2px 12px rgba(0,0,0,.6)}
 #logo i{font:700 22px 'Martian Mono';color:#F2B83A;font-style:normal;letter-spacing:.08em}

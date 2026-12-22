@@ -203,3 +203,21 @@ python3 notizie/carica_copertina.py ID        # carica nel bucket e stampa l'ind
 - 14/12 (Gabriele: "le zone sono di max 50–60 pip, altrimenti ti perdi"): le zone di attenzione dei key level sono ora ±2,5 $ = 50 pip (attenzione() in livelli_chiave.py); scrivi 50 pip nel paragrafo delle zone.
 - 14/12: nel grafico key l'ultimo pannello (15m) è ingrandito attorno al prezzo (±35 $ almeno) per leggere le zone da 50 pip; le etichette dei livelli lontani stanno a sinistra, nel pannello giornaliero.
 - 14/12: il sito (nuovo/news/index.html) ha il pulsante Aggiorna e mostra **testo** del corpo come parte evidenziata (<mark>). Negli articoli metti tra ** ** solo i numeri/livelli chiave (circa 15–20 per Setup). Deploy Netlify fatto il 14/12 su richiesta di Gabriele.
+
+## Aggiunta 22/12: Setup semiautomatico, zone, sito nuovo
+
+**Setup XAU semiautomatico.** I numeri li scrive lo script, chi scrive aggiunge il ragionamento. Sostituisce i lanci separati di setup_xau, setup_xau_extra, livelli_intraday, livelli_chiave e grafici_macro.
+
+1. `python3 notizie/setup_testo.py prepara ID CARTELLA` (CARTELLA fuori dal repository): crea e carica copertina e quattro grafici, scrive `bozza.json` con le parti sui numeri (IN 30 SECONDI, livelli intraday, key level, zone, tabella, da guardare, lotti) e `grafici.jpg`, un foglio con tutte le immagini da guardare una volta.
+2. Si scrive `CARTELLA/testi.json`: titolo, sommario, oro, dollaro, mercato, scenari, fonti (i campi sono spiegati in testa allo script).
+3. `python3 notizie/setup_testo.py pubblica ID CARTELLA --prova` controlla e mostra; senza `--prova` pubblica (parte la notifica), verifica e salva le immagini nel repository.
+
+**IN 30 SECONDI.** Primo titolo del corpo del Setup, seguito da righe "Etichetta: testo" (Zona sopra, Prezzo, Zona sotto, Da osservare). Il sito nuovo le mostra come riquadro; su quello vecchio restano paragrafi normali.
+
+**Come sono andate le zone.** Il sabato `python3 notizie/zone_esiti.py` legge le zone dai Setup della settimana e stampa `righe_corpo`, da mettere nel riepilogo così come sono, comprese le zone che non hanno funzionato. Le regole sono in testa allo script e sono dette anche nell'articolo: non cambiarle per far tornare meglio il conto.
+
+**Fiducia dei consumatori (Conference Board)** è un dato importante, anche se il calendario le dà importance 0.
+
+**Mercati chiusi** (25/12, 1/1, venerdì santo): niente Setup e niente aggiornamento delle 18:00. L'elenco è `CHIUSI` in setup_testo.py.
+
+**Sito.** Lo stile sta tutto in `nuovo/news/stile.css` (serio.css e paletta.css non esistono più); se cambia, alza il numero in `stile.css?v=1` dentro index.html. Le copertine usano i caratteri Instrument del sito. Ogni modifica al sito va online solo con un deploy approvato da Gabriele.

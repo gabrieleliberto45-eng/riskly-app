@@ -132,6 +132,10 @@ def fondi(liv, tol=4.0):
         else: out.append(dict(nomi=[x['nome']], prezzi=[x['prezzo']], tipo=x['tipo']))
     return [dict(prezzo=round(sum(g['prezzi']) / len(g['prezzi']), 1), nomi=g['nomi'], tipo=g['tipo']) for g in out]
 
+def etichetta(nomi, n=3):
+    """al massimo n nomi, poi "+2": le scritte lunghe uscivano dal bordo destro del grafico (22/12)"""
+    return ' · '.join(nomi[:n]) + (f' +{len(nomi) - n}' if len(nomi) > n else '')
+
 def it(x): return f'{x:,.0f}'.replace(',', '.')
 
 def sfondo(f):
@@ -152,7 +156,7 @@ def grafico(B, prezzo, gruppi, ID, oggi):
     vis = [g for g in gruppi if abs(g['prezzo'] - prezzo) <= 150 and not (g['tipo'] == 'tondo' and len(g['nomi']) == 1 and abs(g['prezzo'] - prezzo) > 100)]
     ymin = min([g['prezzo'] for g in vis] + [min(b['l'] for b in c15)]) - 8; ymax = max([g['prezzo'] for g in vis] + [max(b['h'] for b in c15)]) + 8
     f, ax = plt.subplots(figsize=(20, 9), dpi=100); f.patch.set_facecolor(CARTA); sfondo(f); ax.set_facecolor('none')
-    f.subplots_adjust(left=0.05, right=0.78, top=0.84, bottom=0.08)
+    f.subplots_adjust(left=0.05, right=0.77, top=0.84, bottom=0.08)
     for i, b in enumerate(c15):
         col = VERDE if b['c'] >= b['o'] else ROSSO
         ax.vlines(i, b['l'], b['h'], color=col, lw=0.9, zorder=3); ax.bar(i, abs(b['c'] - b['o']) or 0.4, bottom=min(b['o'], b['c']), width=0.7, color=col, zorder=4)
@@ -164,15 +168,15 @@ def grafico(B, prezzo, gruppi, ID, oggi):
     stile = {'ieri': (BLU, '-', 1.5), 'oggi': (VIOLA, '-', 1.2), 'sessione': (SESSIONE, '--', 1.2), 'pivot': (ORO, '-', 1.2), 'tondo': ('#5F6B85', ':', 1.0)}
     voci = sorted(vis, key=lambda g: -g['prezzo'])
     rng = ymax - ymin
-    pos = spazia([g['prezzo'] for g in voci] + [prezzo], rng * 0.036, ymin + rng * 0.01, ymax - rng * 0.01)
+    pos = spazia([g['prezzo'] for g in voci] + [prezzo], rng * 0.042, ymin + rng * 0.01, ymax - rng * 0.01)
     for g, y in zip(voci, pos[:-1]):
         col, ls, lw = stile[g['tipo']]
         if any('VWAP' in nm for nm in g['nomi']): col, ls, lw = ORO, '--', 2.2
         ax.axhline(g['prezzo'], color=col, lw=lw, ls=ls, zorder=2, alpha=0.9)
-        ax.annotate(f"{it(g['prezzo'])}  " + ' · '.join(g['nomi']), xy=(n + 1, g['prezzo']), xytext=(n + 3, y), fontsize=10.5, color=BLU, va='center', annotation_clip=False,
+        ax.annotate(f"{it(g['prezzo'])}  " + etichetta(g['nomi']), xy=(n + 1, g['prezzo']), xytext=(n + 3, y), fontsize=13, color=BLU, va='center', annotation_clip=False,
                     arrowprops=dict(arrowstyle='-', color=GRIGIO, lw=0.6))
     ax.axhline(prezzo, color=BLU, lw=1.1, ls=(0, (1, 2)), zorder=6)
-    ax.annotate(f'prezzo {it(prezzo)}', xy=(n + 1, prezzo), xytext=(n + 3, pos[-1]), fontsize=11, color='#0B1220', fontweight='bold', va='center', annotation_clip=False,
+    ax.annotate(f'prezzo {it(prezzo)}', xy=(n + 1, prezzo), xytext=(n + 3, pos[-1]), fontsize=13.5, color='#0B1220', fontweight='bold', va='center', annotation_clip=False,
                 bbox=dict(boxstyle='square,pad=0.25', fc='white', ec='none'), arrowprops=dict(arrowstyle='-', color='white', lw=0.8))
     ax.tick_params(colors=GRIGIO, labelsize=11); ax.set_xticks([])
     for sp in ax.spines.values(): sp.set_visible(False)
