@@ -45,7 +45,7 @@ def gruppi(liv, prezzo, nome):
             per = {}
             for x in k: per.setdefault(x['prezzo'], []).append(nome(x['nome']))
             a, b = min(per), max(per)
-            voci = [f"{lista(ns)}" + (f' ({p(v)} $)' if not (len(ns) == 1 and ns[0].startswith('tondo')) else '') for v, ns in per.items()]
+            voci = [f"{' con '.join(ns)}" + (f' ({p(v)} $)' if not (len(ns) == 1 and ns[0].startswith('tondo')) else '') for v, ns in per.items()]
             out[lato].append(dict(da=a, a=b, fascia=f'{p(a)}–{p(b)} $' if b - a >= 0.1 else f'{p(a)} $', voci=voci, nomi=[y for ns in per.values() for y in ns], n=len(k)))
     return out
 
