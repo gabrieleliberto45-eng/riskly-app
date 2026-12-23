@@ -221,3 +221,5 @@ python3 notizie/carica_copertina.py ID        # carica nel bucket e stampa l'ind
 **Mercati chiusi** (25/12, 1/1, venerdì santo): niente Setup e niente aggiornamento delle 18:00. L'elenco è `CHIUSI` in setup_testo.py.
 
 **Sito.** Lo stile sta tutto in `nuovo/news/stile.css` (serio.css e paletta.css non esistono più); se cambia, alza il numero in `stile.css?v=1` dentro index.html. Le copertine usano i caratteri Instrument del sito. Ogni modifica al sito va online solo con un deploy approvato da Gabriele.
+
+**Deploy.** 23/12 ore 6:23: sito nuovo online (deploy 6b2b5adefe600cba3b40d040; per tornare indietro il precedente è 6b204d8100be0bacc696eeca). Nel repository c'è già una piccola correzione per il PROSSIMO deploy: nome italiano del dato e spazio sopra nell'avviso "Oggi" (stile.css?v=2). Non fare un deploy solo per questa.

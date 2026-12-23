@@ -14,7 +14,7 @@
    Grafica: tutto in stile.css (22 dicembre 2026). -->
 <link rel="preload" href="/fonts/InstrumentSerif-400-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/InstrumentSans-400-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/stile.css?v=1">
+<link rel="stylesheet" href="/stile.css?v=2">
 </head>
 <body>
 <div class="app">
@@ -343,7 +343,7 @@ async function prezzi(){
     const ora = Date.now(), ev = (j.eventi || []).find(e => !e.effettivo && Date.parse(e.ora) > ora - 5 * 60e3) || (j.eventi || []).slice(-1)[0];
     const prima = OGGI_HTML;
     OGGI_HTML = ev ? `<div class="oggi"><div class="ora">${new Date(ev.ora).toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Rome' })}</div>
-      <div class="t">${ev.effettivo != null && ev.effettivo !== '' ? `<b>Uscito: ${esc(ev.titolo)}</b> · ${esc(String(ev.effettivo).replace('.', ','))} (attese ${esc(String(ev.attese ?? '—').replace('.', ','))})` : `<b>Oggi: ${esc(ev.titolo)}</b> · attese ${esc(String(ev.attese ?? '—').replace('.', ','))}, precedente ${esc(String(ev.precedente ?? '—').replace('.', ','))}. L'analisi esce qui pochi minuti dopo.`}</div></div>` : '';
+      <div class="t">${ev.effettivo != null && ev.effettivo !== '' ? `<b>Uscito: ${esc(window.calNomeNuovo ? calNomeNuovo(ev.titolo) : ev.titolo)}</b> · ${esc(String(ev.effettivo).replace('.', ','))} (attese ${esc(String(ev.attese ?? '—').replace('.', ','))})` : `<b>Oggi: ${esc(window.calNomeNuovo ? calNomeNuovo(ev.titolo) : ev.titolo)}</b> · attese ${esc(String(ev.attese ?? '—').replace('.', ','))}, precedente ${esc(String(ev.precedente ?? '—').replace('.', ','))}. L'analisi esce qui pochi minuti dopo.`}</div></div>` : '';
     if(prima !== OGGI_HTML && !location.hash.replace(/^#\/?/, '') && sezione === 'home') vistaLista();
   }catch(e){}
 }

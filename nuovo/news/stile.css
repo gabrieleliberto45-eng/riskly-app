@@ -95,7 +95,7 @@ body.in-articolo .indietro2,body.in-ai .indietro2{display:grid}
 .altri{text-align:center;padding:22px 0 6px;border-top:1px solid var(--riga)}
 
 /* prossimo dato di oggi */
-.oggi{margin:0 0 20px;background:var(--blu);color:var(--su-blu);border-radius:10px;padding:16px 18px;display:flex;align-items:center;gap:16px}
+.oggi{margin:16px 0 20px;background:var(--blu);color:var(--su-blu);border-radius:10px;padding:16px 18px;display:flex;align-items:center;gap:16px}
 .oggi .ora{font:400 30px/1 var(--serif);color:var(--oro-chiaro)}
 .oggi .t{font-size:14.5px;line-height:1.42}.oggi .t b{color:#fff}
 
@@ -257,7 +257,7 @@ body.in-ai .invito{display:none}
 @media (min-width:620px){
   .evid img,.evid .ph,.pezzo .cop,.attesa i:first-child{width:100%;margin-left:0;margin-right:0;border-radius:10px}.evid{padding-top:20px}
   .graf{margin-left:0;margin-right:0}.graf button{border-radius:10px;overflow:hidden}.graf figcaption{padding-left:0;padding-right:0}
-  .oggi{margin-top:4px}.abbonati{grid-template-columns:minmax(0,1fr) auto;align-items:center}
+  .abbonati{grid-template-columns:minmax(0,1fr) auto;align-items:center}
 }
 /* ---- computer ---- */
 @media (min-width:980px){
