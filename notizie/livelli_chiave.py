@@ -139,12 +139,28 @@ def candele(ax, s, larg):
         ax.bar(i, abs(b['c'] - b['o']) or 0.5, bottom=min(b['o'], b['c']), width=larg, color=col, zorder=3)
 
 def attenzione(prezzo, A, sopra, sotto, n=2):
-    """zone di particolare attenzione: livelli visti su almeno 4 timeframe e vicini al prezzo (entro 3 ATR giornalieri),
-    ordinati per punteggio diviso la distanza dal prezzo (in ATR giornalieri, +1); il rettangolo è ±2,5 $ (50 pip) attorno al livello."""
-    h = min(0.3 * A['4h'], 2.5)           # Gabriele 14/12: zone di al massimo 50–60 pip (1 pip = 0,10 $), altrimenti ci si perde: ±2,5 $ = 50 pip
-    c = [x for x in sopra + sotto if len(x['per_tf']) >= 4 and abs(x['livello'] - prezzo) <= 3 * A['G']]
-    c = sorted(c, key=lambda x: -x['punteggio'] / (1 + abs(x['livello'] - prezzo) / A['G']))[:n]
-    return [dict(livello=x['livello'], da=round(x['livello'] - h, 1), a=round(x['livello'] + h, 1), supporto=x['supporto'], resistenza=x['resistenza']) for x in sorted(c, key=lambda x: -x['livello'])]
+    """zone di particolare attenzione: DUE SOPRA e DUE SOTTO il prezzo (Gabriele 24/12: "nei setup devi darmi zone sopra e sotto";
+    prima erano le due migliori in assoluto e uscivano sempre le stesse). Livelli visti su almeno 4 timeframe entro 3 ATR giornalieri, scelti per
+    punteggio diviso la distanza dal prezzo, ad almeno 0,25 ATR giornalieri l'uno dall'altro; il rettangolo è ±2,5 $ (50 pip) attorno al livello."""
+    h = min(0.3 * A['4h'], 2.5); out = []           # Gabriele 14/12: zone di al massimo 50–60 pip (1 pip = 0,10 $), altrimenti ci si perde
+    for lato in (sopra, sotto):
+        c = [x for x in lato if len(x['per_tf']) >= 4 and abs(x['livello'] - prezzo) <= 3 * A['G']]; scelti = []
+        for x in sorted(c, key=lambda x: -x['punteggio'] / (1 + abs(x['livello'] - prezzo) / A['G'])):
+            if len(scelti) < n and all(abs(x['livello'] - y['livello']) >= 0.25 * A['G'] for y in scelti): scelti.append(x)
+        out += scelti
+    return [dict(livello=x['livello'], da=round(x['livello'] - h, 1), a=round(x['livello'] + h, 1), supporto=x['supporto'], resistenza=x['resistenza']) for x in sorted(out, key=lambda x: -x['livello'])]
+
+def scarto_spot():
+    """quanto il future (GC) sta sopra XAUUSD spot: media delle differenze tra massimi e tra minimi di oggi (TradingView), così il ritardo di 10 minuti del future non conta.
+    None se i dati mancano o non sono coerenti: in quel caso il Setup non scrive i prezzi XAUUSD."""
+    import urllib.parse
+    def g(sim):
+        u = 'https://scanner.tradingview.com/symbol?' + urllib.parse.urlencode(dict(symbol=sim, fields='high,low'))
+        return json.load(urllib.request.urlopen(urllib.request.Request(u, headers={'User-Agent': 'Mozilla/5.0'}), timeout=30))
+    try:
+        fu, sp = g('COMEX:GC1!'), g('OANDA:XAUUSD'); a, b = fu['high'] - sp['high'], fu['low'] - sp['low']
+        return round((a + b) / 2) if abs(a - b) <= 4 and -10 < (a + b) / 2 < 80 else None
+    except Exception: return None
 
 def sfondo(f):
     """sfondo sfumato come il grafico TradingView di Gabriele (14/12): blu notte in alto, nero in basso"""

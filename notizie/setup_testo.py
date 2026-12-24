@@ -23,7 +23,7 @@ def p(x): return n(x, 0 if abs(x - round(x)) < 0.05 else 1)             # 3.600 
 def segno(x, d=1): return ('+' if x > 0 else '') + n(x, d)
 def lista(v): return v[0] if len(v) == 1 else ', '.join(v[:-1]) + ' e ' + v[-1]
 def hm(t): return f'{t.hour}:{t.minute:02d}'
-def quanti(k): return {1: 'una', 2: 'due', 3: 'tre'}.get(k, str(k))
+def quanti(k): return {1: 'una', 2: 'due', 3: 'tre', 4: 'quattro'}.get(k, str(k))
 
 def nomi_livelli(ieri, oggi):
     m = {'Max ieri': f'massimo di {ieri}', 'Min ieri': f'minimo di {ieri}', 'Chiusura ieri': f'chiusura di {ieri}', 'VWAP ieri': f'VWAP di {ieri}',
@@ -74,7 +74,7 @@ def prepara(ID, DIR, immagini=True):
         S, _, A, sopra, sotto = LC.calcola()
         extra = json.loads(fe.result()); fx.result(); macro = json.loads(fm.result()) if fm else None
     tutti_k = sopra + sotto; sopra = sorted([x for x in tutti_k if x['livello'] > prezzo], key=lambda x: x['livello']); sotto = sorted([x for x in tutti_k if x['livello'] <= prezzo], key=lambda x: -x['livello'])
-    zone = LC.attenzione(prezzo, A, sopra, sotto)
+    zone = LC.attenzione(prezzo, A, sopra, sotto); sc = LC.scarto_spot()     # sc = quanti $ il future sta sopra XAUUSD
     adesso = B[-1]['t']; domani = dt.datetime.now(LI.IT).date()
     prec = [g for g in sorted({LI.sessione(b['t']) for b in B}) if g < oggi and sum(1 for b in B if LI.sessione(b['t']) == g) > 150][-1]
     settimanale = domani.weekday() >= 5
@@ -125,8 +125,15 @@ def prepara(ID, DIR, immagini=True):
         if z: return f"**{p(z[0]['da'])}–{p(z[0]['a'])} $** ({round((z[0]['a'] - z[0]['da']) * 10)} pip), a {n(min(abs(z[0]['da'] - prezzo), abs(z[0]['a'] - prezzo)), 0)} $ dal prezzo" + (f"; più {'in alto' if lato == 'sopra' else 'in basso'} {p(z[1]['da'])}–{p(z[1]['a'])} $" if len(z) > 1 else '')
         return f"nessuna zona blu vicina; primo key level **{p(k[0]['livello'])} $**, a {n(abs(k[0]['livello'] - prezzo), 0)} $" if k else 'nessun livello vicino'
     dz = [z for z in zone if posto(z) == 'dentro']
+    xz = lambda z: f"{p(round(z['da'] - sc))}–{p(round(z['a'] - sc))} $"
+    per = {l: sorted([z for z in zone if posto(z) == l], key=lambda z: abs(z['livello'] - prezzo)) for l in ('sopra', 'sotto', 'dentro')}
     oss = [f"{lato} **{G[lato][0]['fascia']}** ({lista(G[lato][0]['nomi'][:2])})" for lato in ('sopra', 'sotto') if G[lato]]
     c['trenta'] = [f"Zona sopra: {zriga('sopra')}", f"Prezzo: **{P0} $** alle {ora}, contesto {tono}" + (f", dentro la zona {p(dz[0]['da'])}–{p(dz[0]['a'])} $" if dz else ''), f"Zona sotto: {zriga('sotto')}", f"Da osservare: i livelli più vicini, {' e '.join(oss)}"]
+    c['xau'] = None
+    if sc and zone:                                                       # CFD (Gabriele 24/12): il suo grafico segue lo spot, i livelli sono sul future
+        c['trenta'].insert(3, f"Su XAUUSD (CFD): " + '; '.join(f"{'dentro' if l == 'dentro' else l} {lista(['**' + xz(z) + '**' for z in per[l]])}" for l in ('sopra', 'dentro', 'sotto') if per[l]))
+        c['xau'] = (f"Se usi un CFD su XAUUSD: i prezzi di questo articolo sono del future, che oggi sta circa **{sc} $ sopra** XAUUSD. Le stesse fasce diventano circa " + lista([f"**{xz(z)}**" for z in zone]) +
+                    ". La differenza cambia ogni giorno e da broker a broker: controllala sul tuo grafico.")
     if macro:
         d, y = macro['dxy'], macro['tassi']; gg = '/'.join(str(int(x)) for x in y['data'].split('-')[:0:-1])
         c['dollaro'] = f"L'indice del dollaro è a **{n(d['ultimo'], 2)}**: {segno(d['var_1s'])}% in una settimana e {segno(d['var_1m'])}% in un mese. Il decennale USA è al **{n(y['10a'], 2)}%** ({gg}), {segno(y['10a_var_1s_pb'], 0)} punti base in una settimana e {segno(y['10a_var_1m_pb'], 0)} in un mese."
@@ -143,6 +150,9 @@ def prepara(ID, DIR, immagini=True):
     tz = lambda z: f"{p(round(z['da']))}–{p(round(z['a']))} $"
     lati = {posto(z) for z in zone}; uno = len(lati) == 1 and 'dentro' not in lati
     z2 = f"con {quanti(len(zone))} zon{'e' if len(zone) > 1 else 'a'} da 50 pip " + (f"{posto(zone[0])} il prezzo, a " + lista([tz(z) for z in zone]) if uno else 'a ' + lista([tz(z) + (' (il prezzo è dentro)' if posto(z) == 'dentro' else ' ' + posto(z)) for z in zone])) if zone else ''
+    if len(zone) > 2:                                                     # titolo corto: solo la più vicina per lato
+        pr = [(l, per[l][0]) for l in ('sopra', 'dentro', 'sotto') if per[l]]
+        z2 = f"con {quanti(len(zone))} zone da 50 pip; le più vicine sono " + lista([tz(z) + (' (il prezzo è dentro)' if l == 'dentro' else ' ' + l) for l, z in pr])
     c['titolo_proposto'] = f"Setup XAU{' della settimana' if settimanale else ''}: l'oro a {p(round(prezzo))} $, {z2}".rstrip(', ')
     c['zone'] = zone; c['prezzo'] = round(prezzo, 1)
     if immagini:
@@ -179,7 +189,7 @@ def controlla(titolo, sommario, corpo, guardare, fonti, tabella):
 def pubblica(ID, DIR, prova):
     c, t = json.load(open(os.path.join(DIR, 'bozza.json'))), json.load(open(os.path.join(DIR, 'testi.json')))
     due = lambda x: [x] if isinstance(x, str) else list(x or [])
-    corpo = ['IN 30 SECONDI', *c['trenta'], "COSA HA FATTO L'ORO", ' '.join([c['oro'], *due(t.get('oro'))]), 'LIVELLI INTRADAY', *c['intra'], c['g_intra'], 'KEY LEVEL DEL GIORNO', c['key'][0], ' '.join([c['key'][1], *due(t.get('zone'))]), c['g_key'],
+    corpo = ['IN 30 SECONDI', *c['trenta'], "COSA HA FATTO L'ORO", ' '.join([c['oro'], *due(t.get('oro'))]), 'LIVELLI INTRADAY', *c['intra'], c['g_intra'], 'KEY LEVEL DEL GIORNO', c['key'][0], ' '.join([c['key'][1], *due(t.get('zone'))]), *due(c.get('xau')), c['g_key'],
              'DOLLARO E RENDIMENTI: COSA DICONO', c['dollaro'], *due(t['dollaro']), *c['g_macro'], 'COSA MUOVE IL MERCATO', *due(t['mercato']), 'SCENARI', *due(t['scenari']), 'ORARI E LOTTI', ' '.join([t.get('orari') or c['orari'], c['lotti']]), AVVISO]
     titolo = t.get('titolo') or c['titolo_proposto']
     err = controlla(titolo, t['sommario'], corpo, c['guardare'], t['fonti'], c['tabella'])
