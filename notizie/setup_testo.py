@@ -156,19 +156,29 @@ def prepara(ID, DIR, immagini=True):
         pr = [(l, per[l][0]) for l in ('sopra', 'dentro', 'sotto') if per[l]]
         z2 = f"con {quanti(len(zone))} zone da 50 pip; le più vicine sono " + lista([tz(z) + (' (il prezzo è dentro)' if l == 'dentro' else ' ' + l) for l, z in pr])
     c['titolo_proposto'] = f"Setup XAU{' della settimana' if settimanale else ''}: l'oro a {p(round(prezzo))} $, {z2}".rstrip(', ')
-    c['zone'] = zone; c['prezzo'] = round(prezzo, 1)
+    c['zone'] = zone; c['prezzo'] = round(prezzo, 1); c['fut'] = []; c['g_fut'] = None
+    # secondo grafico: le stesse zone calcolate sul future (Gabriele 24/12: "metti sia il future che xau in due grafici diversi", per confrontarle: zone_confronto.py)
+    if SPOT:
+        try:
+            r = subprocess.run([sys.executable, os.path.join(QUI, 'livelli_chiave.py'), *([ID + '-fut'] if immagini else [])], capture_output=True, text=True, timeout=180, env=dict(os.environ, ORO_FONTE='future'))
+            fu = json.loads(r.stdout); zf = fu['zone_attenzione']; pf = fu['prezzo']; c['g_fut'] = fu.get('riga_corpo')
+            lato = lambda z: 'sopra' if z['da'] > pf else 'sotto' if z['a'] < pf else 'dentro'
+            grp = [(l, sorted([z for z in zf if lato(z) == l], key=lambda z: abs(z['livello'] - pf))) for l in ('sopra', 'dentro', 'sotto')]
+            if zf: c['fut'] = [f"Zone sul future COMEX, che quota **{p(pf)} $**: " + '; '.join((f"{l} il prezzo " if l != 'dentro' else 'il prezzo è già dentro ') + lista([f"**{p(z['da'])}–{p(z['a'])} $** (S{z['supporto']}, R{z['resistenza']})" for z in v]) for l, v in grp if v)
+                               + ". Sono calcolate con lo stesso metodo ma su un altro prezzo, quindi i numeri non coincidono con quelli di XAUUSD: non vanno mescolati sullo stesso grafico senza saperlo."]
+        except Exception as e: print('ATTENZIONE: zone sul future non disponibili, il Setup esce solo con XAUUSD:', str(e)[:200])
     if immagini:
         from PIL import Image
         Image.open(png).convert('RGB').save(os.path.join(COP, ID + '.jpg'), quality=90)
         c['copertina'] = lancia('carica_copertina.py', ID).split()[-1]
         c['g_intra'] = LI.grafico(B, prezzo, LI.fondi(liv), ID, oggi); c['g_key'] = LC.grafico(S, prezzo, sopra, sotto, ID, zone); c['g_macro'] = macro['righe_corpo']
-        ims = [Image.open(os.path.join(COP, f'{ID}{x}.jpg')).convert('RGB') for x in ('', '-dxy', '-tassi', '-intra', '-key')]
-        f = Image.new('RGB', (1500, 1500), '#444')
+        ims = [Image.open(os.path.join(COP, f'{ID}{x}.jpg')).convert('RGB') for x in ('', '-dxy', '-tassi', '-intra', '-key', '-fut-key') if os.path.exists(os.path.join(COP, f'{ID}{x}.jpg'))]
+        f = Image.new('RGB', (1500, 290 + 605 * len(ims[3:])), '#444')
         for i, im in enumerate(ims[:3]): f.paste(im.resize((492, 277)), (i * 500 + 4, 4))
         for i, im in enumerate(ims[3:]): f.paste(im.resize((1492, 600)), (4, 290 + i * 605))
         f.save(os.path.join(DIR, 'grafici.jpg'), quality=88)
     json.dump(c, open(os.path.join(DIR, 'bozza.json'), 'w'), ensure_ascii=False, indent=1)
-    for k in ('titolo_proposto', 'oro', 'intra', 'key', 'trenta', 'dollaro', 'orari', 'tabella'): print(k.upper(), '→', c.get(k))
+    for k in ('titolo_proposto', 'oro', 'intra', 'key', 'fut', 'trenta', 'dollaro', 'orari', 'tabella'): print(k.upper(), '→', c.get(k))
     print('CONTESTO →', extra['medie'], 'atr', extra['atr_14'], 'settimana', extra['settimana_in_corso'])
 
 def db(sql):
@@ -191,7 +201,7 @@ def controlla(titolo, sommario, corpo, guardare, fonti, tabella):
 def pubblica(ID, DIR, prova):
     c, t = json.load(open(os.path.join(DIR, 'bozza.json'))), json.load(open(os.path.join(DIR, 'testi.json')))
     due = lambda x: [x] if isinstance(x, str) else list(x or [])
-    corpo = ['IN 30 SECONDI', *c['trenta'], "COSA HA FATTO L'ORO", ' '.join([c['oro'], *due(t.get('oro'))]), 'LIVELLI INTRADAY', *c['intra'], c['g_intra'], 'KEY LEVEL DEL GIORNO', c['key'][0], ' '.join([c['key'][1], *due(t.get('zone'))]), *due(c.get('xau')), c['g_key'],
+    corpo = ['IN 30 SECONDI', *c['trenta'], "COSA HA FATTO L'ORO", ' '.join([c['oro'], *due(t.get('oro'))]), 'LIVELLI INTRADAY', *c['intra'], c['g_intra'], 'KEY LEVEL DEL GIORNO', c['key'][0], ' '.join([c['key'][1], *due(t.get('zone'))]), *due(c.get('xau')), c['g_key'], *(['KEY LEVEL SUL FUTURE', *c['fut'], *due(c.get('g_fut'))] if c.get('fut') else []),
              'DOLLARO E RENDIMENTI: COSA DICONO', c['dollaro'], *due(t['dollaro']), *c['g_macro'], 'COSA MUOVE IL MERCATO', *due(t['mercato']), 'SCENARI', *due(t['scenari']), 'ORARI E LOTTI', ' '.join([t.get('orari') or c['orari'], c['lotti']]), AVVISO]
     titolo = t.get('titolo') or c['titolo_proposto']
     err = controlla(titolo, t['sommario'], corpo, c['guardare'], t['fonti'], c['tabella'])
@@ -201,7 +211,7 @@ def pubblica(ID, DIR, prova):
     db(f"insert into public.notizie (id,data,categoria,titolo,sommario,corpo,da_guardare,fonti,tabella,copertina) values ('{ID}','{ID[:10]}','setup','{e(titolo)}','{e(t['sommario'])}','{j(corpo)}'::jsonb,'{j(c['guardare'])}'::jsonb,'{j(t['fonti'])}'::jsonb,'{j(c['tabella'])}'::jsonb,'{c['copertina']}') on conflict (id) do nothing")
     print('pubblicato:', db(f"select id, jsonb_array_length(corpo) parti, jsonb_array_length(fonti) fonti, copertina is not null copertina, creato from notizie where id='{ID}'"))
     g = lambda *a: subprocess.run(['git', '-C', RADICE, *a], capture_output=True, text=True)
-    g('add', *[os.path.join(COP, f'{ID}{x}.jpg') for x in ('', '-intra', '-key', '-dxy', '-tassi')]); g('commit', '-m', f'Copertina e grafici {ID}')
+    g('add', *[f for x in ('', '-intra', '-key', '-fut-key', '-dxy', '-tassi') if os.path.exists(f := os.path.join(COP, f'{ID}{x}.jpg'))]); g('commit', '-m', f'Copertina e grafici {ID}')
     ramo = g('rev-parse', '--abbrev-ref', 'HEAD').stdout.strip(); q = g('push', '-u', 'origin', ramo)
     if q.returncode: g('fetch', 'origin', ramo); g('merge', '--no-edit', 'FETCH_HEAD'); q = g('push', '-u', 'origin', ramo)
     print('immagini salvate nel repository' if not q.returncode else 'push non riuscito: ' + q.stderr[-200:])
