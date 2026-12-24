@@ -22,7 +22,10 @@ def zone(corpo):
             break
     return out
 
-def candele():
+def candele(spot=False):
+    if spot:                                                              # Setup dal 27/12: zone su XAUUSD
+        import oro_dati as OD
+        return [dict(t=dt.datetime.fromtimestamp(b['t'], IT), h=b['h'], l=b['l'], c=b['c']) for b in OD.spot('5m')]
     u = 'https://query1.finance.yahoo.com/v8/finance/chart/GC=F?interval=5m&range=1mo'
     r = json.load(urllib.request.urlopen(urllib.request.Request(u, headers={'User-Agent': 'Mozilla/5.0'}), timeout=60))['chart']['result'][0]; q = r['indicators']['quote'][0]
     return [dict(t=dt.datetime.fromtimestamp(t, IT), h=h, l=l, c=c) for t, h, l, c in zip(r['timestamp'], q['high'], q['low'], q['close']) if None not in (h, l, c)]
@@ -50,12 +53,15 @@ def esito(B, a, b, da, fino):
 if __name__ == '__main__':
     oggi = dt.datetime.now(IT).date(); lun = dt.date.fromisoformat(sys.argv[1]) if len(sys.argv) > 1 else oggi - dt.timedelta(days=oggi.weekday())
     art = db(f"select id, data, creato, corpo from notizie where categoria='setup' and data between '{lun - dt.timedelta(days=1)}' and '{lun + dt.timedelta(days=4)}' order by data")
-    B = candele(); R = []
+    R = []; serie = {}                                                    # ogni Setup si verifica sullo stesso prezzo con cui è stato scritto
     for k, x in enumerate(art):
         d = dt.date.fromisoformat(x['data']); da = dt.datetime.fromisoformat(x['creato'].replace(' ', 'T').replace('Z', '+00:00')[:19] + '+00:00').astimezone(IT)
         fino = dt.datetime.combine(d, dt.time(22), IT)
         if d.weekday() == 6: fino = dt.datetime.combine(d + dt.timedelta(days=1), dt.time(10, 50), IT)
         if dt.datetime.now(IT) < fino: continue
+        sp = any('oro spot (XAUUSD)' in y for y in x['corpo'])
+        if sp not in serie: serie[sp] = candele(sp)
+        B = serie[sp]
         for a, b in sorted(zone(x['corpo']), reverse=True): R.append(dict(giorno=d, a=a, b=b, **esito(B, a, b, da, fino)))
     c = {k: [r for r in R if r['esito'] == k] for k in ('ha reagito', 'superata', 'senza esito', 'non toccata')}
     tocc = len(R) - len(c['non toccata']) - sum(r['esito'] == 'senza dati' for r in R)

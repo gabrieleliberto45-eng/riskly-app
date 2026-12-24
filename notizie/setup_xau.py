@@ -6,7 +6,11 @@ import matplotlib; matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 from matplotlib.patches import Rectangle
 
+import os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import oro_dati as OD
+
 def giornaliero(simbolo='GC=F', rng='1y'):
+    if simbolo == 'GC=F' and OD.e_spot(): return OD.giornaliere()
     url = f'https://query1.finance.yahoo.com/v8/finance/chart/{simbolo}?range={rng}&interval=1d'
     r = json.load(urllib.request.urlopen(urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0'}), timeout=30))['chart']['result'][0]
     q = r['indicators']['quote'][0]
@@ -50,7 +54,7 @@ num = dict(
     media_20=round(m20, 1), media_50=round(m50, 1), media_200=round(m200, 1) if m200 else None,
     atr_14=round(a, 1), rsi_14=round(rsi(c), 1), posizione=trend,
     resistenze_osservate=sopra, supporti_osservati=sotto, tondi_sotto=tondi_sotto, tondi_sopra=tondi_sopra,
-    fonte='Yahoo Finance, oro future COMEX (GC=F), dati giornalieri')
+    fonte=f"{OD.nome()}, {OD.dati('giornaliero')}")
 print(json.dumps(num, indent=1, ensure_ascii=False))
 
 def sfondo(f):
@@ -78,7 +82,7 @@ if len(sys.argv) > 1:
         ax.axhspan(z - a / 4, z + a / 4, color=col, alpha=.12)
         ax.text(len(v) + .5, z, f'{z:,.0f}'.replace(',', '.'), color=col, fontsize=17, va='center', weight='bold')
     ax.axhline(ult[4], color='#FFFFFF', lw=1, ls='--')
-    ax.text(.97, .97, 'XAU · ORO (future COMEX) · giornaliero', transform=ax.transAxes, color='#F2B83A', fontsize=20, weight='bold', va='top', ha='right')
+    ax.text(.97, .97, f'XAU · ORO ({OD.nome()}) · giornaliero', transform=ax.transAxes, color='#F2B83A', fontsize=20, weight='bold', va='top', ha='right')
     ax.text(.97, .91, f'{"Ultimo prezzo" if ult[0] >= dt.datetime.now(dt.timezone.utc).date() else "Chiusura"} {ult[0].strftime("%d/%m")}: {ult[4]:,.1f} $'.replace(',', 'X').replace('.', ',').replace('X', '.'), transform=ax.transAxes, color='#FFFFFF', fontsize=17, va='top', ha='right')
     ax.legend(loc='upper right', bbox_to_anchor=(.97, .86), facecolor='#020817', edgecolor='#14254A', labelcolor='#C9D2E3', fontsize=13)
     ax.tick_params(colors='#8E99B0', labelsize=14); ax.set_xticks([]); ax.yaxis.tick_right()

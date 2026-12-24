@@ -1,5 +1,5 @@
 # Livelli intraday per il Setup XAU (Gabriele, 11/12: "sostituisci il POC, il volume profile, con qualcosa che aiuti la mia operatività intraday").
-# Sostituisce volume_profilo.py nel Setup. Dati: future sull'oro COMEX (GC=F, Yahoo) a 5 minuti, 7 giorni, con volumi.
+# Sostituisce volume_profilo.py nel Setup. Dati (dal 24/12): XAUUSD spot a 5 minuti da oro_dati.py, senza volumi e quindi senza VWAP; di riserva il future COMEX (GC=F, Yahoo), con VWAP.
 # Giornata di scambi = dalle 23:00 italiane alle 22:00 italiane del giorno dopo (si chiama col giorno di chiusura).
 # Livelli (tutti osservati, non segnali):
 #  - ieri: massimo (PDH), minimo (PDL), chiusura (PDC), VWAP, massimo/minimo della sessione di New York (15:30–22:00 italiane);
@@ -14,6 +14,8 @@ except ImportError:
     subprocess.run([sys.executable, '-m', 'pip', 'install', '-q', 'matplotlib'], check=False)
     import matplotlib; matplotlib.use('Agg')
 import matplotlib.pyplot as plt
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import oro_dati as OD
 
 IT = ZoneInfo('Europe/Rome')
 CARTA, BLU, ORO, GRIGIO, VERDE, ROSSO, VIOLA = '#020817', '#E8ECF4', '#E0B34A', '#8E99B0', '#FFFFFF', '#B3202E', '#B48CFF'   # stile TradingView di Gabriele: sfondo blu notte, candele bianche/rosso scuro
@@ -51,6 +53,7 @@ def completa(B, meta, chiave_t=lambda t: dt.datetime.fromtimestamp(t, IT)):
     return B + [dict(t=chiave_t(tm), o=c, h=h, l=l, c=px, v=0)]
 
 def scarica():
+    if OD.e_spot(): return [dict(b, t=dt.datetime.fromtimestamp(b['t'], IT)) for b in OD.spot('5m')]
     u = 'https://query1.finance.yahoo.com/v8/finance/chart/GC=F?interval=5m&range=7d'
     r = json.load(urllib.request.urlopen(urllib.request.Request(u, headers={'User-Agent': 'Mozilla/5.0'}), timeout=60))['chart']['result'][0]
     q = r['indicators']['quote'][0]
@@ -119,10 +122,12 @@ def struttura(bb, n=3):
 
 def contesto(B, O, prezzo, atr_g):
     """Bias multi-timeframe (EMA 50/200 e struttura), range fatto oggi e prime ore di Londra e New York."""
-    u = 'https://query1.finance.yahoo.com/v8/finance/chart/GC=F?interval=1h&range=60d'
-    r = json.load(urllib.request.urlopen(urllib.request.Request(u, headers={'User-Agent': 'Mozilla/5.0'}), timeout=60))['chart']['result'][0]
-    q = r['indicators']['quote'][0]
-    H1 = [dict(t=dt.datetime.fromtimestamp(t, IT), o=o, h=h, l=l, c=c) for t, o, h, l, c in zip(r['timestamp'], q['open'], q['high'], q['low'], q['close']) if None not in (o, h, l, c)]
+    if OD.e_spot(): H1 = [dict(b, t=dt.datetime.fromtimestamp(b['t'], IT)) for b in OD.spot('1h')[-1400:]]
+    else:
+        u = 'https://query1.finance.yahoo.com/v8/finance/chart/GC=F?interval=1h&range=60d'
+        r = json.load(urllib.request.urlopen(urllib.request.Request(u, headers={'User-Agent': 'Mozilla/5.0'}), timeout=60))['chart']['result'][0]
+        q = r['indicators']['quote'][0]
+        H1 = [dict(t=dt.datetime.fromtimestamp(t, IT), o=o, h=h, l=l, c=c) for t, o, h, l, c in zip(r['timestamp'], q['open'], q['high'], q['low'], q['close']) if None not in (o, h, l, c)]
     tf = {'15m': aggrega(B, 0.25), '1h': H1, '4h': aggrega(H1, 4)}
     bias = {}
     for nome, bb in tf.items():
@@ -195,13 +200,14 @@ def grafico(B, prezzo, gruppi, ID, oggi):
     ax.tick_params(colors=GRIGIO, labelsize=11); ax.set_xticks([])
     for sp in ax.spines.values(): sp.set_visible(False)
     ax.grid(axis='y', color='#14254A', lw=0.8, zorder=0); ax.yaxis.set_major_formatter(matplotlib.ticker.FuncFormatter(lambda v, p: it(v)))
-    f.text(0.05, 0.925, 'Oro (future COMEX) · livelli intraday', fontsize=26, fontweight='bold', color=BLU)
-    f.text(0.05, 0.88, 'Candele a 15 minuti · ieri: massimo, minimo, chiusura, VWAP (bianco) · oggi: apertura, VWAP, estremi (viola) · Asia e Londra (verde tratteggiato) · pivot (oro) · numeri tondi (grigio)' if not FERMA else f"Candele a 15 minuti; dalle {FERMA['da']:%H:%M} alle {FERMA['a']:%H:%M} una sola barra (dettaglio non disponibile) · ieri: estremi, chiusura, VWAP (bianco) · oggi: apertura, estremi (viola) · Asia (verde) · pivot (oro)", fontsize=13, color=GRIGIO)
-    f.text(0.05, 0.02, 'Riskly News · dati Yahoo Finance (GC=F, 5 min) · il VWAP è la media dei prezzi pesata sui volumi dall\'apertura della giornata (23:00 italiane) · livelli osservati, non segnali', fontsize=11.5, color=GRIGIO)
+    f.text(0.05, 0.925, f'Oro ({OD.nome()}) · livelli intraday', fontsize=26, fontweight='bold', color=BLU)
+    sv = lambda x: x if not OD.e_spot() else x.replace(', VWAP (bianco)', ' (bianco)').replace('apertura, VWAP, estremi', 'apertura, estremi')
+    f.text(0.05, 0.88, sv('Candele a 15 minuti · ieri: massimo, minimo, chiusura, VWAP (bianco) · oggi: apertura, VWAP, estremi (viola) · Asia e Londra (verde tratteggiato) · pivot (oro) · numeri tondi (grigio)' if not FERMA else f"Candele a 15 minuti; dalle {FERMA['da']:%H:%M} alle {FERMA['a']:%H:%M} una sola barra (dettaglio non disponibile) · ieri: estremi, chiusura, VWAP (bianco) · oggi: apertura, estremi (viola) · Asia (verde) · pivot (oro)"), fontsize=13, color=GRIGIO)
+    f.text(0.05, 0.02, 'Riskly News · ' + OD.dati('5 min') + ('' if OD.e_spot() else ' · il VWAP è la media dei prezzi pesata sui volumi dall\'apertura della giornata (23:00 italiane)') + ' · livelli osservati, non segnali', fontsize=11.5, color=GRIGIO)
     out = os.path.join(COP, f'{ID}-intra.jpg'); f.savefig(out, facecolor=CARTA, pil_kwargs={'quality': 90}); plt.close(f)
     o = subprocess.run([sys.executable, os.path.join(QUI, 'carica_copertina.py'), f'{ID}-intra'], capture_output=True, text=True)
     url = [l for l in o.stdout.split() if l.startswith('https://')][-1]
-    return f"GRAFICO|{url}|Livelli intraday dell'oro: massimo, minimo, chiusura e VWAP di ieri, apertura e VWAP di oggi, range di Asia e Londra, pivot e numeri tondi (candele a 15 minuti)"
+    return f"GRAFICO|{url}|Livelli intraday dell'oro: {'massimo, minimo e chiusura di ieri, apertura di oggi' if OD.e_spot() else 'massimo, minimo, chiusura e VWAP di ieri, apertura e VWAP di oggi'}, range di Asia e Londra, pivot e numeri tondi (candele a 15 minuti)"
 
 if __name__ == '__main__':
     B, O, prezzo, liv, atr_g, oggi = calcola()

@@ -2,10 +2,16 @@
 # Solo fatti calcolati dai prezzi: pivot, livelli e zone di confluenza (dove più livelli coincidono = zone di possibile inversione), ore più mosse, mappa delle sessioni,
 # calendario dei dati USA di oggi e della settimana (ora italiana), tabella dei lotti. Niente Bollinger.
 # MAI segnali, ingressi o obiettivi: sono livelli e statistiche. Uso: python3 notizie/setup_xau_extra.py  → stampa un JSON.
-import datetime as dt, json, math, urllib.request
+import datetime as dt, json, math, os, sys, urllib.request
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import oro_dati as OD
 from zoneinfo import ZoneInfo
 ROMA = ZoneInfo('Europe/Rome')
 def yahoo(simb, rng, interv):
+    if simb == 'GC=F' and OD.e_spot():                                    # oro: XAUUSD spot (24/12); Yahoo solo se manca
+        if interv == '1d': return [(dt.datetime(g.year, g.month, g.day, tzinfo=dt.timezone.utc), o, h, l, c) for g, o, h, l, c in OD.giornaliere()]
+        da = dt.datetime.now(dt.timezone.utc).timestamp() - 31 * 86400
+        return [(dt.datetime.fromtimestamp(b['t'], dt.timezone.utc), b['o'], b['h'], b['l'], b['c']) for b in OD.spot(interv) if b['t'] >= da]
     u = f'https://query1.finance.yahoo.com/v8/finance/chart/{simb}?range={rng}&interval={interv}'
     r = json.load(urllib.request.urlopen(urllib.request.Request(u, headers={'User-Agent': 'Mozilla/5.0'}), timeout=30))['chart']['result'][0]
     q = r['indicators']['quote'][0]

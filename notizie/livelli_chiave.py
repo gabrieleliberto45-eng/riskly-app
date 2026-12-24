@@ -1,6 +1,6 @@
 # Key level del giorno per il Setup XAU (Gabriele, 6/12: "key level che hanno reagito sia da supporto che da resistenza nel passato,
 # aggiornati ogni giorno, con un'immagine, presi su diversi timeframe").
-# Dati: future sull'oro COMEX (GC=F, Yahoo) a 1 ora, 2 anni. Da lì si costruiscono 4 ore, giornaliero e settimanale con la stessa serie
+# Dati (dal 24/12): XAUUSD spot a 1 ora, circa 14 mesi, da oro_dati.py; di riserva il future COMEX (GC=F, Yahoo) a 1 ora, 2 anni. Da lì si costruiscono 4 ore, giornaliero e settimanale con la stessa serie
 # (le barre giornaliere di Yahoo mescolano le scadenze al cambio di contratto: non si usano).
 # Metodo:
 #  1) candidati = massimi e minimi di svolta (pivot) su 1h, 4h, giornaliero, settimanale; si uniscono quelli vicini (fascia ~0,3 ATR a 4 ore);
@@ -41,6 +41,8 @@ def spazia(vals, gap, lo, hi):
 
 
 def scarica(iv='1h', rng='2y'):
+    import oro_dati as OD
+    if OD.e_spot(): return OD.spot(iv)
     u = f'https://query1.finance.yahoo.com/v8/finance/chart/GC=F?interval={iv}&range={rng}'
     r = json.load(urllib.request.urlopen(urllib.request.Request(u, headers={'User-Agent': 'Mozilla/5.0'}), timeout=60))['chart']['result'][0]
     q = r['indicators']['quote'][0]
@@ -171,6 +173,7 @@ def sfondo(f):
     a.imshow(top * (1 - t) + bot * t, aspect='auto', extent=[0, 1, 0, 1], zorder=-10)
 
 def grafico(S, prezzo, sopra, sotto, ID, zone=()):
+    import oro_dati as OD
     liv = sorted(sopra + sotto, key=lambda x: x['livello'])
     ymin = min([x['livello'] for x in liv] + [prezzo]) * 0.985; ymax = max([x['livello'] for x in liv] + [prezzo]) * 1.015
     pannelli = [('Giornaliero · 6 mesi', S['G'][-130:], 0.7), ('4 ore · 3 settimane', S['4h'][-120:], 0.7), ('1 ora · 4 giorni', S['1h'][-92:], 0.7),
@@ -196,7 +199,7 @@ def grafico(S, prezzo, sopra, sotto, ID, zone=()):
             ax.axhline(x['livello'], color='#E0B34A', lw=1.1, ls='-', zorder=5)       # linea continua sopra le candele, sottile e netta
         ax.axhline(prezzo, color=BLU, lw=0.9, ls=(0, (1, 2)), zorder=6)    # prezzo: puntinato blu
     axs[0].yaxis.set_major_formatter(matplotlib.ticker.FuncFormatter(lambda v, p: it(v)))
-    f.text(0.05, 0.935, 'Oro (future COMEX) · key level del giorno', fontsize=26, fontweight='bold', color=BLU)
+    f.text(0.05, 0.935, f'Oro ({OD.nome()}) · key level del giorno', fontsize=26, fontweight='bold', color=BLU)
     f.text(0.05, 0.89, 'Livelli che hanno fatto da supporto e da resistenza (S = reazioni da supporto, R = da resistenza) su 15m, 30m, 1h, 4h, giornaliero e settimanale', fontsize=13.5, color=GRIGIO)
     near = [x for x in sorted(liv, key=lambda z: -z['livello']) if zlo <= x['livello'] <= zhi]
     far = [x for x in liv if not (zlo <= x['livello'] <= zhi)]
@@ -215,7 +218,7 @@ def grafico(S, prezzo, sopra, sotto, ID, zone=()):
         axs[4].text(xr * 0.47, z['a'] + 0.6, f"ZONA {pip} pip", fontsize=9, color=ZONA, fontweight='bold', va='bottom', zorder=7)
     axs[4].annotate(f'prezzo {it(prezzo)}', xy=(xr + 1, prezzo), xytext=(xr + 4, pos[-1]), fontsize=10.5, color='#0B1220', fontweight='bold', va='center', annotation_clip=False,
                     bbox=dict(boxstyle='square,pad=0.25', fc='white', ec='none'), arrowprops=dict(arrowstyle='-', color='white', lw=0.8))
-    f.text(0.05, 0.02, 'Riskly News · dati Yahoo Finance (GC=F, 15 min e 1 ora) · livelli osservati dove il prezzo ha già reagito nei due sensi, non segnali · rettangolo blu = zona di particolare attenzione (livello visto su 4+ timeframe e vicino al prezzo)', fontsize=11.5, color=GRIGIO)
+    f.text(0.05, 0.02, 'Riskly News · ' + OD.dati('15 min e 1 ora') + ' · livelli osservati dove il prezzo ha già reagito nei due sensi, non segnali · rettangolo blu = zona di particolare attenzione (livello visto su 4+ timeframe e vicino al prezzo)', fontsize=11.5, color=GRIGIO)
     out = os.path.join(COP, f'{ID}-key.jpg'); f.savefig(out, facecolor=CARTA, pil_kwargs={'quality': 90}); plt.close(f)
     o = subprocess.run([sys.executable, os.path.join(QUI, 'carica_copertina.py'), f'{ID}-key'], capture_output=True, text=True)
     url = [l for l in o.stdout.split() if l.startswith('https://')][-1]

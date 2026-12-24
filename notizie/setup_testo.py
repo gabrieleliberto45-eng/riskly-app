@@ -65,7 +65,8 @@ def lancia(*a):
 def prepara(ID, DIR, immagini=True):
     if ID[:10] in CHIUSI: raise SystemExit('MERCATI CHIUSI: oggi niente Setup')
     from concurrent.futures import ThreadPoolExecutor
-    import livelli_intraday as LI, livelli_chiave as LC
+    import livelli_intraday as LI, livelli_chiave as LC, oro_dati as OD
+    SPOT = OD.e_spot(); print('PREZZI:', OD.nome(), '' if SPOT else '(XAUUSD non disponibile: il Setup usa il future e lo dice)')   # si decide qui, vale per tutti gli script
     os.makedirs(DIR, exist_ok=True); png = os.path.join(DIR, 'setup.png')
     with ThreadPoolExecutor(3) as ex:
         fx, fe = ex.submit(lancia, 'setup_xau.py', png), ex.submit(lancia, 'setup_xau_extra.py')
@@ -74,7 +75,7 @@ def prepara(ID, DIR, immagini=True):
         S, _, A, sopra, sotto = LC.calcola()
         extra = json.loads(fe.result()); fx.result(); macro = json.loads(fm.result()) if fm else None
     tutti_k = sopra + sotto; sopra = sorted([x for x in tutti_k if x['livello'] > prezzo], key=lambda x: x['livello']); sotto = sorted([x for x in tutti_k if x['livello'] <= prezzo], key=lambda x: -x['livello'])
-    zone = LC.attenzione(prezzo, A, sopra, sotto); sc = LC.scarto_spot()     # sc = quanti $ il future sta sopra XAUUSD
+    zone = LC.attenzione(prezzo, A, sopra, sotto); sc = None if SPOT else LC.scarto_spot()     # sc = quanti $ il future sta sopra XAUUSD
     adesso = B[-1]['t']; domani = dt.datetime.now(LI.IT).date()
     prec = [g for g in sorted({LI.sessione(b['t']) for b in B}) if g < oggi and sum(1 for b in B if LI.sessione(b['t']) == g) > 150][-1]
     settimanale = domani.weekday() >= 5
@@ -86,9 +87,9 @@ def prepara(ID, DIR, immagini=True):
     v = (prezzo / val['Chiusura ieri'] - 1) * 100
     quando = lambda b: f"dopo le {hm(LI.FERMA['da'])}" if LI.FERMA and b is O[-1] else f"alle {hm(b['t'])}"   # candele Yahoo ferme: orario esatto non noto
     c = {}
-    c['oro'] = (f"Dalla riapertura a {p(val['Apertura oggi'])} $ il future sull'oro (COMEX) ha toccato un " + (lambda a, b: f"{a} e poi un {b}")(*[x[1] for x in sorted([(hi['t'], f"massimo di {p(hi['h'])} $ {quando(hi)}"), (lo['t'], f"minimo di **{p(lo['l'])} $** {quando(lo)}")])])
+    c['oro'] = (f"Dalla riapertura a {p(val['Apertura oggi'])} $ {'l' + chr(39) + 'oro spot (XAUUSD)' if SPOT else 'il future sull' + chr(39) + 'oro (COMEX)'} ha toccato un " + (lambda a, b: f"{a} e poi un {b}")(*[x[1] for x in sorted([(hi['t'], f"massimo di {p(hi['h'])} $ {quando(hi)}"), (lo['t'], f"minimo di **{p(lo['l'])} $** {quando(lo)}")])])
                 + f". Alle {ora} italiane" + (f" di {n_oggi}" if settimanale else '') + f" è a **{P0} $**, {segno(v)}% rispetto alla chiusura di {n_ieri} ({p(val['Chiusura ieri'])} $).")
-    c['intra'] = [f"Sono i livelli che chi fa day trading guarda ogni giorno: massimo, minimo, chiusura e VWAP (il prezzo medio ponderato per i volumi) di {n_ieri}, {'apertura' if LI.FERMA else 'apertura e VWAP'} di {n_oggi}, range di Asia e Londra, pivot e numeri tondi. Sono livelli osservati dove spesso il prezzo reagisce, non segnali. Dati alle {ora} italiane; l'ampiezza media giornaliera è di circa **{n(atr_g, 0)} $**."]
+    c['intra'] = [f"Sono i livelli che chi fa day trading guarda ogni giorno: {'massimo, minimo e chiusura' if SPOT else 'massimo, minimo, chiusura e VWAP (il prezzo medio ponderato per i volumi)'} di {n_ieri}, {'apertura' if SPOT or LI.FERMA else 'apertura e VWAP'} di {n_oggi}, range di Asia e Londra, pivot e numeri tondi. Sono livelli osservati dove spesso il prezzo reagisce, non segnali. Dati alle {ora} italiane; l'ampiezza media giornaliera è di circa **{n(atr_g, 0)} $**."]
     for lato in ('sopra', 'sotto'):
         c['intra'].append(f"{lato.capitalize()} il prezzo ({P0} $), dal più vicino: {frase_gruppi(G[lato])}." if G[lato] else f"{lato.capitalize()} il prezzo non ci sono livelli intraday entro 120 $.")
     bias = ctx['bias']; et = {'15m': '15 minuti', '1h': '1 ora', '4h': '4 ore'}
@@ -108,7 +109,7 @@ def prepara(ID, DIR, immagini=True):
     def posto(z): return 'sopra' if z['da'] > prezzo else 'sotto' if z['a'] < prezzo else 'dentro'
     def vicino(z):
         x = [y for y in liv if z['da'] - 4 <= y['prezzo'] <= z['a'] + 4]
-        return '; livelli intraday vicini: ' + lista([f"{nome(y['nome'])} {p(y['prezzo'])}" for y in sorted(x, key=lambda y: abs(y['prezzo'] - z['livello']))[:2]]) if x else ''
+        return '; livelli intraday vicini: ' + lista([nome(y['nome']) + ('' if y['nome'].startswith('Tondo') else f" {p(y['prezzo'])}") for y in sorted(x, key=lambda y: abs(y['prezzo'] - z['livello']))[:2]]) if x else ''
     if zone:
         pip = lambda z: round((z['a'] - z['da']) * 10); r = f"**{p(z0['da'])}–{p(z0['a'])} $**" if (z0 := zone[0]) else ''
         dove = {posto(z) for z in zone}; dt_ = f" {'entrambe ' if len(zone) == 2 else ''}{dove.pop()} il prezzo" if len(dove) == 1 and 'dentro' not in dove else ''
@@ -129,10 +130,11 @@ def prepara(ID, DIR, immagini=True):
     per = {l: sorted([z for z in zone if posto(z) == l], key=lambda z: abs(z['livello'] - prezzo)) for l in ('sopra', 'sotto', 'dentro')}
     oss = [f"{lato} **{G[lato][0]['fascia']}** ({lista(G[lato][0]['nomi'][:2])})" for lato in ('sopra', 'sotto') if G[lato]]
     c['trenta'] = [f"Zona sopra: {zriga('sopra')}", f"Prezzo: **{P0} $** alle {ora}, contesto {tono}" + (f", dentro la zona {p(dz[0]['da'])}–{p(dz[0]['a'])} $" if dz else ''), f"Zona sotto: {zriga('sotto')}", f"Da osservare: i livelli più vicini, {' e '.join(oss)}"]
-    c['xau'] = None
+    c['xau'] = "Tutti i prezzi del Setup sono di **XAUUSD spot**, lo stesso riferimento dei CFD: le zone si riportano sul grafico così come sono. Tra un broker e l'altro può esserci una piccola differenza, di solito entro 1–2 $; il future sull'oro COMEX ha un prezzo diverso." if SPOT else None
+    if not SPOT and not sc: c['xau'] = "Oggi i prezzi di XAUUSD spot non erano disponibili: quelli di questo articolo sono del future COMEX e non coincidono con quelli di un CFD."
     if sc and zone:                                                       # CFD (Gabriele 24/12): il suo grafico segue lo spot, i livelli sono sul future
         c['trenta'].insert(3, f"Su XAUUSD (CFD): " + '; '.join(f"{'dentro' if l == 'dentro' else l} {lista(['**' + xz(z) + '**' for z in per[l]])}" for l in ('sopra', 'dentro', 'sotto') if per[l]))
-        c['xau'] = (f"Se usi un CFD su XAUUSD: i prezzi di questo articolo sono del future, che oggi sta circa **{sc} $ sopra** XAUUSD. Le stesse fasce diventano circa " + lista([f"**{xz(z)}**" for z in zone]) +
+        c['xau'] = (f"Se usi un CFD su XAUUSD: oggi lo storico spot non era disponibile e i prezzi di questo articolo sono del future, che oggi sta circa **{sc} $ sopra** XAUUSD. Le stesse fasce diventano circa " + lista([f"**{xz(z)}**" for z in zone]) +
                     ". La differenza cambia ogni giorno e da broker a broker: controllala sul tuo grafico.")
     if macro:
         d, y = macro['dxy'], macro['tassi']; gg = '/'.join(str(int(x)) for x in y['data'].split('-')[:0:-1])
@@ -141,7 +143,7 @@ def prepara(ID, DIR, immagini=True):
     c['orari'] = f"Gli orari storicamente più mossi sono le {lista(ore)}; alle 15:30 apre New York."
     c['lotti'] = f"ESEMPIO, non un consiglio: con un conto da 10.000 $, rischio 1% (100 $) e uno stop di 1 ATR giornaliero (circa {n(lot['stop_dollari'], 0)} $), il lotto sarebbe circa {n(lot['lotti'], 2)}."
     piv = {k: val['Pivot ' + k] for k in ('P', 'R1', 'S1')}
-    c['tabella'] = [[f'Oro (future), {adesso.day}/{adesso.month} {ora}', f"{P0} $ (min–max {p(lo['l'])}–{p(hi['h'])} $)"], [f'Seduta di {n_ieri} ({prec.day}/{prec.month})', f"chiusura {p(val['Chiusura ieri'])} $ (min–max {p(val['Min ieri'])}–{p(val['Max ieri'])} $)"],
+    c['tabella'] = [[f"Oro ({'XAUUSD spot' if SPOT else 'future'}), {adesso.day}/{adesso.month} {ora}", f"{P0} $ (min–max {p(lo['l'])}–{p(hi['h'])} $)"], [f'Seduta di {n_ieri} ({prec.day}/{prec.month})', f"chiusura {p(val['Chiusura ieri'])} $ (min–max {p(val['Min ieri'])}–{p(val['Max ieri'])} $)"],
         *[[f'Livelli intraday {l}', ' · '.join(g['fascia'] for g in G[l][:3])] for l in ('sopra', 'sotto') if G[l]],
         ['Key level', ' · '.join(f"{l} {p(v[0]['livello'])} $ (S{v[0]['supporto']}, R{v[0]['resistenza']})" for l, v in (('sopra', sopra), ('sotto', sotto)) if v)],
         ['Pivot giornaliero', ' · '.join(f'{k} {p(x)}' for k, x in piv.items())]]
