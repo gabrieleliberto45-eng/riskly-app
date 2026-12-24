@@ -36,6 +36,20 @@ def spazia(vals, gap, lo, hi):
     return out
 
 
+FERMA = {}   # 24/12: Yahoo a volte smette di aggiornare le candele intraday dei future ma non l'ultimo prezzo e massimo/minimo del giorno
+def completa(B, meta, chiave_t=lambda t: dt.datetime.fromtimestamp(t, IT)):
+    """se le candele sono ferme da più di 30 minuti aggiunge una candela sola con ultimo prezzo ed estremi di giornata"""
+    tm, px = meta.get('regularMarketTime'), meta.get('regularMarketPrice')
+    ult = B[-1]['t']; ts = ult if isinstance(ult, (int, float)) else ult.timestamp()
+    if not tm or not px or tm - ts < 1800 or tm - ts > 12 * 3600: return B
+    g = lambda t: (dt.datetime.fromtimestamp(t, IT) + dt.timedelta(hours=1)).date()
+    oggi = [b for b in B if g(b['t'] if isinstance(b['t'], (int, float)) else b['t'].timestamp()) == g(tm)]
+    if not oggi: return B
+    c = B[-1]['c']; hi, lo = meta.get('regularMarketDayHigh') or px, meta.get('regularMarketDayLow') or px
+    h = max(c, px, hi if hi > max(b['h'] for b in oggi) else px); l = min(c, px, lo if lo < min(b['l'] for b in oggi) else px)
+    FERMA.update(da=dt.datetime.fromtimestamp(ts, IT), a=dt.datetime.fromtimestamp(tm, IT))
+    return B + [dict(t=chiave_t(tm), o=c, h=h, l=l, c=px, v=0)]
+
 def scarica():
     u = 'https://query1.finance.yahoo.com/v8/finance/chart/GC=F?interval=5m&range=7d'
     r = json.load(urllib.request.urlopen(urllib.request.Request(u, headers={'User-Agent': 'Mozilla/5.0'}), timeout=60))['chart']['result'][0]
@@ -44,7 +58,7 @@ def scarica():
     for t, o, h, l, c, v in zip(r['timestamp'], q['open'], q['high'], q['low'], q['close'], q['volume']):
         if None in (o, h, l, c): continue
         out.append(dict(t=dt.datetime.fromtimestamp(t, IT), o=o, h=h, l=l, c=c, v=v or 0))
-    return out
+    return completa(out, r['meta'])
 
 def sessione(t): return (t + dt.timedelta(hours=1)).date()          # dalle 23:00 italiane si apre la giornata successiva
 
@@ -70,9 +84,9 @@ def calcola():
     add('Max ieri', H, 'ieri'); add('Min ieri', L, 'ieri'); add('Chiusura ieri', C, 'ieri'); add('VWAP ieri', vwap(P), 'ieri')
     ny = ore(P, 15.5, 22)
     if ny: add('Max NY ieri', max(b['h'] for b in ny), 'ieri'); add('Min NY ieri', min(b['l'] for b in ny), 'ieri')
-    add('Apertura oggi', O[0]['o'], 'oggi'); add('Max oggi', max(b['h'] for b in O), 'oggi'); add('Min oggi', min(b['l'] for b in O), 'oggi'); add('VWAP oggi', vwap(O), 'oggi')
+    add('Apertura oggi', O[0]['o'], 'oggi'); add('Max oggi', max(b['h'] for b in O), 'oggi'); add('Min oggi', min(b['l'] for b in O), 'oggi'); add('VWAP oggi', None if FERMA else vwap(O), 'oggi')
     asia = ore(O, 1, 9)
-    if asia: add('Max Asia', max(b['h'] for b in asia), 'sessione'); add('Min Asia', min(b['l'] for b in asia), 'sessione')
+    if asia: add('Max Asia', None if FERMA and FERMA['da'].hour < 9 else max(b['h'] for b in asia), 'sessione'); add('Min Asia', min(b['l'] for b in asia), 'sessione')
     lon = ore(O, 9, 15.5)
     if len(lon) >= 6: add('Max Londra', max(b['h'] for b in lon), 'sessione'); add('Min Londra', min(b['l'] for b in lon), 'sessione')
     add('Pivot P', pv, 'pivot'); add('Pivot R1', 2 * pv - L, 'pivot'); add('Pivot S1', 2 * pv - H, 'pivot')
@@ -182,7 +196,7 @@ def grafico(B, prezzo, gruppi, ID, oggi):
     for sp in ax.spines.values(): sp.set_visible(False)
     ax.grid(axis='y', color='#14254A', lw=0.8, zorder=0); ax.yaxis.set_major_formatter(matplotlib.ticker.FuncFormatter(lambda v, p: it(v)))
     f.text(0.05, 0.925, 'Oro (future COMEX) · livelli intraday', fontsize=26, fontweight='bold', color=BLU)
-    f.text(0.05, 0.88, 'Candele a 15 minuti · ieri: massimo, minimo, chiusura, VWAP (bianco) · oggi: apertura, VWAP, estremi (viola) · Asia e Londra (verde tratteggiato) · pivot (oro) · numeri tondi (grigio)', fontsize=13, color=GRIGIO)
+    f.text(0.05, 0.88, 'Candele a 15 minuti · ieri: massimo, minimo, chiusura, VWAP (bianco) · oggi: apertura, VWAP, estremi (viola) · Asia e Londra (verde tratteggiato) · pivot (oro) · numeri tondi (grigio)' if not FERMA else f"Candele a 15 minuti; dalle {FERMA['da']:%H:%M} alle {FERMA['a']:%H:%M} una sola barra (dettaglio non disponibile) · ieri: estremi, chiusura, VWAP (bianco) · oggi: apertura, estremi (viola) · Asia (verde) · pivot (oro)", fontsize=13, color=GRIGIO)
     f.text(0.05, 0.02, 'Riskly News · dati Yahoo Finance (GC=F, 5 min) · il VWAP è la media dei prezzi pesata sui volumi dall\'apertura della giornata (23:00 italiane) · livelli osservati, non segnali', fontsize=11.5, color=GRIGIO)
     out = os.path.join(COP, f'{ID}-intra.jpg'); f.savefig(out, facecolor=CARTA, pil_kwargs={'quality': 90}); plt.close(f)
     o = subprocess.run([sys.executable, os.path.join(QUI, 'carica_copertina.py'), f'{ID}-intra'], capture_output=True, text=True)

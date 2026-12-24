@@ -84,10 +84,11 @@ def prepara(ID, DIR, immagini=True):
     ora = hm(adesso); P0 = p(round(prezzo, 1))
     hi = max(O, key=lambda b: b['h']); lo = min(O, key=lambda b: b['l'])
     v = (prezzo / val['Chiusura ieri'] - 1) * 100
+    quando = lambda b: f"dopo le {hm(LI.FERMA['da'])}" if LI.FERMA and b is O[-1] else f"alle {hm(b['t'])}"   # candele Yahoo ferme: orario esatto non noto
     c = {}
-    c['oro'] = (f"Dalla riapertura a {p(val['Apertura oggi'])} $ il future sull'oro (COMEX) ha toccato un " + (lambda a, b: f"{a} e poi un {b}")(*[x[1] for x in sorted([(hi['t'], f"massimo di {p(hi['h'])} $ alle {hm(hi['t'])}"), (lo['t'], f"minimo di **{p(lo['l'])} $** alle {hm(lo['t'])}")])])
+    c['oro'] = (f"Dalla riapertura a {p(val['Apertura oggi'])} $ il future sull'oro (COMEX) ha toccato un " + (lambda a, b: f"{a} e poi un {b}")(*[x[1] for x in sorted([(hi['t'], f"massimo di {p(hi['h'])} $ {quando(hi)}"), (lo['t'], f"minimo di **{p(lo['l'])} $** {quando(lo)}")])])
                 + f". Alle {ora} italiane" + (f" di {n_oggi}" if settimanale else '') + f" è a **{P0} $**, {segno(v)}% rispetto alla chiusura di {n_ieri} ({p(val['Chiusura ieri'])} $).")
-    c['intra'] = [f"Sono i livelli che chi fa day trading guarda ogni giorno: massimo, minimo, chiusura e VWAP (il prezzo medio ponderato per i volumi) di {n_ieri}, apertura e VWAP di {n_oggi}, range di Asia e Londra, pivot e numeri tondi. Sono livelli osservati dove spesso il prezzo reagisce, non segnali. Dati alle {ora} italiane; l'ampiezza media giornaliera è di circa **{n(atr_g, 0)} $**."]
+    c['intra'] = [f"Sono i livelli che chi fa day trading guarda ogni giorno: massimo, minimo, chiusura e VWAP (il prezzo medio ponderato per i volumi) di {n_ieri}, {'apertura' if LI.FERMA else 'apertura e VWAP'} di {n_oggi}, range di Asia e Londra, pivot e numeri tondi. Sono livelli osservati dove spesso il prezzo reagisce, non segnali. Dati alle {ora} italiane; l'ampiezza media giornaliera è di circa **{n(atr_g, 0)} $**."]
     for lato in ('sopra', 'sotto'):
         c['intra'].append(f"{lato.capitalize()} il prezzo ({P0} $), dal più vicino: {frase_gruppi(G[lato])}." if G[lato] else f"{lato.capitalize()} il prezzo non ci sono livelli intraday entro 120 $.")
     bias = ctx['bias']; et = {'15m': '15 minuti', '1h': '1 ora', '4h': '4 ore'}
