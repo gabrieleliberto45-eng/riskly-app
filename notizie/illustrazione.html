@@ -17,6 +17,10 @@ html,body{width:1600px;height:900px;overflow:hidden;background:#0B0D0C}
 #num{position:absolute;right:70px;top:62px;font:800 64px 'Archivo';font-stretch:85%;color:#fff;background:rgba(10,12,11,.72);border:2px solid rgba(242,184,58,.75);padding:10px 26px;border-radius:18px;display:none}
 #logo{position:absolute;left:84px;top:58px;display:flex;align-items:center;gap:14px;font:800 30px 'Archivo';color:#fff;text-shadow:0 2px 12px rgba(0,0,0,.6)}
 #logo i{font:700 22px 'Martian Mono';color:#F2B83A;font-style:normal;letter-spacing:.08em}
+/* con una foto: velo più morbido, così si vede l'immagine, e un'ombra in alto per logo e numero */
+.foto #velo{background:linear-gradient(180deg,rgba(6,7,7,.62) 0,rgba(6,7,7,0) 26%,rgba(6,7,7,0) 42%,rgba(6,7,7,.55) 66%,rgba(6,7,7,.9) 100%)}
+.foto #num{position:static;display:inline-block;vertical-align:top;margin-left:14px;font:800 26px 'Martian Mono';padding:7px 20px;border-radius:8px;background:rgba(10,12,11,.55);border:2px solid rgba(255,255,255,.45)}
+.foto #tit{text-wrap:balance}
 </style></head><body>
 <svg id="scena" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice"></svg>
 <div id="velo"></div>
@@ -122,13 +126,15 @@ const SCENE = {
     `<rect x="0" y="790" width="1600" height="110" fill="#10141E"/>`,
 };
 
-window.disegna = ({ scena, categoria, titolo, numero, colore, tag, giorno }) => { window.GIORNO = giorno ?? 4;
+window.disegna = ({ scena, categoria, titolo, numero, colore, tag, giorno, foto }) => { window.GIORNO = giorno ?? 4;
   window.TAG = tag || null;
   window.GIU = /^\s*[−-]/.test(numero || '');   // facoltativo: tre scritte per i cartellini della scena «inflazione» (altrimenti quelle decorative)
   seme = [...(titolo || 'x')].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 2147483647, 7) || 7;
-  document.getElementById('scena').innerHTML = (SCENE[scena] || SCENE.lingotti)();
+  if(foto){ document.getElementById('scena').innerHTML = `<image href="${foto}" width="1600" height="900" preserveAspectRatio="xMidYMid slice"/>`; document.body.classList.add('foto'); }
+  else document.getElementById('scena').innerHTML = (SCENE[scena] || SCENE.lingotti)();
   const chip = document.getElementById('chip'); chip.textContent = categoria; if(colore){ chip.style.background = colore; chip.style.color = '#fff'; }
   document.getElementById('tit').textContent = titolo;
-  const n = document.getElementById('num'); n.textContent = numero || ''; n.style.display = numero ? 'block' : 'none';
+  const n = document.getElementById('num'); n.textContent = numero || ''; n.style.display = numero ? (foto ? 'inline-block' : 'block') : 'none';
+  if(foto) chip.after(n);   // con la foto il numero sta accanto alla categoria, così non copre il soggetto
 };
 </script></body></html>

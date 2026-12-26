@@ -8,6 +8,10 @@ from PIL import Image, ImageDraw, ImageFont, ImageFilter
 QUI = os.path.dirname(os.path.abspath(__file__)); F = os.path.join(QUI, '..', 'nuovo', 'riskly', 'fonts')
 arg = [a for a in sys.argv[1:] if a != '--verticale']; VERT = '--verticale' in sys.argv
 ID, SRC, CAT, TIT = arg[:4]; NUM = arg[4] if len(arg) > 4 else ''
+# Orizzontali (articoli): dal 26/12 le compone illustra.py, con la grafica nuova (foto a tutto campo, numero accanto alla categoria). Qui restano solo le verticali dei reel.
+if not VERT:
+    import subprocess
+    sys.exit(subprocess.run([sys.executable, os.path.join(QUI, 'illustra.py'), ID, SRC, CAT, TIT, NUM]).returncode)
 W, H = (1080, 1920) if VERT else (1600, 900)
 BLU, ORO, CARTA = (18, 38, 63), (212, 174, 90), (246, 246, 243)
 COL = {'Straordinarie': (198, 47, 59), 'Dato appena uscito': (198, 47, 59), 'Fed': (29, 79, 196), 'Tassi e banche centrali': (29, 79, 196), 'Dollaro': (15, 138, 79)}.get(CAT, ORO)
