@@ -9,7 +9,7 @@ import datetime as dt, json, os, re, sys, urllib.request
 from zoneinfo import ZoneInfo
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from setup_testo import db, p, n, GIORNI, lista, hm
-IT = ZoneInfo('Europe/Rome'); SOGLIA = 10
+IT = ZoneInfo('Europe/Rome'); SOGLIA = 10; BUCHI = []
 
 def zone(corpo):
     """zone blu dal paragrafo del Setup: intervalli larghi 4–7 $ (50–60 pip)"""
@@ -28,7 +28,20 @@ def candele(spot=False):
         return [dict(t=dt.datetime.fromtimestamp(b['t'], IT), h=b['h'], l=b['l'], c=b['c']) for b in OD.spot('5m')]
     u = 'https://query1.finance.yahoo.com/v8/finance/chart/GC=F?interval=5m&range=1mo'
     r = json.load(urllib.request.urlopen(urllib.request.Request(u, headers={'User-Agent': 'Mozilla/5.0'}), timeout=60))['chart']['result'][0]; q = r['indicators']['quote'][0]
-    return [dict(t=dt.datetime.fromtimestamp(t, IT), h=h, l=l, c=c) for t, h, l, c in zip(r['timestamp'], q['high'], q['low'], q['close']) if None not in (h, l, c)]
+    F = [dict(t=dt.datetime.fromtimestamp(t, IT), h=h, l=l, c=c) for t, h, l, c in zip(r['timestamp'], q['high'], q['low'], q['close']) if None not in (h, l, c)]
+    # buchi nelle candele di Yahoo (24/12: ferme dalle 5:45 alle 15:30): si riempiono con XAUUSD più la differenza media di quel giorno, altrimenti un tocco nel buco andrebbe perso
+    try:
+        import oro_dati as OD, statistics
+        S = {x['t']: x for x in candele(True)}; F0 = {x['t']: x for x in F}; dif = {}
+        for t, x in F0.items():
+            if t in S: dif.setdefault((t + dt.timedelta(hours=1)).date(), []).append(x['c'] - S[t]['c'])
+        for t, x in S.items():
+            d = dif.get((t + dt.timedelta(hours=1)).date())
+            if t not in F0 and d and len(d) > 20 and F[0]['t'] < t < F[-1]['t'] and not any(t + dt.timedelta(minutes=k) in F0 for k in (-10, -5, 5, 10)):
+                m = statistics.median(d); F0[t] = dict(t=t, h=x['h'] + m, l=x['l'] + m, c=x['c'] + m); BUCHI.append(t)
+        F = [F0[t] for t in sorted(F0)]
+    except Exception as ex: print('attenzione: buchi non riempiti:', ex, file=sys.stderr)
+    return F
 
 def esito(B, a, b, da, fino):
     prima = [x for x in B if x['t'] < da]; W = [x for x in B if da <= x['t'] < fino]
