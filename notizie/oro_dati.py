@@ -12,6 +12,7 @@ CHIUSO_TUTTO = {(12, 25), (1, 1)}; VENERDI_SANTO = {'2026-04-03', '2027-03-26', 
 def aperto(t):
     """mercato dell'oro: da domenica 18:00 a venerdì 17:00 di New York, con pausa 17:00–18:00"""
     x = dt.datetime.fromtimestamp(t, NY); s = (x + dt.timedelta(hours=6)).date()          # s = seduta (comincia alle 18:00 della sera prima)
+    if (x.month, x.day) == (12, 24) and (x.hour, x.minute) >= (13, 45): return False          # vigilia di Natale: chiusura anticipata
     return x.hour != 17 and s.weekday() < 5 and (s.month, s.day) not in CHIUSO_TUTTO and str(s) not in VENERDI_SANTO
 
 def _pagina(bar, dopo):
@@ -40,6 +41,22 @@ def spot(iv):
     out = [dict(t=t, o=v[0], h=v[1], l=v[2], c=v[3], v=0) for t, v in sorted(c.items()) if aperto(t)]
     if len(out) < 500: raise RuntimeError('storico XAU/USD incompleto')
     return out
+
+def riempi(B, iv):
+    """candele del future (t in secondi) con i buchi di Yahoo riempiti da XAUUSD più la differenza mediana di quella seduta (il 24/12 mancavano le candele dalle 6:00 alle 15:30)"""
+    if iv not in SEC or len(B) < 2: return B
+    try:
+        import statistics
+        S = {b['t']: b for b in spot(iv)}; g = lambda t: (dt.datetime.fromtimestamp(t, NY) + dt.timedelta(hours=6)).date(); s = SEC[iv]; dif = {}; out = [B[0]]
+        for b in B:
+            if b['t'] in S: dif.setdefault(g(b['t']), []).append(b['c'] - S[b['t']]['c'])
+        for a, b in zip(B, B[1:]):
+            if b['t'] - a['t'] > 2 * s + 1800 and g(a['t']) == g(b['t']) and len(dif.get(g(b['t']), [])) >= 4:
+                m = statistics.median(dif[g(b['t'])])
+                out += [dict(t=t, o=S[t]['o'] + m, h=S[t]['h'] + m, l=S[t]['l'] + m, c=S[t]['c'] + m, v=0) for t in range(a['t'] + s, b['t'], s) if t in S]
+            out.append(b)
+        return out
+    except Exception: return B
 
 def fonte():
     """'spot' o 'future'; la scelta si fa una volta sola e vale anche per gli script lanciati dopo"""

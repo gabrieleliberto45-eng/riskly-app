@@ -237,3 +237,5 @@ python3 notizie/carica_copertina.py ID        # carica nel bucket e stampa l'ind
 **Buchi nelle candele del future (26/12).** `zone_esiti.py` riempie da solo i buchi di Yahoo con XAUUSD più la differenza media del giorno: il 24/12 senza questa correzione una zona superata risultava "ha reagito".
 
 **Mer 30/12, 20:00 (19:00 UTC): verbali Fed dell'8–9/12.** Data dal sito della Fed; il calendario TradingView NON li riporta. La routine delle 07:37 di mercoledì deve creare la sessione separata (18:35 UTC). In generale controllare i verbali su federalreserve.gov/newsevents.
+
+**Setup, correzioni del 27/12.** Buchi nelle candele del future riempiti con XAUUSD + differenza della seduta (`oro_dati.riempi`); il 24/12 lo spot si ferma alle 19:45 italiane; di domenica i grafici intraday scrivono il nome del giorno al posto di "ieri" e "oggi".

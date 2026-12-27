@@ -48,7 +48,7 @@ def completa(B, meta, chiave_t=lambda t: dt.datetime.fromtimestamp(t, IT)):
     oggi = [b for b in B if g(b['t'] if isinstance(b['t'], (int, float)) else b['t'].timestamp()) == g(tm)]
     if not oggi: return B
     c = B[-1]['c']; hi, lo = meta.get('regularMarketDayHigh') or px, meta.get('regularMarketDayLow') or px
-    h = max(c, px, hi if hi > max(b['h'] for b in oggi) else px); l = min(c, px, lo if lo < min(b['l'] for b in oggi) else px)
+    h = max(c, px, hi if hi > max(b['h'] for b in oggi) + 2 else px); l = min(c, px, lo if lo < min(b['l'] for b in oggi) - 2 else px)
     FERMA.update(da=dt.datetime.fromtimestamp(ts, IT), a=dt.datetime.fromtimestamp(tm, IT))
     return B + [dict(t=chiave_t(tm), o=c, h=h, l=l, c=px, v=0)]
 
@@ -60,7 +60,8 @@ def scarica():
     out = []
     for t, o, h, l, c, v in zip(r['timestamp'], q['open'], q['high'], q['low'], q['close'], q['volume']):
         if None in (o, h, l, c): continue
-        out.append(dict(t=dt.datetime.fromtimestamp(t, IT), o=o, h=h, l=l, c=c, v=v or 0))
+        out.append(dict(t=t, o=o, h=h, l=l, c=c, v=v or 0))
+    out = [dict(b, t=dt.datetime.fromtimestamp(b['t'], IT)) for b in OD.riempi(out, '5m')]
     return completa(out, r['meta'])
 
 def sessione(t): return (t + dt.timedelta(hours=1)).date()          # dalle 23:00 italiane si apre la giornata successiva
@@ -171,6 +172,9 @@ def grafico(B, prezzo, gruppi, ID, oggi):
         kk = int(b['t'].timestamp() // 900)
         if kk != k: c15.append(dict(t=b['t'], o=b['o'], h=b['h'], l=b['l'], c=b['c'])); k = kk
         else: x = c15[-1]; x['h'] = max(x['h'], b['h']); x['l'] = min(x['l'], b['l']); x['c'] = b['c']
+    ss = sorted({sessione(b['t']) for b in B}); GG = ['lunedì', 'martedì', 'mercoledì', 'giovedì', 'venerdì', 'sabato', 'domenica']
+    passata = sessione(dt.datetime.now(IT)) > ss[-1]                  # domenica: niente «ieri» e «oggi», ma il nome del giorno
+    gg = lambda x, n=20: x.replace('ieri', GG[ss[-2].weekday()][:n]).replace('oggi', GG[ss[-1].weekday()][:n]) if passata else x
     c15 = c15[-200:]
     vis = [g for g in gruppi if abs(g['prezzo'] - prezzo) <= 150 and not (g['tipo'] == 'tondo' and len(g['nomi']) == 1 and abs(g['prezzo'] - prezzo) > 100)]
     ymin = min([g['prezzo'] for g in vis] + [min(b['l'] for b in c15)]) - 8; ymax = max([g['prezzo'] for g in vis] + [max(b['h'] for b in c15)]) + 8
@@ -192,7 +196,7 @@ def grafico(B, prezzo, gruppi, ID, oggi):
         col, ls, lw = stile[g['tipo']]
         if any('VWAP' in nm for nm in g['nomi']): col, ls, lw = ORO, '--', 2.2
         ax.axhline(g['prezzo'], color=col, lw=lw, ls=ls, zorder=2, alpha=0.9)
-        ax.annotate(f"{it(g['prezzo'])}  " + etichetta(g['nomi']), xy=(n + 1, g['prezzo']), xytext=(n + 3, y), fontsize=13, color=BLU, va='center', annotation_clip=False,
+        ax.annotate(f"{it(g['prezzo'])}  " + gg(etichetta(g['nomi']), 3), xy=(n + 1, g['prezzo']), xytext=(n + 3, y), fontsize=13, color=BLU, va='center', annotation_clip=False,
                     arrowprops=dict(arrowstyle='-', color=GRIGIO, lw=0.6))
     ax.axhline(prezzo, color=BLU, lw=1.1, ls=(0, (1, 2)), zorder=6)
     ax.annotate(f'prezzo {it(prezzo)}', xy=(n + 1, prezzo), xytext=(n + 3, pos[-1]), fontsize=13.5, color='#0B1220', fontweight='bold', va='center', annotation_clip=False,
@@ -202,12 +206,12 @@ def grafico(B, prezzo, gruppi, ID, oggi):
     ax.grid(axis='y', color='#14254A', lw=0.8, zorder=0); ax.yaxis.set_major_formatter(matplotlib.ticker.FuncFormatter(lambda v, p: it(v)))
     f.text(0.05, 0.925, f'Oro ({OD.nome()}) · livelli intraday', fontsize=26, fontweight='bold', color=BLU)
     sv = lambda x: x if not OD.e_spot() else x.replace(', VWAP (bianco)', ' (bianco)').replace('apertura, VWAP, estremi', 'apertura, estremi')
-    f.text(0.05, 0.88, sv('Candele a 15 minuti · ieri: massimo, minimo, chiusura, VWAP (bianco) · oggi: apertura, VWAP, estremi (viola) · Asia e Londra (verde tratteggiato) · pivot (oro) · numeri tondi (grigio)' if not FERMA else f"Candele a 15 minuti; dalle {FERMA['da']:%H:%M} alle {FERMA['a']:%H:%M} una sola barra (dettaglio non disponibile) · ieri: estremi, chiusura, VWAP (bianco) · oggi: apertura, estremi (viola) · Asia (verde) · pivot (oro)"), fontsize=13, color=GRIGIO)
+    f.text(0.05, 0.88, (lambda x: gg(sv(x)))('Candele a 15 minuti · ieri: massimo, minimo, chiusura, VWAP (bianco) · oggi: apertura, VWAP, estremi (viola) · Asia e Londra (verde tratteggiato) · pivot (oro) · numeri tondi (grigio)' if not FERMA else f"Candele a 15 minuti; dalle {FERMA['da']:%H:%M} alle {FERMA['a']:%H:%M} una sola barra (dettaglio non disponibile) · ieri: estremi, chiusura, VWAP (bianco) · oggi: apertura, estremi (viola) · Asia (verde) · pivot (oro)"), fontsize=13, color=GRIGIO)
     f.text(0.05, 0.02, 'Riskly News · ' + OD.dati('5 min') + ('' if OD.e_spot() else ' · il VWAP è la media dei prezzi pesata sui volumi dall\'apertura della giornata (23:00 italiane)') + ' · livelli osservati, non segnali', fontsize=11.5, color=GRIGIO)
     out = os.path.join(COP, f'{ID}-intra.jpg'); f.savefig(out, facecolor=CARTA, pil_kwargs={'quality': 90}); plt.close(f)
     o = subprocess.run([sys.executable, os.path.join(QUI, 'carica_copertina.py'), f'{ID}-intra'], capture_output=True, text=True)
     url = [l for l in o.stdout.split() if l.startswith('https://')][-1]
-    return f"GRAFICO|{url}|Livelli intraday dell'oro: {'massimo, minimo e chiusura di ieri, apertura di oggi' if OD.e_spot() else 'massimo, minimo, chiusura e VWAP di ieri, apertura e VWAP di oggi'}, range di Asia e Londra, pivot e numeri tondi (candele a 15 minuti)"
+    return gg(f"GRAFICO|{url}|Livelli intraday dell'oro: {'massimo, minimo e chiusura di ieri, apertura di oggi' if OD.e_spot() else 'massimo, minimo, chiusura e VWAP di ieri, apertura e VWAP di oggi'}, range di Asia e Londra, pivot e numeri tondi (candele a 15 minuti)")
 
 if __name__ == '__main__':
     B, O, prezzo, liv, atr_g, oggi = calcola()

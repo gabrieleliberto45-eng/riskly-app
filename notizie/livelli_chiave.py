@@ -47,7 +47,7 @@ def scarica(iv='1h', rng='2y'):
     r = json.load(urllib.request.urlopen(urllib.request.Request(u, headers={'User-Agent': 'Mozilla/5.0'}), timeout=60))['chart']['result'][0]
     q = r['indicators']['quote'][0]
     import livelli_intraday
-    return livelli_intraday.completa([dict(t=t, o=o, h=h, l=l, c=c) for t, o, h, l, c in zip(r['timestamp'], q['open'], q['high'], q['low'], q['close']) if None not in (o, h, l, c)], r['meta'], lambda t: t)
+    return livelli_intraday.completa(OD.riempi([dict(t=t, o=o, h=h, l=l, c=c) for t, o, h, l, c in zip(r['timestamp'], q['open'], q['high'], q['low'], q['close']) if None not in (o, h, l, c)], iv), r['meta'], lambda t: t)
 
 def aggrega(barre, chiave):
     out, k0 = [], None
