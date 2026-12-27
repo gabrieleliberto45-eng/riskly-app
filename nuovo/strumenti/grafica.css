@@ -104,3 +104,16 @@ html[lang] body #calc>section{padding-top:0}
 .calc-griglia{align-items:end}
 @media (min-width:900px){html[lang] body [data-rapp]{display:none!important}}
 @media (max-width:899px){.calc-griglia>div:nth-child(n+7){grid-column:1/-1}}
+
+/* risultato del lotto: unità e livello di rischio (27/12, Gabriele: come myfxbook) */
+html[lang] body .calc-out #o-lots{margin-bottom:4px}html[lang] body .calc-out #o-lots::after{content:" lotti";font-size:.45em;font-weight:500;letter-spacing:0}
+.ris-unita{font-size:16px;color:var(--g-chiaro);margin-bottom:20px;font-variant-numeric:tabular-nums}.ris-unita:empty{margin:0 0 14px}
+.ris-livello{--l:#7FD9AE;border-top:1px solid var(--g-riga);padding:16px 0 18px}
+.ris-livello[data-l="3"]{--l:#F1D58F}.ris-livello[data-l="4"]{--l:#FFB27A}.ris-livello[data-l="5"]{--l:#FFA79C}
+.ris-t{font-size:14.5px;color:var(--g-tenue);margin-bottom:6px}
+.ris-r{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px}.ris-r b{color:var(--l);font-size:19px;font-weight:600}
+.ris-r b::before{content:"";display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--l);margin-right:9px}
+.ris-r span{color:#fff;font-size:15px;font-variant-numeric:tabular-nums}
+.ris-scala{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin:12px 0}.ris-scala i{height:6px;border-radius:3px;background:rgba(230,236,244,.18)}
+.ris-livello[data-l="1"] i:nth-child(-n+1),.ris-livello[data-l="2"] i:nth-child(-n+2),.ris-livello[data-l="3"] i:nth-child(-n+3),.ris-livello[data-l="4"] i:nth-child(-n+4),.ris-livello[data-l="5"] i{background:var(--l)}
+html[lang] body .ris-livello p{color:var(--g-chiaro);font-size:14.5px;line-height:1.55;margin:0;max-width:52ch}

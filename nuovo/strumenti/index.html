@@ -1941,7 +1941,7 @@ html.cal-solo .s-testa{position:relative;z-index:30}
 </style>
 <link rel="stylesheet" href="/serio.css?v=2">
 <link rel="stylesheet" href="/paletta.css?v=2">
-<link rel="stylesheet" href="/grafica.css?v=1">
+<link rel="stylesheet" href="/grafica.css?v=2">
 </head>
 <body>
 <header class="s-testa"><div class="wrap">
@@ -2085,6 +2085,11 @@ html.cal-solo .s-testa{position:relative;z-index:30}
           <div class="calc-out"><div class="out">
             <div style="color:var(--dim2);font-size:.73rem">Lotti da aprire <span class="aiuto" role="button" tabindex="0" aria-label="Spiegazione" data-h="La dimensione da inserire su MetaTrader. Con questi lotti, se il prezzo arriva allo stop loss, perdi circa il rischio che hai scelto. Spread, commissioni e slippage possono aumentare la perdita.">?</span></div>
             <div class="big" id="o-lots">0,42</div>
+            <div class="ris-unita" id="o-unita"></div>
+            <div class="ris-livello" id="o-liv" data-l="1"><div class="ris-t">Livello di rischio</div>
+              <div class="ris-r"><b id="o-liv-n">—</b><span id="o-liv-p"></span></div>
+              <div class="ris-scala" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+              <p id="o-liv-s"></p></div>
             <div class="out-row"><span>Rischio effettivo <span class="aiuto" role="button" tabindex="0" aria-label="Spiegazione" data-h="Quanto perdi se il prezzo arriva allo stop loss.">?</span></span><span class="down" id="o-eur">—</span></div>
             <div class="out-row"><span>Valore di 1 pip con 1 lotto</span><span id="o-pip">—</span></div>
             <div class="out-row"><span>Perdite di fila fino al −10% <span class="aiuto" role="button" tabindex="0" aria-label="Spiegazione" data-h="Quante operazioni perse di fila servono per perdere almeno il 10% del conto, se ogni volta rischi la stessa percentuale di quello che resta.">?</span></span><span id="o-cnt">11</span></div>
@@ -2231,6 +2236,17 @@ function calcPos(){
   set('o-eur', lots>0 ? '−'+soldi(vero)+(bal>0?' ('+NUM(vero/bal*100,2)+'%)':'') : '—');
   set('o-pip', pv>0 ? soldi(pv) : '—');
   set('o-cnt', rp>0 && rp<100 ? Math.ceil(Math.log(.9)/Math.log(1-rp/100)-1e-9) : '—');
+  /* unità: quanto c'è dentro ai lotti (forex 100.000, oro 100 once, argento 5.000 once, petrolio 1.000 barili, indici e cripto 1) */
+  const sym=v('c-sym'), un={XAUUSD:[100,'once'],XAGUSD:[5000,'once'],USOIL:[1000,'barili'],US30:[1,'contratti'],NAS100:[1,'contratti'],US500:[1,'contratti'],GER40:[1,'contratti'],BTCUSD:[1,'BTC'],ETHUSD:[1,'ETH']}[sym]||[100000,'unità'];
+  const q=lots*un[0];
+  set('o-unita', d && lots>0 ? NUM(q, Math.abs(q-Math.round(q))<1e-6?0:2)+' '+un[1]+' su '+sym : '');
+  /* livello di rischio: soglie sulla percentuale scelta, spiegate con dieci perdite di fila */
+  const liv=rp<=.5?1:rp<=1?2:rp<=2?3:rp<=5?4:5, box=document.getElementById('o-liv');
+  box.hidden=!(rp>0 && rp<=100); box.dataset.l=liv;
+  set('o-liv-n',['Molto prudente','Prudente','Moderato','Alto','Molto alto'][liv-1]);
+  set('o-liv-p',rp.toLocaleString('it-IT',{maximumFractionDigits:2})+'% per operazione');
+  const giu=(1-Math.pow(1-Math.min(rp,100)/100,10))*100;
+  set('o-liv-s','Con 10 perdite di fila perderesti circa il '+NUM(giu,1)+'% del conto'+(giu<99.95?', e per tornare in pari servirebbe un +'+NUM(giu/(100-giu)*100,1)+'%.':'.'));
   set('c-cambio', esatti>0 && lots===0 ? 'Con questo stop anche il lotto minimo (0,01) supera il rischio scelto: perderesti circa '+soldi(.01*pips*pv)+'. Riduci lo stop o non aprire.'
     : (d ? 'Cambi '+CAMBI_DATA+'. ' : '')+'Lotti arrotondati per difetto. Le dimensioni del contratto cambiano da broker a broker: controlla le specifiche su MetaTrader.');
   if(typeof stopInPrezzo === 'function') stopInPrezzo();
