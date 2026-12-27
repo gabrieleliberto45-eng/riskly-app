@@ -2199,6 +2199,27 @@ html body.in-app .pd-g .jcard-head{margin-bottom:6px;flex-wrap:wrap;gap:6px 10px
   .pd-tabs{margin-left:0}
 }
 </style>
+<style id="grafica">
+/* rifiniture del 27 dicembre: icone e voci leggibili sul blu notte, tabelle intere, importi mai tagliati */
+html:not([data-tema="scuro"]) body.in-app .jbarra .jb-piu svg{color:#fff!important;stroke:#fff!important}
+html[data-tema] body.in-app .ptab{min-width:0!important}
+html[data-tema] body.in-app .ptab th{padding:9px 8px!important;vertical-align:middle}
+html[data-tema] body.in-app .ptab .n,html[data-tema] body.in-app .psett-num b{font-variant-numeric:tabular-nums}
+html[data-tema] body.in-app .psett-num b{overflow:visible!important;text-overflow:clip!important;font-size:clamp(14px,1.15vw,17px)!important;letter-spacing:-.02em}
+@media(min-width:901px){
+  html:not([data-tema="scuro"]) body.in-app .jbarra .jb-piu,html:not([data-tema="scuro"]) body.in-app .jbarra .jb-piu.on{background:#D4AE5A!important;color:#12263F!important}
+  html:not([data-tema="scuro"]) body.in-app .jbarra .jb-piu svg{color:#12263F!important;stroke:#12263F!important}
+  html:not([data-tema="scuro"]) body.in-app .jbarra button.on:not(.jb-piu){background:rgba(230,236,244,.14)!important;color:#fff!important;box-shadow:none!important}
+  html:not([data-tema="scuro"]) body.in-app .jbarra button.on:not(.jb-piu) svg{color:#F1D58F!important}
+}
+@media(max-width:600px){
+  html[data-tema] body.in-app .ptab{font-size:12.5px!important}
+  html[data-tema] body.in-app .ptab th{padding:8px 4px!important;font-size:10px!important;letter-spacing:.02em}
+  html[data-tema] body.in-app .ptab td{padding:9px 4px!important}
+  html[data-tema] body.in-app .ptab td small{display:none}
+  html[data-tema] body.in-app .psett-nav span{white-space:nowrap}
+}
+</style>
 </head>
 <body>
 
