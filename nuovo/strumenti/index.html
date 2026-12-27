@@ -32,7 +32,7 @@ function rSegnaGestore(email){ if(['gabrieleliberto1212@gmail.com','gabrielelibe
 <meta name="theme-color" content="#F3F4F1">
 <meta property="og:title" content="Strumenti gratuiti per il trading · Riskly">
 <meta property="og:description" content="Calendario economico in tempo reale e 5 calcolatori gratuiti, anche senza registrazione.">
-<meta property="og:image" content="https://strumenti.riskly.trade/anteprima.png?v=2">
+<meta property="og:image" content="https://strumenti.riskly.trade/anteprima.png?v=3">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
@@ -1941,6 +1941,7 @@ html.cal-solo .s-testa{position:relative;z-index:30}
 </style>
 <link rel="stylesheet" href="/serio.css?v=2">
 <link rel="stylesheet" href="/paletta.css?v=2">
+<link rel="stylesheet" href="/grafica.css?v=1">
 </head>
 <body>
 <header class="s-testa"><div class="wrap">
@@ -1960,14 +1961,14 @@ html.cal-solo .s-testa{position:relative;z-index:30}
 <div class="page on" id="calc">
   <section>
     <div class="wrap">
-      <div class="sez-titolo pagina">
-        <span class="sez-num">STRUMENTI</span>
+      <div class="apertura"><div class="sez-titolo pagina">
         <h2>Tutto quello che serve <em>prima del trade</em></h2>
         <p class="lead">Calendario economico in tempo reale e cinque calcolatori gratuiti. Si usano anche senza registrazione; con un account gratuito ritrovi tutto su telefono e computer.</p>
       </div>
 
       <section class="nl-box" id="newsletter" aria-labelledby="nlT">
   <h3 id="nlT">Guida gratuita: «Le 7 regole di rischio»</h3>
+  <button type="button" class="nl-apri" aria-expanded="false" aria-controls="nlForm" onclick="this.parentElement.classList.add('aperto');document.getElementById('nlEmail').focus()">Ricevila per email</button>
   <p>Una pagina da leggere prima del prossimo trade. Te la mandiamo per email dopo la conferma.</p>
   <form id="nlForm" novalidate>
     <label for="nlEmail" class="nl-lab">La tua email</label>
@@ -1977,7 +1978,7 @@ html.cal-solo .s-testa{position:relative;z-index:30}
     <button class="btn pri lg" id="nlBtn" type="submit">Voglio la guida</button>
     <p id="nlMsg" class="nl-msg" role="status" aria-live="polite"></p>
   </form>
-</section>
+</section></div>
 <style>
 .nl-box{max-width:640px;margin:4px 0 22px;padding:22px 20px;background:var(--panel);border:1px solid var(--line);border-radius:14px}
 .nl-box h3{font-size:1.15rem;margin-bottom:6px}.nl-box p{color:var(--dim2);font-size:.92rem;line-height:1.55}
@@ -2048,7 +2049,7 @@ html.cal-solo .s-testa{position:relative;z-index:30}
       </div>
       <div class="str-pannello" id="st-news">
         <div class="card">
-          <div class="card-head"><h3>Riskly News</h3><span class="meta">news.riskly.trade</span></div>
+          <div class="card-head"><h3>Riskly News</h3></div>
           <p class="cal-sotto">Ogni mattina quello che muove il mercato che seguiamo: oro, dollaro, Fed e tassi, banche centrali e notizie straordinarie. Fatti verificati con le fonti, spiegati in modo semplice. Niente previsioni.</p>
           <div id="nwCorpo"></div>
           <a class="btn pri" href="https://news.riskly.trade" style="margin-top:14px">Vai a Riskly News</a>
@@ -2056,8 +2057,8 @@ html.cal-solo .s-testa{position:relative;z-index:30}
       </div>
       <div class="str-pannello" id="st-posizione">
         <div class="card">
-          <div class="card-head"><h3>Dimensione della posizione</h3><span class="meta">lotti</span></div>
-          <div class="fld"><label for="c-bal">Saldo del conto (€) <span class="aiuto" role="button" tabindex="0" aria-label="Spiegazione" data-h="Quanti soldi hai sul conto adesso. Il rischio si calcola su questa cifra.">?</span></label><input type="number" id="c-bal" value="10000" oninput="calcPos()"></div>
+          <div class="card-head"><h3>Dimensione della posizione</h3></div>
+          <div class="calc-due"><div class="calc-in"><div class="fld"><label for="c-bal">Saldo del conto <span class="aiuto" role="button" tabindex="0" aria-label="Spiegazione" data-h="Quanti soldi hai sul conto adesso. Il rischio si calcola su questa cifra.">?</span></label><div class="calc-riga"><input type="number" id="c-bal" value="10000" min="0" oninput="calcPos()"><select id="c-cur" aria-label="Valuta del conto" onchange="calcPos()"><option>EUR</option><option>USD</option><option>GBP</option><option>CHF</option></select></div></div>
           <div class="fld"><label for="c-risk">Rischio per trade (%) <span class="aiuto" role="button" tabindex="0" aria-label="Spiegazione" data-h="La parte del conto che accetti di perdere se il prezzo tocca lo stop loss. Con 10.000 € e l&#x27;1% rischi 100 €. Chi inizia di solito sta tra lo 0,5% e l&#x27;1%.">?</span></label><input type="number" id="c-risk" value="1" step="0.1" oninput="calcPos()"></div>
           <div class="fld"><label for="c-sym">Simbolo <span class="aiuto" role="button" tabindex="0" aria-label="Spiegazione" data-h="Scegli su cosa operi: i lotti si calcolano in automatico per quel simbolo. Su EURUSD 1 pip è 0,0001, sull&#x27;oro (XAUUSD) è 0,10 $, sugli indici è 1 punto.">?</span></label>
             <select id="c-sym" onchange="scegliSimbolo()">
@@ -2080,70 +2081,74 @@ html.cal-solo .s-testa{position:relative;z-index:30}
             <div id="c-sym-info" style="color:var(--dim2);font-size:.74rem;margin-top:6px;line-height:1.45"></div>
           </div>
           <div class="fld"><label for="c-pips">Distanza dello stop <span class="aiuto" role="button" tabindex="0" aria-label="Spiegazione" data-h="Quanti pip ci sono tra il prezzo di entrata e lo stop loss. Esempio: entri su EURUSD a 1,1000 e metti lo stop a 1,0975: sono 25 pip.">?</span></label><div style="display:flex;gap:8px"><input type="number" id="c-pips" value="25" oninput="calcPos()" style="flex:1;min-width:0"><select id="c-unit" onchange="calcPos()" aria-label="Unità dello stop" style="display:none;width:auto;flex:none"><option value="pip">pip</option><option value="prezzo">$ di prezzo</option></select></div><div id="c-pips-prezzo" style="color:var(--dim2);font-size:.74rem;margin-top:6px"></div></div>
-          <div class="fld" id="c-val-fld" style="display:none"><label for="c-val">Valore del pip per lotto (€) <span class="aiuto" role="button" tabindex="0" aria-label="Spiegazione" data-h="Quanto vale 1 pip con 1 lotto intero. Sulle coppie che finiscono in USD (EURUSD, GBPUSD) è 10 $, cioè circa 9 € a seconda del cambio. Su MetaTrader lo trovi nelle specifiche del simbolo.">?</span></label><input type="number" id="c-val" value="10" step="0.01" oninput="calcPos()"></div>
-          <div class="out">
-            <div style="color:var(--dim2);font-size:.73rem">Lotti da aprire <span class="aiuto" role="button" tabindex="0" aria-label="Spiegazione" data-h="La dimensione da inserire su MetaTrader. Con questi lotti, se il prezzo arriva allo stop loss, perdi esattamente il rischio che hai scelto, né di più né di meno.">?</span></div>
-            <div class="big" id="o-lots">0.40</div>
-            <div class="out-row"><span>Rischio in euro <span class="aiuto" role="button" tabindex="0" aria-label="Spiegazione" data-h="Quanto perdi se il prezzo arriva allo stop loss.">?</span></span><span class="down" id="o-eur">−€100.00</span></div>
-            <div class="out-row"><span>Trade prima del −10% <span class="aiuto" role="button" tabindex="0" aria-label="Spiegazione" data-h="Quante perdite di fila servono per perdere il 10% del conto con questo rischio. Più il numero è alto, più tempo hai per accorgerti che qualcosa non va.">?</span></span><span id="o-cnt">10</span></div>
-          </div>
+          <div class="fld" id="c-val-fld" style="display:none"><label for="c-val">Valore del pip per lotto, nella valuta del conto <span class="aiuto" role="button" tabindex="0" aria-label="Spiegazione" data-h="Quanto vale 1 pip con 1 lotto intero. Sulle coppie che finiscono in USD (EURUSD, GBPUSD) è 10 $, cioè circa 9 € a seconda del cambio. Su MetaTrader lo trovi nelle specifiche del simbolo.">?</span></label><input type="number" id="c-val" value="10" step="0.01" oninput="calcPos()"></div></div>
+          <div class="calc-out"><div class="out">
+            <div style="color:var(--dim2);font-size:.73rem">Lotti da aprire <span class="aiuto" role="button" tabindex="0" aria-label="Spiegazione" data-h="La dimensione da inserire su MetaTrader. Con questi lotti, se il prezzo arriva allo stop loss, perdi circa il rischio che hai scelto. Spread, commissioni e slippage possono aumentare la perdita.">?</span></div>
+            <div class="big" id="o-lots">0,42</div>
+            <div class="out-row"><span>Rischio effettivo <span class="aiuto" role="button" tabindex="0" aria-label="Spiegazione" data-h="Quanto perdi se il prezzo arriva allo stop loss.">?</span></span><span class="down" id="o-eur">—</span></div>
+            <div class="out-row"><span>Valore di 1 pip con 1 lotto</span><span id="o-pip">—</span></div>
+            <div class="out-row"><span>Perdite di fila fino al −10% <span class="aiuto" role="button" tabindex="0" aria-label="Spiegazione" data-h="Quante operazioni perse di fila servono per perdere almeno il 10% del conto, se ogni volta rischi la stessa percentuale di quello che resta.">?</span></span><span id="o-cnt">11</span></div>
+          </div><p class="calc-nota" id="c-cambio"></p></div></div>
         </div>
       </div>
       <div class="str-pannello" id="st-montecarlo">
         <div class="card">
-          <div class="card-head"><h3>Rischio di rovina</h3><span class="meta">Monte Carlo</span></div>
-          <div class="fld"><label for="r-wr">Winrate (%) <span class="aiuto" role="button" tabindex="0" aria-label="Spiegazione" data-h="Su 100 operazioni, quante chiudi in guadagno. Lo trovi nelle statistiche del journal. Se non lo sai, parti dal 50%.">?</span></label><input type="number" id="r-wr" value="50" oninput="calcRuin()"></div>
+          <div class="card-head"><h3>Rischio di rovina</h3></div>
+          <div class="calc-due"><div class="calc-in"><div class="fld"><label for="r-wr">Winrate (%) <span class="aiuto" role="button" tabindex="0" aria-label="Spiegazione" data-h="Su 100 operazioni, quante chiudi in guadagno. Lo trovi nelle statistiche del journal. Se non lo sai, parti dal 50%.">?</span></label><input type="number" id="r-wr" value="50" oninput="calcRuin()"></div>
           <div class="fld"><label for="r-sl">Stop loss medio (pip) <span class="aiuto" role="button" tabindex="0" aria-label="Spiegazione" data-h="Quanti pip metti di solito tra l&#x27;entrata e lo stop loss.">?</span></label><input type="number" id="r-sl" value="25" oninput="calcRuin()"></div>
           <div class="fld"><label for="r-tp">Take profit medio (pip) <span class="aiuto" role="button" tabindex="0" aria-label="Spiegazione" data-h="Quanti pip metti di solito tra l&#x27;entrata e il take profit. Con stop a 25 pip e take profit a 50, ogni operazione vincente vale il doppio di una perdente.">?</span></label><input type="number" id="r-tp" value="50" oninput="calcRuin()"></div>
           <div class="fld"><label for="r-risk">Rischio per trade (%) <span class="aiuto" role="button" tabindex="0" aria-label="Spiegazione" data-h="La parte del conto che perdi quando un&#x27;operazione chiude allo stop loss.">?</span></label><input type="number" id="r-risk" value="1" step="0.1" oninput="calcRuin()"></div>
-          <div class="fld"><label for="r-dd">Perdita che consideri "rovina" (%) <span class="aiuto" role="button" tabindex="0" aria-label="Spiegazione" data-h="La perdita oltre la quale ti fermeresti o perderesti il conto, per esempio il limite di una prop firm. Il 30% vuol dire scendere da 10.000 € a 7.000 €.">?</span></label><input type="number" id="r-dd" value="30" oninput="calcRuin()"></div>
-          <div class="out">
+          <div class="fld"><label for="r-dd">Perdita che consideri "rovina" (%) <span class="aiuto" role="button" tabindex="0" aria-label="Spiegazione" data-h="La perdita oltre la quale ti fermeresti o perderesti il conto, per esempio il limite di una prop firm. Il 30% vuol dire scendere da 10.000 € a 7.000 €.">?</span></label><input type="number" id="r-dd" value="30" oninput="calcRuin()"></div></div>
+          <div class="calc-out"><div class="out">
             <div style="color:var(--dim2);font-size:.73rem">Probabilità di rovina su 200 trade <span class="aiuto" role="button" tabindex="0" aria-label="Spiegazione" data-h="Simuliamo 1.500 volte una serie di 200 operazioni con i tuoi numeri, in ordine casuale. È la percentuale di serie in cui tocchi almeno una volta la perdita di rovina. Sotto il 5% è prudente, sopra il 20% è pericoloso.">?</span></div>
             <div class="big" id="o-ruin">—</div>
             <div class="out-row"><span>Aspettativa per trade <span class="aiuto" role="button" tabindex="0" aria-label="Spiegazione" data-h="Quanto guadagni in media a operazione, contando sia le vincite sia le perdite. Esempio: winrate 50%, stop 25 pip, take profit 50 pip → 0,5 × 50 − 0,5 × 25 = +12,5 pip a operazione. Se è negativa, a lungo andare il conto scende.">?</span></span><span id="o-exp">—</span></div>
             <div class="out-row"><span>Saldo mediano finale <span class="aiuto" role="button" tabindex="0" aria-label="Spiegazione" data-h="Il saldo tipico dopo 200 operazioni: metà delle simulazioni finisce sopra, metà sotto. 120% vuol dire che 10.000 € diventano 12.000 €.">?</span></span><span id="o-med">—</span></div>
-            <div class="out-row"><span>Peggior drawdown mediano <span class="aiuto" role="button" tabindex="0" aria-label="Spiegazione" data-h="La discesa più grande dal punto più alto del conto, nel caso tipico. È quanto devi essere pronto a sopportare anche se il metodo funziona.">?</span></span><span class="down" id="o-mdd">—</span></div>
+            <div class="out-row"><span>Drawdown massimo tipico <span class="aiuto" role="button" tabindex="0" aria-label="Spiegazione" data-h="La discesa più grande dal punto più alto del conto, nel caso tipico. È quanto devi essere pronto a sopportare anche se il metodo funziona.">?</span></span><span class="down" id="o-mdd">—</span></div>
           </div>
-          <svg id="mcChart" viewBox="0 0 400 110" style="width:100%;margin-top:13px;display:block"></svg>
+          <svg id="mcChart" viewBox="0 0 400 110" style="width:100%;margin-top:13px;display:block"></svg></div></div>
         </div>
       </div>
       <div class="str-pannello" id="st-prop">
         <div class="card">
-        <div class="card-head"><h3>Tracker challenge prop firm</h3><span class="meta">limiti in tempo reale</span></div>
-        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-bottom:18px">
+        <div class="card-head"><h3>Tracker challenge prop firm</h3></div>
+        <div class="calc-due"><div class="calc-in calc-griglia">
           <div><label for="p-start">Saldo iniziale (€) <span class="aiuto" role="button" tabindex="0" aria-label="Spiegazione" data-h="Il saldo con cui parte la challenge, per esempio 100.000 €.">?</span></label><input type="number" id="p-start" value="100000" oninput="calcProp()"></div>
           <div><label for="p-cur">Saldo attuale (€) <span class="aiuto" role="button" tabindex="0" aria-label="Spiegazione" data-h="Il saldo di adesso, a operazioni chiuse.">?</span></label><input type="number" id="p-cur" value="103500" oninput="calcProp()"></div>
           <div><label for="p-day">Saldo inizio giornata (€) <span class="aiuto" role="button" tabindex="0" aria-label="Spiegazione" data-h="Il saldo all&#x27;inizio della giornata. Di solito la perdita giornaliera si conta da qui, ma alcune prop firm usano l&#x27;equity: controlla il loro regolamento.">?</span></label><input type="number" id="p-day" value="104200" oninput="calcProp()"></div>
           <div><label for="p-dd">DD giornaliero max (%) <span class="aiuto" role="button" tabindex="0" aria-label="Spiegazione" data-h="Quanto puoi perdere al massimo in un giorno. Spesso è il 5%. DD sta per drawdown, cioè la perdita dal punto di riferimento.">?</span></label><input type="number" id="p-dd" value="5" step="0.1" oninput="calcProp()"></div>
           <div><label for="p-tot">DD totale max (%) <span class="aiuto" role="button" tabindex="0" aria-label="Spiegazione" data-h="La perdita massima consentita rispetto al saldo iniziale. Spesso è il 10%: superarla vuol dire perdere la challenge.">?</span></label><input type="number" id="p-tot" value="10" step="0.1" oninput="calcProp()"></div>
           <div><label for="p-tgt">Target profitto (%) <span class="aiuto" role="button" tabindex="0" aria-label="Spiegazione" data-h="Il guadagno da raggiungere per passare la fase. Di solito è l&#x27;8% o il 10%.">?</span></label><input type="number" id="p-tgt" value="8" step="0.1" oninput="calcProp()"></div>
+          <div><label for="p-base">Limite giornaliero calcolato su</label><select id="p-base" onchange="calcProp()"><option value="giorno">Saldo inizio giornata</option><option value="inizio">Saldo iniziale</option></select></div>
+          <div><label for="p-tipo">Drawdown totale</label><select id="p-tipo" onchange="calcProp()"><option value="fisso">Fisso, dal saldo iniziale</option><option value="trailing">Trailing, dal saldo più alto</option></select></div>
+          <div id="p-max-fld" hidden><label for="p-max">Saldo più alto raggiunto</label><input type="number" id="p-max" value="104200" oninput="calcProp()"></div>
         </div>
-        <div id="propOut"></div>
+        <div class="calc-out"><div class="out" id="propOut"></div><p class="calc-nota">Ogni prop firm ha le sue regole, spesso sull'equity e non sul saldo. Controlla sempre il regolamento.</p></div></div>
       </div>
       </div>
       <div class="str-pannello" id="st-recupero">
         <div class="card">
-          <div class="card-head"><h3>Recupero dopo una perdita</h3><span class="meta">la matematica del drawdown</span></div>
+          <div class="card-head"><h3>Recupero dopo una perdita</h3></div>
           <p style="color:var(--dim);font-size:.85rem;margin-bottom:16px">Perdere il 50% non significa dover guadagnare il 50% per tornare in pari.</p>
-          <div class="fld"><label for="be-dd">Perdita subita (%) <span class="aiuto" role="button" tabindex="0" aria-label="Spiegazione" data-h="Quanto hai perso dal punto più alto del conto. Esempio: da 10.000 € a 8.000 € è il 20%.">?</span></label><input type="number" id="be-dd" value="20" step="1" oninput="calcBE()"></div>
-          <div class="out">
+          <div class="calc-due"><div class="calc-in"><div class="fld"><label for="be-dd">Perdita subita (%) <span class="aiuto" role="button" tabindex="0" aria-label="Spiegazione" data-h="Quanto hai perso dal punto più alto del conto. Esempio: da 10.000 € a 8.000 € è il 20%.">?</span></label><input type="number" id="be-dd" value="20" step="1" oninput="calcBE()"></div></div>
+          <div class="calc-out"><div class="out">
             <div style="color:var(--dim2);font-size:.73rem">Ti serve un guadagno del <span class="aiuto" role="button" tabindex="0" aria-label="Spiegazione" data-h="Quanto devi guadagnare sul capitale che ti è rimasto per tornare dove eri. Da 8.000 € a 10.000 € servono 2.000 €, cioè il 25% di 8.000: più di quanto hai perso.">?</span></div>
             <div class="big" id="o-be">25.0%</div>
             <div class="out-row"><span>Capitale rimasto <span class="aiuto" role="button" tabindex="0" aria-label="Spiegazione" data-h="Quanto ti rimane del conto dopo la perdita.">?</span></span><span id="o-be-rest">80% del totale</span></div>
             <div class="out-row"><span>Stop 25 pip, TP 50 pip, rischio 1% <span class="aiuto" role="button" tabindex="0" aria-label="Spiegazione" data-h="Quante operazioni vincenti servono per recuperare, con stop loss a 25 pip, take profit a 50 pip e rischio dell&#x27;1%: ogni vincita aggiunge circa il 2% al conto.">?</span></span><span id="o-be-trade">—</span></div>
           </div>
-          <svg id="beChart" viewBox="0 0 400 130" style="width:100%;margin-top:14px;display:block"></svg>
+          <svg id="beChart" viewBox="0 0 400 130" style="width:100%;margin-top:14px;display:block"></svg></div></div>
         </div>
       </div>
       <div class="str-pannello" id="st-crescita">
         <div class="card">
-          <div class="card-head"><h3>Crescita composta</h3><span class="meta">compounding</span></div>
+          <div class="card-head"><h3>Crescita composta</h3></div>
           <p style="color:var(--dim);font-size:.85rem;margin-bottom:16px">Come cresce il capitale reinvestendo i profitti, mese dopo mese.</p>
-          <div class="fld"><label for="cp-start">Capitale iniziale (€) <span class="aiuto" role="button" tabindex="0" aria-label="Spiegazione" data-h="La cifra con cui parti.">?</span></label><input type="number" id="cp-start" value="5000" oninput="calcComp()"></div>
+          <div class="calc-due"><div class="calc-in"><div class="fld"><label for="cp-start">Capitale iniziale (€) <span class="aiuto" role="button" tabindex="0" aria-label="Spiegazione" data-h="La cifra con cui parti.">?</span></label><input type="number" id="cp-start" value="5000" oninput="calcComp()"></div>
           <div class="fld"><label for="cp-rate">Rendimento medio mensile (%) <span class="aiuto" role="button" tabindex="0" aria-label="Spiegazione" data-h="Il guadagno medio al mese, in percentuale del conto. Attenzione: anche un 3% al mese costante è molto difficile da mantenere.">?</span></label><input type="number" id="cp-rate" value="3" step="0.1" oninput="calcComp()"></div>
           <div class="fld"><label for="cp-mesi">Orizzonte (mesi) <span class="aiuto" role="button" tabindex="0" aria-label="Spiegazione" data-h="Per quanti mesi fai il calcolo.">?</span></label><input type="number" id="cp-mesi" value="24" oninput="calcComp()"></div>
-          <div class="fld"><label for="cp-prel">Prelievo mensile (€) <span class="aiuto" role="button" tabindex="0" aria-label="Spiegazione" data-h="Quanto togli dal conto ogni mese. Più prelevi, meno il capitale cresce.">?</span></label><input type="number" id="cp-prel" value="0" oninput="calcComp()"></div>
-          <div class="out">
+          <div class="fld"><label for="cp-prel">Prelievo mensile (€) <span class="aiuto" role="button" tabindex="0" aria-label="Spiegazione" data-h="Quanto togli dal conto ogni mese. Più prelevi, meno il capitale cresce.">?</span></label><input type="number" id="cp-prel" value="0" oninput="calcComp()"></div></div>
+          <div class="calc-out"><div class="out">
             <div style="color:var(--dim2);font-size:.73rem">Capitale finale <span class="aiuto" role="button" tabindex="0" aria-label="Spiegazione" data-h="Quanto avresti alla fine reinvestendo i guadagni ogni mese, con lo stesso rendimento tutti i mesi.">?</span></div>
             <div class="big" id="o-cp">—</div>
             <div class="out-row"><span>Profitto totale <span class="aiuto" role="button" tabindex="0" aria-label="Spiegazione" data-h="Capitale finale più quanto hai prelevato, meno il capitale iniziale.">?</span></span><span class="up" id="o-cp-prof">—</span></div>
@@ -2151,7 +2156,7 @@ html.cal-solo .s-testa{position:relative;z-index:30}
             <div class="out-row"><span>Crescita complessiva <span class="aiuto" role="button" tabindex="0" aria-label="Spiegazione" data-h="Di quanto è cresciuto il conto in percentuale rispetto all&#x27;inizio.">?</span></span><span id="o-cp-perc">—</span></div>
           </div>
           <svg id="cpChart" viewBox="0 0 400 120" style="width:100%;margin-top:14px;display:block"></svg>
-          <p style="color:var(--dim2);font-size:.75rem;margin-top:12px;line-height:1.6">Questa è pura matematica su un rendimento costante. Nessun conto reale cresce in modo lineare: i mesi in perdita esistono e il calcolo non li considera. Serve a capire l'effetto del compounding, non a stimare guadagni.</p>
+          <p style="color:var(--dim2);font-size:.75rem;margin-top:12px;line-height:1.6">Questa è pura matematica su un rendimento costante. Nessun conto reale cresce in modo lineare: i mesi in perdita esistono e il calcolo non li considera. Serve a capire l'effetto del compounding, non a stimare guadagni.</p></div></div>
         </div>
       </div>
 
@@ -2210,26 +2215,45 @@ function stopPip(){
   const sym = v('c-sym'), n = +v('c-pips'), pp = PIP_PREZZO[sym];
   return (pp && pp[1] === '$' && v('c-unit') === 'prezzo') ? n / pp[0] : n;
 }
+const NUM=(x,d)=>x.toLocaleString('it-IT',{minimumFractionDigits:d,maximumFractionDigits:d,useGrouping:'always'});
+const EUR=(x,d)=>NUM(x,d==null?2:d)+'\u00a0€';
+const SEGNO={EUR:'€',USD:'$',GBP:'£',CHF:'CHF'};
 function calcPos(){
-  const bal=+v('c-bal'), rp=+v('c-risk'), pips=stopPip(), pv=+v('c-val');
-  const riskEur = bal*rp/100;
-  const lots = (pips>0 && pv>0) ? riskEur/(pips*pv) : 0;
-  set('o-lots', lots.toFixed(2));
-  set('o-eur', '−€'+riskEur.toFixed(2));
-  set('o-cnt', rp>0 ? Math.floor(10/rp) : '—');
+  const bal=Math.max(+v('c-bal')||0,0), rp=Math.max(+v('c-risk')||0,0), pips=stopPip(), cur=v('c-cur'), d=SIMBOLI[v('c-sym')];
+  /* il valore del pip nasce nella valuta quotata (dollari, yen…) e va portato nella valuta del conto */
+  const pv = d ? d[1] / CAMBI[d[2]] * CAMBI[cur] : +v('c-val');
+  const soldi=x=>NUM(x,2)+'\u00a0'+SEGNO[cur];
+  const voluto=bal*rp/100;
+  const esatti=(pips>0 && pv>0) ? voluto/(pips*pv) : 0;
+  const lots=Math.floor(esatti*100+1e-9)/100;           /* sempre per difetto: mai più rischio di quello scelto */
+  const vero=lots*pips*pv;
+  set('o-lots', NUM(lots,2));
+  set('o-eur', lots>0 ? '−'+soldi(vero)+(bal>0?' ('+NUM(vero/bal*100,2)+'%)':'') : '—');
+  set('o-pip', pv>0 ? soldi(pv) : '—');
+  set('o-cnt', rp>0 && rp<100 ? Math.ceil(Math.log(.9)/Math.log(1-rp/100)-1e-9) : '—');
+  set('c-cambio', esatti>0 && lots===0 ? 'Con questo stop anche il lotto minimo (0,01) supera il rischio scelto: perderesti circa '+soldi(.01*pips*pv)+'. Riduci lo stop o non aprire.'
+    : (d ? 'Cambi '+CAMBI_DATA+'. ' : '')+'Lotti arrotondati per difetto. Le dimensioni del contratto cambiano da broker a broker: controlla le specifiche su MetaTrader.');
   if(typeof stopInPrezzo === 'function') stopInPrezzo();
 }
+/* cambi di riferimento della BCE (1 euro = …), aggiornati ogni giorno lavorativo; se non rispondono restano questi */
+const CAMBI={EUR:1,USD:1.0695,GBP:.83718,JPY:173.21,CHF:.9249,AUD:1.6412,CAD:1.5362};
+let CAMBI_DATA='BCE del 24/12/2026';
+fetch('/api/cambi').then(r=>r.ok?r.text():'').then(t=>{
+  let n=0; for(const m of t.matchAll(/currency=['"]([A-Z]{3})['"]\s+rate=['"]([\d.]+)['"]/g)) if(m[1] in CAMBI && +m[2]>0){ CAMBI[m[1]]=+m[2]; n++; }
+  const g=t.match(/time=['"](\d{4})-(\d\d)-(\d\d)['"]/); if(n && g) CAMBI_DATA='BCE del '+g[3]+'/'+g[2]+'/'+g[1];
+  if(n) calcPos();
+}).catch(()=>{});
 
-/* simboli: quanto è 1 pip e quanto vale (circa) con 1 lotto, sul conto in euro.
+/* simboli: quanto è 1 pip, quanto vale con 1 lotto e in quale valuta.
    Valori tipici: il valore esatto dipende dal broker e dal cambio, si controlla su MetaTrader
    (tasto destro sul simbolo → Specifiche). */
 const SIMBOLI = {
-  EURUSD:['0,0001',10], GBPUSD:['0,0001',10], AUDUSD:['0,0001',10], NZDUSD:['0,0001',10],
-  USDJPY:['0,01',6.5], EURJPY:['0,01',6.5], GBPJPY:['0,01',6.5], AUDJPY:['0,01',6.5],
-  USDCHF:['0,0001',11], USDCAD:['0,0001',7], EURGBP:['0,0001',11.5], EURCHF:['0,0001',11], EURAUD:['0,0001',6.5], GBPAUD:['0,0001',6.5],
-  XAUUSD:['0,10 $ di prezzo (es. 2650,0 → 2650,1)',10], XAGUSD:['0,01 $ di prezzo',50], USOIL:['0,01 $ di prezzo',10],
-  US30:['1 punto',1], NAS100:['1 punto',1], US500:['1 punto',1], GER40:['1 punto',1],
-  BTCUSD:['1 $ di prezzo',1], ETHUSD:['1 $ di prezzo',1]
+  EURUSD:['0,0001',10,'USD'], GBPUSD:['0,0001',10,'USD'], AUDUSD:['0,0001',10,'USD'], NZDUSD:['0,0001',10,'USD'],
+  USDJPY:['0,01',1000,'JPY'], EURJPY:['0,01',1000,'JPY'], GBPJPY:['0,01',1000,'JPY'], AUDJPY:['0,01',1000,'JPY'],
+  USDCHF:['0,0001',10,'CHF'], USDCAD:['0,0001',10,'CAD'], EURGBP:['0,0001',10,'GBP'], EURCHF:['0,0001',10,'CHF'], EURAUD:['0,0001',10,'AUD'], GBPAUD:['0,0001',10,'AUD'],
+  XAUUSD:['0,10 $ di prezzo (es. 3650,0 → 3650,1)',10,'USD'], XAGUSD:['0,01 $ di prezzo',50,'USD'], USOIL:['0,01 $ di prezzo',10,'USD'],
+  US30:['1 punto',1,'USD'], NAS100:['1 punto',1,'USD'], US500:['1 punto',1,'USD'], GER40:['1 punto',1,'EUR'],
+  BTCUSD:['1 $ di prezzo',1,'USD'], ETHUSD:['1 $ di prezzo',1,'USD']
 };
 /* quanto è 1 pip in prezzo, per tradurre lo stop: "20 pip su XAUUSD = 2,00 $ di prezzo" */
 const PIP_PREZZO = { XAUUSD:[.1,'$'], XAGUSD:[.01,'$'], USOIL:[.01,'$'], US30:[1,'punti'], NAS100:[1,'punti'], US500:[1,'punti'], GER40:[1,'punti'], BTCUSD:[1,'$'], ETHUSD:[1,'$'] };
@@ -2250,7 +2274,6 @@ function scegliSimbolo(){
   /* il valore del pip si calcola dal simbolo; il campo serve solo per un simbolo non in lista */
   document.getElementById('c-val-fld').style.display = d ? 'none' : '';
   if(!d){ info.textContent = 'Scrivi qui sotto quanto vale 1 pip con 1 lotto: lo trovi su MetaTrader nelle specifiche del simbolo.'; calcPos(); return; }
-  document.getElementById('c-val').value = d[1];
   /* sull'oro (e simili) si può scrivere lo stop in $ di prezzo: molti contano così */
   const conDollari = (PIP_PREZZO[sym] || [])[1] === '$', u = document.getElementById('c-unit');
   u.style.display = conDollari ? '' : 'none'; if(!conDollari) u.value = 'pip';
@@ -2260,7 +2283,7 @@ function scegliSimbolo(){
 
 /* ---------- Rischio di rovina ---------- */
 function calcRuin(){
-  const wr=+v('r-wr')/100, sl=+v('r-sl'), tp=+v('r-tp'), risk=+v('r-risk')/100, ruinDD=+v('r-dd')/100;
+  const wr=Math.min(Math.max(+v('r-wr'),0),100)/100, sl=+v('r-sl'), tp=+v('r-tp'), risk=+v('r-risk')/100, ruinDD=+v('r-dd')/100;
   const rr = sl>0 ? tp/sl : 0;
   const N=200, SIMS=1500;
   let ruined=0; const finals=[], mdds=[], sample=[];
@@ -2282,14 +2305,14 @@ function calcRuin(){
   const pRuin = ruined/SIMS*100;
   const exp = wr*rr - (1-wr);
 
-  set('o-ruin', pRuin.toFixed(1)+'%');
-  document.getElementById('o-ruin').style.color = pRuin>20?'var(--down)':(pRuin>5?'var(--gold)':'var(--up)');
+  set('o-ruin', NUM(pRuin,1)+'%');
+  document.getElementById('o-ruin').className = 'big '+(pRuin>20?'down':pRuin>5?'gold':'up');
   const e=document.getElementById('o-exp');
   const expPip = wr*tp - (1-wr)*sl;
-  e.textContent = (expPip>=0?'+':'')+expPip.toFixed(1)+' pip ('+(exp>=0?'+':'')+(exp*risk*100).toFixed(2)+'% del conto)';
+  e.textContent = (expPip>=0?'+':'−')+NUM(Math.abs(expPip),1)+' pip ('+(exp>=0?'+':'−')+NUM(Math.abs(exp*risk*100),2)+'%)';
   e.className = exp>=0?'up':'down';
-  set('o-med', (finals[Math.floor(SIMS/2)]*100).toFixed(0)+'% del capitale');
-  set('o-mdd', '−'+(mdds[Math.floor(SIMS/2)]*100).toFixed(1)+'%');
+  set('o-med', NUM(finals[Math.floor(SIMS/2)]*100,0)+'% del capitale');
+  set('o-mdd', '−'+NUM(mdds[Math.floor(SIMS/2)]*100,1)+'%');
 
   drawMC(sample);
 }
@@ -2316,34 +2339,32 @@ function calcProp(){
   const start=+v('p-start'), cur=+v('p-cur'), day=+v('p-day');
   const ddD=+v('p-dd'), ddT=+v('p-tot'), tgt=+v('p-tgt');
 
+  const trailing=v('p-tipo')==='trailing';
+  document.getElementById('p-max-fld').hidden=!trailing;
   const perdOggi = Math.max(day-cur,0);
-  const limOggi = day*ddD/100;
-  const restaOggi = Math.max(limOggi-perdOggi,0);
-
-  const perdTot = Math.max(start-cur,0);
+  const limOggi = (v('p-base')==='inizio'?start:day)*ddD/100;
   const limTot = start*ddT/100;
-  const restaTot = Math.max(limTot-perdTot,0);
+  /* soglia che non va toccata: fissa sotto il saldo iniziale, oppure trascinata dal saldo più alto */
+  const soglia = (trailing ? Math.max(+v('p-max')||0,cur,start) : start) - limTot;
+  const restaTot = Math.max(cur-soglia,0);
+  const perdTot = Math.max(limTot-restaTot,0);
+  /* oggi non puoi perdere più di quanto resta in totale: vale il limite più vicino */
+  const restaOggi = Math.min(Math.max(limOggi-(day-cur),0), restaTot);
 
   const profitto = cur-start;
   const target = start*tgt/100;
   const manca = Math.max(target-profitto,0);
 
   const rows=[
-    ['Puoi ancora perdere oggi'+aiuto("Quanto ti resta prima del limite giornaliero. Dividilo per quanto rischi a operazione e sai quanti stop loss puoi ancora prendere oggi."), '€'+restaOggi.toFixed(2), perdOggi/limOggi, restaOggi>0?'up':'down'],
-    ['Margine sul drawdown totale'+aiuto("Quanto ti resta prima del limite di perdita totale. Se lo superi, la challenge è persa."), '€'+restaTot.toFixed(2), perdTot/limTot, restaTot>0?'up':'down'],
-    ['Manca al target'+aiuto("Quanto devi ancora guadagnare per passare la fase."), manca>0?'€'+manca.toFixed(2):'Target raggiunto', Math.min(profitto/target,1), manca>0?'':'up']
+    ['Puoi ancora perdere oggi'+aiuto("Quanto ti resta prima del limite giornaliero. Dividilo per quanto rischi a operazione e sai quanti stop loss puoi ancora prendere oggi."), EUR(restaOggi), perdOggi/limOggi, restaOggi>0?'up':'down'],
+    ['Margine sul drawdown totale'+aiuto("Quanto ti resta prima del limite di perdita totale. Se lo superi, la challenge è persa."), EUR(restaTot), perdTot/limTot, restaTot>0?'up':'down'],
+    ['Manca al target'+aiuto("Quanto devi ancora guadagnare per passare la fase."), manca>0?EUR(manca):'Target raggiunto', Math.min(profitto/target,1), manca>0?'':'up']
   ];
 
-  document.getElementById('propOut').innerHTML = rows.map(([l,val,pct,c])=>{
+  document.getElementById('propOut').innerHTML = rows.map(([l,val,pct,c],i)=>{
     const p=Math.max(Math.min(pct||0,1),0)*100;
-    const col = c==='down'?'#C2361F':(p>75?'#C2361F':(p>50?'#1E7F45':'#1E7F45'));
-    return `<div style="margin-bottom:16px">
-      <div style="display:flex;justify-content:space-between;font-size:.86rem;margin-bottom:7px">
-        <span style="color:var(--dim)">${l}</span>
-        <span class="mono ${c}">${val}</span></div>
-      <div style="height:6px;background:rgba(21,24,27,0.122);border-radius:99px;overflow:hidden">
-        <div style="height:100%;width:${p}%;background:${col};border-radius:99px;transition:width .3s"></div></div>
-    </div>`;
+    const allarme=i<2 && p>75;
+    return `<div class="prop-r${allarme||c==='down'?' giu':''}${i===0?' primo':''}"><span>${l}</span><b>${val}</b><i><em style="width:${p}%"></em></i></div>`;
   }).join('');
 }
 
@@ -2353,11 +2374,11 @@ function calcBE(){
   const resto = 1 - dd/100;
   const serve = resto > 0 ? (1/resto - 1) * 100 : 0;
 
-  set('o-be', serve.toFixed(1)+'%');
+  set('o-be', NUM(serve,1)+'%');
   const el = document.getElementById('o-be');
-  el.style.color = serve > 100 ? 'var(--down)' : (serve > 40 ? 'var(--gold)' : 'var(--up)');
+  el.className = 'big '+(serve>100?'down':'gold');
 
-  set('o-be-rest', (resto*100).toFixed(1)+'% del totale');
+  set('o-be-rest', NUM(resto*100,1)+'% del totale');
 
   // trade necessari a 2R con rischio 1% del capitale residuo
   const guadagnoPerTrade = 0.02;
@@ -2421,12 +2442,12 @@ function calcComp(){
   const profitto = cap + prelevato - start;
   const crescita = start > 0 ? (cap/start - 1)*100 : 0;
 
-  set('o-cp', '€'+cap.toLocaleString('it-IT',{maximumFractionDigits:0}));
+  set('o-cp', EUR(cap,0));
   const e1 = document.getElementById('o-cp-prof');
-  e1.textContent = (profitto>=0?'+':'−')+'€'+Math.abs(profitto).toLocaleString('it-IT',{maximumFractionDigits:0});
+  e1.textContent = (profitto>=0?'+':'−')+EUR(Math.abs(profitto),0);
   e1.className = profitto>=0?'up':'down';
-  set('o-cp-prel', '€'+prelevato.toLocaleString('it-IT',{maximumFractionDigits:0}));
-  set('o-cp-perc', (crescita>=0?'+':'')+crescita.toFixed(0)+'%');
+  set('o-cp-prel', EUR(prelevato,0));
+  set('o-cp-perc', (crescita>=0?'+':'')+NUM(crescita,0)+'%');
 
   drawComp(curva);
 }
@@ -2452,7 +2473,7 @@ function drawComp(curva){
     <polygon points="${X(0)},${H-P} ${pts} ${X(curva.length-1)},${H-P}" fill="url(#cg)"/>
     <polyline points="${pts}" fill="none" stroke="${col}" stroke-width="2" stroke-linejoin="round"/>
     <circle cx="${X(curva.length-1)}" cy="${Y(curva[curva.length-1])}" r="3.5" fill="${col}"/>
-    <text x="2" y="10" fill="#59637A" font-size="8" font-family="JetBrains Mono, SF Mono, Menlo, Consolas, monospace">€${Math.round(mx).toLocaleString('it-IT')}</text>`;
+    <text x="2" y="10" fill="#59637A" font-size="8" font-family="JetBrains Mono, SF Mono, Menlo, Consolas, monospace">${EUR(mx,0)}</text>`;
 }
 
 const v=id=>document.getElementById(id).value;
@@ -2838,7 +2859,7 @@ function calMostra(){
   if(!soloPref && (!calStato.imp.length || (!calStato.paesi.length && !(calStato.valute || []).length))){ box.innerHTML = '<div class="cal-stato">Scegli almeno un livello di impatto e una valuta o un paese.</div>'; return; }
   const ev = soloPref ? calDati.filter(calSegue) : calDati.filter(calFiltra);
   const quando = { oggi: ' oggi', domani: ' domani', settimana: ' questa settimana', prossimi: ' nei prossimi 14 giorni' }[calGiorno] || '';
-  if(!ev.length){ box.innerHTML = '<div class="cal-stato">Nessun dato con questi filtri' + quando + '.</div>'; return; }
+  if(!ev.length){ box.innerHTML = '<div class="cal-stato"><p>Nessun dato con questi filtri' + quando + '.</p>' + (calGiorno === 'settimana' ? '' : '<button type="button" class="btn" onclick="document.querySelector(\'.cal-giorni [data-g=settimana]\').click()">Vedi la settimana</button>') + '</div>'; return; }
   const ora = Date.now(); let prossimo = ev.find(e => new Date(e.date).getTime() >= ora); let html = '<div class="ce-th" aria-hidden="true"><span>Ora</span><span>Valuta</span><span>Evento</span><span>Impatto</span><span>Effettivo</span><span>Previsto</span><span>Precedente</span><span></span></div>', giorno = '';
   const IMPN = { '1': 'Alto', '0': 'Medio', '-1': 'Basso' };
   for(const e of ev){

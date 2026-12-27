@@ -31,7 +31,7 @@
     + 'html[data-tema="scuro"] #rck{background:#1B1B1F;color:#ECECEE;border-color:#2A2A30}html[data-tema="scuro"] #rck p,html[data-tema="scuro"] #rck .rck-v small{color:#A3A3AA}'
     + 'html[data-tema="scuro"] #rck a,html[data-tema="scuro"] #rck button{color:#E7ECF3;border-color:#E7ECF3}html[data-tema="scuro"] #rck button{background:transparent}'
     + 'html[data-tema="scuro"] #rck button.pri{background:#ECECEE;color:#121214}html[data-tema="scuro"] #rck .rck-v{border-color:#2A2A30}'
-    + '@media(max-width:520px){#rck{left:10px;right:10px;bottom:10px;padding:16px 14px 14px}#rck button{flex:1 1 100%}#rck button.lnk{flex:1 1 100%}}';
+    + '@media(max-width:520px){#rck{left:10px;right:10px;bottom:10px;padding:13px 14px 8px;font-size:13px}#rck p{margin:0 0 10px}#rck .rck-t{margin:0 0 3px;font-size:15px}#rck button{flex:1 1 40%;padding:13px 8px}#rck button.lnk{flex:1 1 100%;padding:9px 6px}}';
   var box;
   function chiudi(){ if(box){ box.remove(); box = null; } }
   function mostra(preferenze){
@@ -46,7 +46,7 @@
         + '<div class="rck-v"><div><b>Contenuti esterni</b><small>Il calendario economico di TradingView si carica dai suoi server e può usare cookie propri.</small></div><input type="checkbox" id="rck-est"' + (c && c.esterni ? ' checked' : '') + ' aria-label="Contenuti esterni"></div>'
         + '<p style="margin-top:6px">Non usiamo cookie pubblicitari né di profilazione. ' + info + '.</p>'
         + '<div class="rck-b"><button type="button" class="pri" id="rck-salva">Salva le scelte</button><button type="button" id="rck-tutto">Accetta tutto</button></div>'
-      : '<div class="rck-t">Cookie</div><p>Usiamo solo cookie tecnici, necessari al funzionamento. Niente pubblicità né profilazione. Alcuni contenuti esterni, come il calendario di TradingView, si caricano solo se li accetti. ' + info + '.</p>'
+      : '<div class="rck-t">Cookie</div><p>Solo cookie tecnici: niente pubblicità né profilazione. I contenuti esterni, come TradingView, si caricano solo se li accetti. ' + info + '.</p>'
         + '<div class="rck-b"><button type="button" class="pri" id="rck-tutto">Accetta tutto</button><button type="button" id="rck-no">Solo necessari</button><button type="button" class="lnk" id="rck-pref">Preferenze</button></div>';
     document.body.appendChild(box);
     var q = function(id){ return document.getElementById(id); };

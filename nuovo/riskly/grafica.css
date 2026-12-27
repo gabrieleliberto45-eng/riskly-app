@@ -1,0 +1,132 @@
+/* Riskly · grafica (27 dicembre 2026, Gabriele: "risistema tutte le grafiche e design").
+   Stessa palette 60-30-10. Si carica per ultimo. Meno riquadri, più gerarchia: righe e spazio al posto delle schede. */
+:root{--g-blu:#12263F;--g-riga:#D3D9E1;--g-oro:#F1D58F;--g-orosc:#8A6420}
+html{accent-color:#12263F;scrollbar-color:#8A97A8 transparent}
+html[lang] body :focus-visible{outline:2px solid #2D5B8A;outline-offset:3px}
+html[lang] body input{caret-color:#8A6420}
+
+/* apertura */
+html[lang] body #home .rx-hero{padding:clamp(28px,4.6vw,64px) 0 clamp(36px,5vw,72px);background:#F6F6F3}
+html[lang] body #home .rx-hero h1{font-weight:400!important;font-size:clamp(44px,6.1vw,84px)!important;line-height:.98!important;letter-spacing:-.022em!important;margin:0 0 20px;text-wrap:balance}
+html[lang] body #home .rx-h1b{color:var(--g-orosc)!important;font-style:italic}
+html[lang] body #home .rx-lead{max-width:46ch}
+@media(min-width:992px){html[lang] body #home .rx-due{align-items:start;gap:4.5rem}html[lang] body #home .rx-rot{padding-top:10px}}
+html[lang] body #home .nlh-box{background:none;border:0;border-top:1px solid var(--g-riga);border-radius:0;padding:22px 0 0;margin-top:32px;max-width:540px}
+html[lang] body #home .nlh-box h2{font-size:25px!important;margin:0 0 4px}
+html[lang] body #home .nlh-lab{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+html[lang] body #home .nlh-riga{margin-top:14px}
+html[lang] body #home .rx-num{margin-top:22px;padding-top:18px}
+html[lang] body #home .nlh-msg:empty{display:none}
+
+/* titoli di sezione: il testo sta sotto al titolo, non dall'altra parte della pagina */
+html[lang] body .h2-t{display:block;margin-bottom:clamp(26px,3vw,40px)}
+html[lang] body .h2-t h2{font-size:clamp(34px,4.3vw,56px)!important;line-height:1.02!important;letter-spacing:-.018em!important;text-wrap:balance;max-width:18em!important}
+html[lang] body .h2-t p{margin-top:12px;max-width:60ch;text-wrap:pretty}
+@media(min-width:992px){html[lang] body .h2-sez{padding:88px 0}}
+
+/* i bisogni: colonne con righe, non schede dentro schede */
+html[lang] body #home .nec{gap:36px clamp(24px,3vw,44px)}
+html[lang] body #home .nec-c{background:none;border:0;border-top:2px solid var(--g-blu);border-radius:0;padding:16px 0 0;gap:0}
+html[lang] body #home .nec-c h3{font-size:27px!important;margin:0 0 6px!important}
+html[lang] body #home .nec-d{min-height:3em;margin:0 0 10px}
+html[lang] body #home .nec-c a{border:0;border-top:1px solid var(--g-riga);border-radius:0;padding:14px 0;background:none}
+html[lang] body #home .nec-c a:hover b{text-decoration:underline;text-underline-offset:4px}
+
+/* le sei aree: un solo pannello diviso da righe sottili */
+html[lang] body .eco6{padding:0;background:var(--g-blu);border:0;border-radius:12px;overflow:hidden;margin:0 0 44px}
+html[lang] body .eco6-g{gap:1px;background:rgba(230,236,244,.16)}
+html[lang] body .eco6-c{background:var(--g-blu);border:0;border-radius:0;padding:clamp(20px,2.6vw,34px);transform:none!important;transition:background-color .18s}
+html[lang] body .eco6-c:hover{background:#1B3A5C}
+html[lang] body .eco6-c b{font-family:'Instrument Serif',Georgia,serif;font-weight:400;font-size:clamp(25px,2.4vw,32px);line-height:1.1}
+html[lang] body .eco6-c span{color:#B4C1D2;font-size:14.5px}
+
+/* una operazione, quattro momenti: linea del tempo */
+html[lang] body .flusso{margin:0 0 32px}
+html[lang] body .flusso-t{font:400 clamp(26px,2.6vw,34px)/1.1 'Instrument Serif',Georgia,serif!important;letter-spacing:-.01em;text-transform:none;color:#0E1B2C!important;margin:0 0 26px}
+html[lang] body .flusso ol{gap:0}
+html[lang] body .flusso li{background:none;border:0;border-top:2px solid var(--g-riga);border-radius:0;padding:22px 26px 6px 0}
+html[lang] body .flusso li::before{content:"";position:absolute;top:-7px;left:0;width:12px;height:12px;border-radius:50%;background:#D4AE5A}
+html[lang] body .flusso li::after{display:none!important}
+html[lang] body .fl-q{font:600 14px/1.2 'Instrument Sans',system-ui,sans-serif!important;text-transform:none;letter-spacing:0;color:var(--g-orosc)!important}
+html[lang] body .flusso li p{font-size:14.5px}
+@media(max-width:980px){html[lang] body .flusso ol{grid-template-columns:1fr}html[lang] body .flusso li{border-top:0;border-left:2px solid var(--g-riga);padding:0 0 26px 24px}html[lang] body .flusso li::before{top:3px;left:-7px}html[lang] body .flusso li:last-child{border-left-color:transparent}}
+
+/* tre passi: numeri grandi, senza riquadri */
+html[lang] body .h2-passi{gap:28px clamp(24px,4vw,56px)}
+html[lang] body .h2-passi li{background:none;border:0;border-radius:0;padding:0}
+html[lang] body .h2-passi li::before{width:auto;height:auto;display:block;background:none!important;color:var(--g-orosc);font:400 60px/1 'Instrument Serif',Georgia,serif;margin:0 0 6px}
+
+/* software: Riskly Pro in testa a tutta larghezza, poi gli altri cinque */
+@media(min-width:1120px){html[lang] body .h2-carte .h2-carta.pro{grid-column:1/-1}html[lang] body .h2-carte .h2-carta:nth-child(n+5){grid-column:span 3}}
+html[lang] body .h2-carta{border-radius:12px;padding:clamp(20px,2vw,28px)}
+html[lang] body .h2-carta h3{font-size:30px!important}
+html[lang] body .h2-carta.pro h3{font-size:clamp(36px,4vw,52px)!important}
+html[lang] body .h2-carta.pro p{max-width:58ch;font-size:17px}
+@media(min-width:800px){html[lang] body .h2-carta.pro{grid-template-columns:1fr auto;grid-template-rows:auto auto auto;column-gap:48px;padding:36px 40px}
+ html[lang] body .h2-carta.pro>small,html[lang] body .h2-carta.pro>h3,html[lang] body .h2-carta.pro>p{grid-column:1}
+ html[lang] body .h2-carta.pro>.costo{grid-column:2;grid-row:1/3;align-self:end;font-size:44px;margin:0}
+ html[lang] body .h2-carta.pro>.h2-btn{grid-column:2;grid-row:3;margin:0;align-self:start}}
+
+/* video, frase, fascia gratis */
+html[lang] body .lavoro{padding-top:clamp(48px,6vw,88px)!important}
+html[lang] body .lavoro h2{padding-top:0!important;font-size:clamp(34px,4.3vw,56px)!important}html[lang] body .lavoro h2::before{display:none!important}
+html[lang] body .nh .frase{padding:clamp(44px,6vw,84px) 0!important}
+html[lang] body .nh .frase blockquote{font-size:clamp(32px,4.4vw,60px)!important;line-height:1.08!important;max-width:20em;text-wrap:balance}
+html[lang] body .h2-sez.nera .h2-tre{gap:0}
+html[lang] body .h2-sez.nera .h2-carta{background:none!important;border:0;border-top:1px solid rgba(230,236,244,.28);border-radius:0;padding:22px 28px 22px 0;transform:none!important}
+html[lang] body .h2-sez.nera .h2-carta .va{color:var(--g-oro)!important;margin-top:6px}
+html[lang] body .h2-sez.nera .h2-carta:hover .va{text-decoration:underline;text-underline-offset:4px}
+
+/* pagina Software */
+html[lang] body #bot .lancio-box{background:#fff!important;border:1px solid var(--g-riga)!important;border-radius:12px!important;padding:22px 24px!important;box-shadow:none!important}
+html[lang] body #bot .contatore[hidden]{display:none!important}
+html[lang] body #bot .trova{border-radius:12px;background:#fff}
+html[lang] body #bot .trova-k{display:none}
+html[lang] body #bot .bot{border-radius:12px!important;box-shadow:none!important}
+html[lang] body #bot .bot .btn{border-radius:8px!important}
+html[lang] body #bot .programma{margin-top:0!important;border-top:0!important}
+html[lang] body #bot .programma summary{padding:14px 0!important;font-size:16px!important;border-top:1px solid var(--g-riga)!important;border-bottom:0!important}
+html[lang] body #bot .bot .plat{color:#4A5768!important}
+html[lang] body #tornaHome{border-radius:8px!important}
+
+/* schede dei singoli software */
+html[lang] body main.wrap>.hero:has(.compra){margin-top:14px;align-items:center}
+html[lang] body main.wrap>.hero:has(.compra) .k{color:var(--g-oro)!important;text-transform:none;letter-spacing:0;font-size:14px;font-weight:600}
+html[lang] body main.wrap>.hero:has(.compra) h1{font-size:clamp(38px,4.8vw,62px);line-height:1.02;letter-spacing:-.018em;text-wrap:balance}
+html[lang] body main.wrap>section>h2{font-family:'Instrument Serif',Georgia,serif;font-weight:400;font-size:clamp(28px,3vw,38px);line-height:1.1;margin-bottom:16px}
+html[lang] body main.wrap>section{padding:30px 0}
+html[lang] body main.wrap .altri{gap:0 28px}
+html[lang] body main.wrap .altri a{background:none;border:0;border-top:1px solid var(--g-riga);border-radius:0;padding:14px 0}
+html[lang] body main.wrap .altri a:hover b{text-decoration:underline;text-underline-offset:4px}
+@media(max-width:600px){html[lang] body main.wrap .tab-s table{font-size:13px}html[lang] body main.wrap .tab-s th,html[lang] body main.wrap .tab-s td{padding:9px 5px}html[lang] body main.wrap .tab-s thead th{font-size:10.5px;letter-spacing:0;text-transform:none;overflow-wrap:anywhere}}
+
+html[lang] body #home .rx-hero .nlh-sez,html[lang] body #home .rx-hero section{padding:0!important;margin-top:0;margin-bottom:0}
+html[lang] body #home .nlh-box h2{max-width:none!important}
+html[lang] body #bot .bot{min-width:0}
+html[lang] body #bot .bot div:has(>.programma){width:100%;max-width:none!important;padding:0!important;margin-left:0!important;margin-right:0!important}
+html[lang] body #bot .pz-sez,html[lang] body #bot .lancio-box~*{border-top-width:0!important}
+html[lang] body #bot .capture h3{font-family:'Instrument Serif',Georgia,serif!important;font-weight:400!important;font-stretch:100%!important;font-size:clamp(28px,3vw,38px)!important}
+html[lang] body #bot .capture{border-top:1px solid var(--g-riga)!important}
+
+/* primi passi: i passi sono davvero in ordine, quindi il numero resta */
+html[lang] body.guida h1,html[lang] body.guida h2{font-family:'Instrument Serif',Georgia,serif!important;font-weight:400!important;font-stretch:100%!important;letter-spacing:-.015em}
+html[lang] body.guida h1{font-size:clamp(40px,5.4vw,64px)!important;line-height:1.02;margin:0 0 14px;text-wrap:balance}
+html[lang] body.guida h2{font-size:30px!important;line-height:1.1;margin:2px 0 12px!important}
+html[lang] body.guida .passo{font:600 14px 'Instrument Sans',system-ui,sans-serif!important;color:#8A6420!important;text-transform:none!important;letter-spacing:0!important;margin-top:34px;padding-top:22px;border-top:1px solid var(--g-riga)}
+html[lang] body.guida .k{display:none}
+html[lang] body.guida .nota{border:0!important;border-radius:10px;background:#E9EDF3!important;padding:14px 18px!important}
+html[lang] body.guida a{color:#8A6420}html[lang] body.guida header a,html[lang] body.guida footer a{color:inherit}
+html[lang] body #bot .plats .plat{color:var(--g-oro)!important}html[lang] body #bot .bot .plats .plat{color:#4A5768!important}
+html[lang] body .bot-cop img{border-radius:10px;background:#12263F}
+html[lang] body .lavoro video{background:#12263F}
+
+/* corsi, piani del journal: stessi numeri e stessi pulsanti del resto */
+html[lang] body #journal h2,html[lang] body #journal .capture h3{font-family:'Instrument Serif',Georgia,serif!important;font-weight:400!important;font-stretch:100%!important}
+html[lang] body #journal [class*=pr],html[lang] body #journal .per,html[lang] body #corso .pz-corso *,html[lang] body #corso [class*=pr],html[lang] body #corso [class*=meta]{font-family:'Instrument Sans',system-ui,sans-serif!important;font-variant-numeric:tabular-nums}
+html[lang] body #journal .btn{border-radius:8px!important}
+html[lang] body #journal .capture{border-top:1px solid var(--g-riga)!important}
+html[lang] body #journal .plan :is(.nm,.pr,.pr small,.save,.tagline,.tagline *),html[lang] body #journal .pz-sez span,html[lang] body #journal .cap-slim b,html[lang] body #corso :is(.cp-tag,.cp-num,.cp-prezzo,.cp-prezzo *,.c-num,.c-durata){font-family:'Instrument Sans',system-ui,sans-serif!important;font-variant-numeric:tabular-nums;letter-spacing:0}
+html[lang] body #journal .pz-sez h3{font-family:'Instrument Serif',Georgia,serif!important;font-weight:400!important;font-stretch:100%!important;letter-spacing:-.015em}
+html[lang] body #journal .pz-sez{border-bottom:0!important}
+html[lang] body #journal .plans,html[lang] body #journal .cap-slim{border-top-width:0!important}
+html[lang] body #journal .plan{box-shadow:none!important}

@@ -26,7 +26,7 @@ function rSegnaGestore(email){ if(['gabrieleliberto1212@gmail.com','gabrielelibe
 <meta property="og:url" content="https://riskly.trade/">
 <meta property="og:title" content="Riskly — Il mercato non lo controlli. Tutto il resto sì.">
 <meta property="og:description" content="Software per MT4 e MT5, corso di gestione del rischio, journal, calcolatori e calendario economico. Nessun segnale, nessuna promessa di guadagno.">
-<meta property="og:image" content="https://riskly.trade/anteprima.png?v=2">
+<meta property="og:image" content="https://riskly.trade/anteprima.png?v=3">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Riskly — Il mercato non lo controlli. Tutto il resto sì.">
@@ -2509,6 +2509,7 @@ nav.z{position:sticky;top:0;z-index:60}
 </style>
 <link rel="stylesheet" href="/serio.css?v=5">
 <link rel="stylesheet" href="/paletta.css?v=2">
+<link rel="stylesheet" href="/grafica.css?v=1">
 <script>
 /* ritorno da Stripe: qualunque indirizzo usi Stripe, chi ha appena pagato va all'area clienti */
 (function(){
@@ -2571,7 +2572,6 @@ nav.z{position:sticky;top:0;z-index:60}
   <!-- prima schermata (15 novembre 2026, Gabriele: "più distintiva e riconoscibile", "demo interattiva di Riskly Pro") -->
   <section class="rx-hero"><div class="h2w rx-due">
     <div class="rx-testo">
-      <p class="rx-k"><span>Software · Strumenti · News · Journal</span></p>
       <h1>Il mercato non lo controlli.<br><span class="rx-h1b">Il resto sì.</span></h1>
       <p class="rx-lead">Software per MetaTrader, calcolatori gratuiti, notizie sui mercati e un journal. Decidi quanto rischiare, rispetti le tue regole e misuri come operi, in un unico posto.</p>
       <div class="h2-az">
@@ -2682,19 +2682,19 @@ nav.z{position:sticky;top:0;z-index:60}
   <section class="h2-sez" id="esigenza"><div class="h2w">
     <div class="h2-t"><h2>Parti da quello che ti serve.</h2><p>Quattro bisogni, tutti i prodotti Riskly. Scegli il tuo e vai dritto alla scheda.</p></div>
     <div class="nec">
-      <div class="nec-c"><p class="nec-n">01</p><h3>Non perdere troppo</h3><p class="nec-d">Limiti giornalieri, perdite di fila, revenge trading.</p>
+      <div class="nec-c"><h3>Non perdere troppo</h3><p class="nec-d">Limiti giornalieri, perdite di fila, revenge trading.</p>
         <a href="/software/riskguard"><b>RiskGuard</b><span>ti ferma dopo le perdite</span><em>69 €</em></a>
         <a href="/software/riskly-pro"><b>Riskly Pro</b><span>limiti, lotto e notizie in uno</span><em>99 €</em></a>
         <a href="https://strumenti.riskly.trade/#posizione"><b>Calcolatore del lotto</b><span>quanto aprire per rischiare l'1%</span><em class="gr">gratis</em></a></div>
-      <div class="nec-c"><p class="nec-n">02</p><h3>Gestire le posizioni</h3><p class="nec-d">Stop, pareggio, trailing e uscite a scaglioni.</p>
+      <div class="nec-c"><h3>Gestire le posizioni</h3><p class="nec-d">Stop, pareggio, trailing e uscite a scaglioni.</p>
         <a href="/software/trademanager"><b>TradeManager</b><span>stop, pareggio e trailing</span><em>49 €</em></a>
         <a href="/software/scalein"><b>ScaleIn</b><span>uscite a scaglioni</span><em>49 €</em></a>
         <a href="/software/risklytrailing"><b>RisklyTrailing</b><span>lascia correre i profitti</span><em>49 €</em></a></div>
-      <div class="nec-c"><p class="nec-n">03</p><h3>Più conti e prop firm</h3><p class="nec-d">Stesso rischio ovunque, regole della challenge.</p>
+      <div class="nec-c"><h3>Più conti e prop firm</h3><p class="nec-d">Stesso rischio ovunque, regole della challenge.</p>
         <a href="/software/risklycopy"><b>RisklyCopy</b><span>copia con il lotto ricalcolato</span><em>79 €</em></a>
         <a href="/software/riskguard"><b>RiskGuard</b><span>limite giornaliero della prop</span><em>69 €</em></a>
         <a href="https://strumenti.riskly.trade/#prop"><b>Calcolatore prop firm</b><span>quante perdite ti restano</span><em class="gr">gratis</em></a></div>
-      <div class="nec-c"><p class="nec-n">04</p><h3>Capire e migliorare</h3><p class="nec-d">Dove sbagli, cosa muove il mercato, come studiare.</p>
+      <div class="nec-c"><h3>Capire e migliorare</h3><p class="nec-d">Dove sbagli, cosa muove il mercato, come studiare.</p>
         <a href="#" onclick="vaiA('journal','pz-journal');return false"><b>Journal</b><span>dove perdi, orari, regole</span><em>da 2,99 €/mese</em></a>
         <a href="https://news.riskly.trade"><b>Riskly News</b><span>oro, dollaro e Fed ogni giorno</span><em>6,99 €/mese</em></a>
         <a href="#" onclick="go('corso');return false"><b>Videocorso</b><span>50 lezioni sul rischio</span><em>199 €</em></a></div>
@@ -2705,7 +2705,6 @@ nav.z{position:sticky;top:0;z-index:60}
     <div class="h2-t"><h2>Riskly è un sistema, non un catalogo.</h2><p>Cinque parti collegate per gestire il rischio prima, durante e dopo ogni operazione. Puoi usarne una sola: più ne usi, più il quadro è completo.</p></div>
     <!-- ecosistema in 6 aree (14 novembre 2026, proposta di Gabriele: Protect, Manage, Calculate, Analyze, Understand, Monitor) -->
     <div class="eco6">
-      <div class="eco6-t"><b>RISKLY</b><span>L'ecosistema per gestire il rischio nel trading</span><em>Controlla il tuo rischio</em></div>
       <div class="eco6-g">
         <a class="eco6-c" href="#" onclick="go('bot');return false"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg><b>Proteggi</b><span>RiskGuard · Riskly Pro</span></a>
         <a class="eco6-c" href="#" onclick="go('bot');return false"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg><b>Gestisci</b><span>TradeManager · ScaleIn · RisklyCopy · RisklyTrailing</span></a>
@@ -2734,18 +2733,19 @@ nav.z{position:sticky;top:0;z-index:60}
     <ol class="h2-passi">
       <li><b>Scegli quello che ti serve</b><p>Dici cosa vuoi che faccia e ti indichiamo il software giusto. Ogni scheda spiega cosa fa e cosa non fa.</p><a href="#" onclick="go('bot');return false">Trova il tuo strumento →</a></li>
       <li><b>Paghi una volta</b><p>Con il prezzo scritto prima del pulsante. Nessun rinnovo.</p></li>
-      <li><b>Lo installi da MetaTrader</b><p>Il software compare subito nella sezione Market di MetaTrader; la guida passo passo è nella scheda. Se serve, ti seguiamo noi.</p></li>
+      <li><b>Ricevi i file e lo installi</b><p>Entro 24 ore lavorative ti mandiamo i file abilitati per il tuo conto MetaTrader, con la guida passo passo. Se serve, ti seguiamo noi.</p></li>
     </ol>
   </div></section>
 
   <section class="h2-sez alt"><div class="h2w">
     <div class="h2-t"><h2>I nostri software.</h2><p>Ognuno fa una cosa precisa, Riskly Pro le fa tutte. Prezzo una tantum.</p></div>
     <div class="h2-carte">
+      <div class="h2-carta pro"><small>Il più completo</small><h3><a href="/software/riskly-pro">Riskly Pro</a></h3><p>RiskGuard, TradeManager e ScaleIn in un solo software che conosce tutte le posizioni aperte. Il lotto è già calcolato sui pulsanti BUY e SELL.</p><div class="costo">99 €<em>una volta</em></div><a class="h2-btn pri" href="/software/riskly-pro">Vedi Riskly Pro →</a></div>
       <div class="h2-carta"><small>Ti ferma dopo le perdite</small><h3><a href="/software/riskguard">RiskGuard</a></h3><p>Dopo N perdite di fila, il numero lo scegli tu, blocca le nuove operazioni e chiude MetaTrader fino a mezzanotte.</p><div class="costo">69 €<em>una volta</em></div><a class="h2-btn" href="/software/riskguard">Vedi RiskGuard →</a></div>
       <div class="h2-carta"><small>Stop, break-even e trailing</small><h3><a href="/software/trademanager">TradeManager</a></h3><p>Mette stop loss e take profit se mancano, sposta lo stop in pari e poi lo fa seguire il prezzo. Tutto in pip.</p><div class="costo">49 €<em>una volta</em></div><a class="h2-btn" href="/software/trademanager">Vedi TradeManager →</a></div>
       <div class="h2-carta"><small>Ingressi a scaglioni</small><h3><a href="/software/scalein">ScaleIn</a></h3><p>Replica la tua posizione in più scaglioni con take profit diversi. Si ferma se il rischio totale è troppo alto.</p><div class="costo">49 €<em>una volta</em></div><a class="h2-btn" href="/software/scalein">Vedi ScaleIn →</a></div>
-      <div class="h2-carta pro"><small>Il più completo</small><h3><a href="/software/riskly-pro">Riskly Pro</a></h3><p>RiskGuard, TradeManager e ScaleIn in un solo software che conosce tutte le posizioni aperte. Il lotto è già calcolato sui pulsanti BUY e SELL.</p><div class="costo">99 €<em>una volta</em></div><a class="h2-btn pri" href="/software/riskly-pro">Vedi Riskly Pro →</a></div>
       <div class="h2-carta"><small>Copia su altri conti</small><h3><a href="/software/risklycopy">RisklyCopy</a></h3><p>Il lotto si ricalcola sul saldo di ogni conto: stesso rischio, non lo stesso lotto. Funziona tra MetaTrader 4 e 5.</p><div class="costo">79 €<em>una volta</em></div><a class="h2-btn" href="/software/risklycopy">Vedi RisklyCopy →</a></div>
+      <div class="h2-carta"><small>Lascia correre i profitti</small><h3><a href="/software/risklytrailing">RisklyTrailing</a></h3><p>Divide la tua entrata in più posizioni senza take profit e le gestisce con uno stop a gradini: le prime bloccano il profitto presto, le ultime restano nel trend.</p><div class="costo">49 €<em>una volta</em></div><a class="h2-btn" href="/software/risklytrailing">Vedi RisklyTrailing →</a></div>
     </div>
   </div></section>
 
@@ -2755,23 +2755,23 @@ nav.z{position:sticky;top:0;z-index:60}
       <p class="intro">Gli stessi video che pubblichiamo su TikTok e Instagram: il grafico si muove e vedi passo passo cosa fa ogni software. Tocca un video per farlo partire con l'audio.</p>
       <div class="lav-fila">
         <figure class="lav">
-          <video src="/video/riskguard.mp4" poster="/video/riskguard.jpg" muted loop playsinline preload="none" controls aria-label="Video dimostrativo di RiskGuard"></video>
+          <video src="/video/riskguard.mp4" poster="/img/vid-riskguard.webp" muted loop playsinline preload="none" controls aria-label="Video dimostrativo di RiskGuard"></video>
           <figcaption><b>RiskGuard</b><span>Alla terza perdita di fila mette in pausa: la quarta operazione non parte.</span></figcaption>
         </figure>
         <figure class="lav">
-          <video src="/video/risklypro.mp4" poster="/video/risklypro.jpg" muted loop playsinline preload="none" controls aria-label="Video dimostrativo di Riskly Pro"></video>
+          <video src="/video/risklypro.mp4" poster="/img/vid-riskly-pro.webp" muted loop playsinline preload="none" controls aria-label="Video dimostrativo di Riskly Pro"></video>
           <figcaption><b>Riskly Pro</b><span>Lotto calcolato sul rischio, niente aperture vicino alle notizie, uscite a scaglioni.</span></figcaption>
         </figure>
         <figure class="lav">
-          <video src="/video/trademanager.mp4" poster="/video/trademanager.jpg" muted loop playsinline preload="none" controls aria-label="Video dimostrativo di TradeManager"></video>
+          <video src="/video/trademanager.mp4" poster="/img/vid-trademanager.webp" muted loop playsinline preload="none" controls aria-label="Video dimostrativo di TradeManager"></video>
           <figcaption><b>TradeManager</b><span>Stop e take profit automatici, pareggio a +20 pip, poi lo stop segue il prezzo.</span></figcaption>
         </figure>
         <figure class="lav">
-          <video src="/video/scalein.mp4" poster="/video/scalein.jpg" muted loop playsinline preload="none" controls aria-label="Video dimostrativo di ScaleIn"></video>
+          <video src="/video/scalein.mp4" poster="/img/vid-scalein.webp" muted loop playsinline preload="none" controls aria-label="Video dimostrativo di ScaleIn"></video>
           <figcaption><b>ScaleIn</b><span>Apri una posizione: lui apre le altre parti con take profit scaglionati.</span></figcaption>
         </figure>
         <figure class="lav">
-          <video src="/video/risklycopy.mp4" poster="/video/risklycopy.jpg" muted loop playsinline preload="none" controls aria-label="Video dimostrativo di RisklyCopy"></video>
+          <video src="/video/risklycopy.mp4" poster="/img/vid-risklycopy.webp" muted loop playsinline preload="none" controls aria-label="Video dimostrativo di RisklyCopy"></video>
           <figcaption><b>RisklyCopy</b><span>Copia sugli altri conti con il lotto ricalcolato sul saldo di ognuno.</span></figcaption>
         </figure>
       </div>
@@ -2972,7 +2972,7 @@ nav.z{position:sticky;top:0;z-index:60}
       <div class="bots">
         <!-- RISKGUARD -->
         <div class="bot hi">
-          <picture class="bot-cop"><source srcset="/img/bot-riskguard-v2.webp" type="image/webp"><img src="/img/bot-riskguard-v2.jpg" width="1200" height="675" loading="lazy" alt="RiskGuard: esempio di come lavora"></picture>
+          <picture class="bot-cop"><source srcset="/img/bot-riskguard-v4.webp" type="image/webp"><img src="/img/bot-riskguard-v4.jpg" width="1200" height="675" loading="lazy" alt="RiskGuard: esempio di come lavora"></picture>
           <span class="badge g">Consigliato per iniziare</span>
           <h3>RiskGuard</h3>
           <div class="plats" style="margin-bottom:11px">
@@ -3007,7 +3007,7 @@ nav.z{position:sticky;top:0;z-index:60}
 
         <!-- TRADEMANAGER -->
         <div class="bot">
-          <picture class="bot-cop"><source srcset="/img/bot-trademanager-v2.webp" type="image/webp"><img src="/img/bot-trademanager-v2.jpg" width="1200" height="675" loading="lazy" alt="TradeManager: esempio di come lavora"></picture>
+          <picture class="bot-cop"><source srcset="/img/bot-trademanager-v4.webp" type="image/webp"><img src="/img/bot-trademanager-v4.jpg" width="1200" height="675" loading="lazy" alt="TradeManager: esempio di come lavora"></picture>
           <span class="badge g">Il più semplice</span>
           <h3>TradeManager</h3>
           <div class="plats" style="margin-bottom:11px">
@@ -3039,7 +3039,7 @@ nav.z{position:sticky;top:0;z-index:60}
 
         <!-- SCALEIN -->
         <div class="bot">
-          <picture class="bot-cop"><source srcset="/img/bot-scalein-v2.webp" type="image/webp"><img src="/img/bot-scalein-v2.jpg" width="1200" height="675" loading="lazy" alt="ScaleIn: esempio di come lavora"></picture>
+          <picture class="bot-cop"><source srcset="/img/bot-scalein-v4.webp" type="image/webp"><img src="/img/bot-scalein-v4.jpg" width="1200" height="675" loading="lazy" alt="ScaleIn: esempio di come lavora"></picture>
           <span class="badge">Per chi scala</span>
           <h3>ScaleIn</h3>
           <div class="plats" style="margin-bottom:11px">
@@ -3073,7 +3073,7 @@ nav.z{position:sticky;top:0;z-index:60}
 
         <!-- RISKLY PRO -->
         <div class="bot">
-          <picture class="bot-cop"><source srcset="/img/bot-riskly-pro-v3.webp" type="image/webp"><img src="/img/bot-riskly-pro-v3.jpg" width="1200" height="675" loading="lazy" alt="Riskly Pro: esempio di come lavora"></picture>
+          <picture class="bot-cop"><source srcset="/img/bot-riskly-pro-v4.webp" type="image/webp"><img src="/img/bot-riskly-pro-v4.jpg" width="1200" height="675" loading="lazy" alt="Riskly Pro: esempio di come lavora"></picture>
           <span class="badge">Il più completo</span>
           <h3>Riskly Pro</h3>
           <div class="plats" style="margin-bottom:11px">
@@ -3109,7 +3109,7 @@ nav.z{position:sticky;top:0;z-index:60}
 
         <!-- RISKLYCOPY -->
         <div class="bot">
-          <picture class="bot-cop"><source srcset="/img/bot-risklycopy-v2.webp" type="image/webp"><img src="/img/bot-risklycopy-v2.jpg" width="1200" height="675" loading="lazy" alt="RisklyCopy: esempio di come lavora"></picture>
+          <picture class="bot-cop"><source srcset="/img/bot-risklycopy-v4.webp" type="image/webp"><img src="/img/bot-risklycopy-v4.jpg" width="1200" height="675" loading="lazy" alt="RisklyCopy: esempio di come lavora"></picture>
           <span class="badge">Nuovo</span>
           <h3>RisklyCopy</h3>
           <div class="plats" style="margin-bottom:11px">
@@ -3140,6 +3140,7 @@ nav.z{position:sticky;top:0;z-index:60}
           </details>
         </div>
         <div class="bot">
+          <picture class="bot-cop"><source srcset="/img/bot-risklytrailing-v4.webp" type="image/webp"><img src="/img/bot-risklytrailing-v4.jpg" width="1200" height="675" loading="lazy" alt="RisklyTrailing: esempio di come lavora"></picture>
           <span class="badge">Nuovo</span>
           <h3>RisklyTrailing</h3>
           <p class="sub">Divide la tua entrata manuale in più posizioni senza take profit e le gestisce con uno stop a gradini: le prime bloccano il profitto presto, le ultime restano nel trend.</p>
@@ -3223,23 +3224,23 @@ nav.z{position:sticky;top:0;z-index:60}
         </div>
         <div class="vbot">
           <figure class="vb">
-            <video src="video/risklypro.mp4" poster="video/risklypro.jpg" muted loop playsinline preload="none" controls></video>
+            <video src="video/risklypro.mp4" poster="/img/vid-riskly-pro.webp" muted loop playsinline preload="none" controls></video>
             <figcaption><b>Riskly Pro</b><span>Lotto calcolato sul rischio, niente aperture vicino alle notizie, entrata in 3 parti con pareggio e trailing stop.</span></figcaption>
           </figure>
           <figure class="vb">
-            <video src="video/riskguard.mp4" poster="video/riskguard.jpg" muted loop playsinline preload="none" controls></video>
+            <video src="video/riskguard.mp4" poster="/img/vid-riskguard.webp" muted loop playsinline preload="none" controls></video>
             <figcaption><b>RiskGuard</b><span>Massimo 3 perdite di fila: alla terza mette in pausa e la quarta operazione non parte.</span></figcaption>
           </figure>
           <figure class="vb">
-            <video src="video/trademanager.mp4" poster="video/trademanager.jpg" muted loop playsinline preload="none" controls></video>
+            <video src="video/trademanager.mp4" poster="/img/vid-trademanager.webp" muted loop playsinline preload="none" controls></video>
             <figcaption><b>TradeManager</b><span>Stop e take profit automatici, pareggio a +20 pip, poi lo stop segue il prezzo.</span></figcaption>
           </figure>
           <figure class="vb">
-            <video src="video/scalein.mp4" poster="video/scalein.jpg" muted loop playsinline preload="none" controls></video>
+            <video src="video/scalein.mp4" poster="/img/vid-scalein.webp" muted loop playsinline preload="none" controls></video>
             <figcaption><b>ScaleIn</b><span>Apri una posizione: il software apre le altre parti con take profit scaglionati.</span></figcaption>
           </figure>
           <figure class="vb">
-            <video src="video/risklycopy.mp4" poster="video/risklycopy.jpg" muted loop playsinline preload="none" controls></video>
+            <video src="video/risklycopy.mp4" poster="/img/vid-risklycopy.webp" muted loop playsinline preload="none" controls></video>
             <figcaption><b>RisklyCopy</b><span>Copia le operazioni dal conto principale agli altri, con il lotto ricalcolato sul saldo di ogni conto.</span></figcaption>
           </figure>
         </div>
@@ -3527,7 +3528,7 @@ nav.z{position:sticky;top:0;z-index:60}
         <p class="lead">Registra le operazioni (anche in automatico dai software), misura winrate, drawdown e disciplina, e segui le regole delle prop firm. 7 giorni di prova, senza carta.</p>
       </div>
 
-      <picture class="j-cop"><source srcset="/img/journal-v3.webp" type="image/webp"><img src="/img/journal-v3.jpg" width="1200" height="675" loading="lazy" alt="Il journal Riskly: regole rispettate, winrate, drawdown e limiti delle prop firm"></picture>
+      <picture class="j-cop"><source srcset="/img/journal-v4.webp" type="image/webp"><img src="/img/journal-v4.jpg" width="1200" height="675" loading="lazy" alt="Il journal Riskly: regole rispettate, winrate, drawdown e limiti delle prop firm"></picture>
 
       <div class="pz-sez" id="pz-journal"><h3>Piani del journal</h3><span>7 GIORNI DI PROVA · SENZA CARTA</span></div>
       <div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:22px">
@@ -3983,7 +3984,7 @@ nav.z{position:sticky;top:0;z-index:60}
 
       <div class="cp-griglia">
         <article class="cp" id="corso-rischio">
-          <picture class="cp-img"><source srcset="/img/corso-rischio.webp" type="image/webp"><img src="/img/corso-rischio.jpg" width="1200" height="675" loading="lazy" alt="Videocorso Riskly sulla gestione del rischio"></picture>
+          <picture class="cp-img"><source srcset="/img/corso-rischio-v2.webp" type="image/webp"><img src="/img/corso-rischio-v2.jpg" width="1200" height="675" loading="lazy" alt="Videocorso Riskly sulla gestione del rischio"></picture>
           <div class="cp-corpo">
             <span class="cp-tag">Disponibile</span>
             <h3>Gestione del rischio</h3>
@@ -4104,7 +4105,7 @@ nav.z{position:sticky;top:0;z-index:60}
           </div>
         </article>
         <article class="cp" id="corso-fondamentale">
-          <picture class="cp-img"><img src="/img/corso-fondamentale.webp" width="1200" height="675" loading="lazy" alt="Videocorso Riskly di analisi fondamentale"></picture>
+          <picture class="cp-img"><img src="/img/corso-fondamentale-v2.webp" width="1200" height="675" loading="lazy" alt="Videocorso Riskly di analisi fondamentale"></picture>
           <div class="cp-corpo">
             <span class="cp-tag">Nuovo</span>
             <h3>Analisi fondamentale</h3>
@@ -4215,7 +4216,7 @@ nav.z{position:sticky;top:0;z-index:60}
           </div>
         </article>
         <article class="cp cp-pacchetto" id="pacchetto-corsi">
-          <picture class="cp-img"><source srcset="/img/corso-pacchetto.webp" type="image/webp"><img src="/img/corso-pacchetto.jpg" width="1200" height="675" loading="lazy" alt="Pacchetto Riskly: corso di gestione del rischio e di analisi fondamentale"></picture>
+          <picture class="cp-img"><source srcset="/img/corso-pacchetto-v2.webp" type="image/webp"><img src="/img/corso-pacchetto-v2.jpg" width="1200" height="675" loading="lazy" alt="Pacchetto Riskly: corso di gestione del rischio e di analisi fondamentale"></picture>
           <div class="cp-corpo">
             <span class="cp-tag">Conviene</span>
             <h3>Pacchetto: i due corsi</h3>

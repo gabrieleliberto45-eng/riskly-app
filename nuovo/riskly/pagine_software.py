@@ -164,7 +164,7 @@ def pagina(p):
                     for f, chi in CONFRONTO.items() if any(c in chi for c in confr))
     righe += "<tr><td>Prezzo</td>" + ''.join(f"<td class=\"{'qui' if c == s else ''}\">{PER[c]['prezzo']} €</td>" for c in confr) + "</tr>"
     testa = "<tr><th>Funzione</th>" + ''.join(f"<th class=\"{'qui' if c == s else ''}\">{'<a href=\"/software/' + c + '\">' + e(PER[c]['nome']) + '</a>' if c != s else e(PER[c]['nome'])}</th>" for c in confr) + "</tr>"
-    altri = ''.join(f'<a href="/software/{x["slug"]}"><b>{e(x["nome"])}</b><span>{e(x["esigenza"])} · {x["prezzo"]} $</span></a>' for x in P if x['slug'] != s)
+    altri = ''.join(f'<a href="/software/{x["slug"]}"><b>{e(x["nome"])}</b><span>{e(x["esigenza"])} · {x["prezzo"]} €</span></a>' for x in P if x['slug'] != s)
     nav = ''.join(f'<a href="/software/{x["slug"]}"{" class=on" if x["slug"] == s else ""}>{e(x["nome"])}</a>' for x in P)
     return f"""<!doctype html>
 <html lang="it">
@@ -178,6 +178,7 @@ def pagina(p):
 <link href="/fonts.css" rel="stylesheet">
 <style>{CSS}</style>
 <link rel="stylesheet" href="/paletta.css?v=2">
+<link rel="stylesheet" href="/grafica.css?v=1">
 </head>
 <body>
 <header><div class="wrap">
@@ -199,7 +200,7 @@ def pagina(p):
       <p class="nota"><b>Per chi è:</b> {e(p['per'])}</p>
     </div>
     <figure class="video">
-      <video src="/video/{p['video']}.mp4" poster="/video/{p['video']}.jpg" muted loop playsinline preload="none" controls aria-label="Video dimostrativo di {e(p['nome'])}"></video>
+      <video src="/video/{p['video']}.mp4" poster="/img/vid-{p['slug']}.webp" muted loop playsinline preload="none" controls aria-label="Video dimostrativo di {e(p['nome'])}"></video>
       <p>{e(p['didascalia'])}<em>Simulazione illustrativa, non una registrazione di operazioni reali e non rappresentativa di risultati ottenibili.</em></p>
     </figure>
   </div>
@@ -227,7 +228,7 @@ def pagina(p):
     <h2>Dopo l'acquisto</h2>
     <ol class="passi">
       <li><b>Ricevi file e licenza</b><p>Entro 24 ore lavorative ti mandiamo il file per il tuo conto e la licenza.</p></li>
-      <li><b>Lo installi con la guida</b><p>Cinque passi, con le immagini. Se serve ti seguiamo noi, anche su Telegram.</p></li>
+      <li><b>Lo installi con la guida</b><p>Cinque passi, circa 10 minuti. Se serve ti seguiamo noi, anche su Telegram.</p></li>
       <li><b>Lo provi su demo</b><p>Prima di usarlo sul conto vero, provalo qualche giorno su un conto demo.</p></li>
     </ol>
     <div class="risorse" style="margin-top:14px">

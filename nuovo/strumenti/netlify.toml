@@ -11,3 +11,11 @@
   from = "/calendario"
   to = "/index.html"
   status = 200
+
+# cambi di riferimento della BCE per il calcolatore del lotto (stesso dominio, nessuna richiesta del browser a terzi)
+[[redirects]]
+  from = "/api/cambi"
+  to = "https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml"
+  status = 200
+  force = true
+

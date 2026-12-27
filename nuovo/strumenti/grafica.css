@@ -1,0 +1,106 @@
+/* Riskly Strumenti · grafica (27 dicembre 2026, Gabriele: "risistema tutte le grafiche e design").
+   Stessa palette 60-30-10. Si carica per ultimo. Numeri a sinistra, risultato a destra sul pannello blu notte. */
+:root{--g-campo:#fff;--g-bordo:#C3CBD6;--g-blu:#12263F;--g-riga:rgba(230,236,244,.16);--g-chiaro:#E6ECF4;--g-tenue:#B4C1D2;--g-oro:#F1D58F;--g-su:#7FD9AE;--g-giu:#FFA79C}
+html[data-tema="scuro"]{--g-campo:#1B1B1F;--g-bordo:#45454D;--g-blu:#1F2A3A}
+html{scrollbar-color:#8A97A8 transparent;accent-color:#12263F}
+html[lang] body input,html[lang] body select{caret-color:#8A6420}
+html[lang] body :focus-visible{outline:2px solid #2D5B8A!important;outline-offset:2px}
+html[data-tema="scuro"][lang] body :focus-visible{outline-color:#F2B83A!important}
+
+/* apertura: titolo e guida nello stesso pannello */
+.apertura{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:40px;align-items:center;background:var(--g-blu);border-radius:12px;padding:36px 40px;margin:24px 0 20px}
+html[lang] body .apertura .sez-titolo.pagina{background:none!important;padding:0!important;margin:0!important;text-align:left;max-width:none}
+html[lang] body .apertura .sez-titolo.pagina h2{color:#fff!important;font-size:clamp(34px,4vw,52px)!important;line-height:1.04!important;text-wrap:balance;margin:0 0 14px}
+html[lang] body .apertura .sez-titolo.pagina h2 em{color:var(--g-oro)!important}
+html[lang] body .apertura .sez-titolo.pagina .lead{color:#C9D3E0!important;margin:0;max-width:48ch;font-size:16px;line-height:1.6}
+html[lang] body .apertura .nl-box{background:none;border:0;border-radius:0;margin:0;padding:0;max-width:none}
+html[lang] body .apertura .nl-box h3{color:#fff!important;font-size:24px!important;margin:0 0 6px}
+html[lang] body .apertura .nl-box p,html[lang] body .apertura .nl-lab,html[lang] body .apertura .nl-cons{color:#C9D3E0;font-size:14px}
+html[lang] body .apertura .nl-cons{font-size:12.5px;margin:12px 0}
+html[lang] body .apertura .nl-cons a{color:var(--g-oro)}
+html[lang] body .apertura .nl-lab{margin:12px 0 6px}
+html[lang] body .apertura #nlEmail{background:#fff!important;color:#0E1B2C!important;border:1px solid #fff!important}
+html[lang] body .apertura .nl-msg{margin:8px 0 0}.apertura .nl-msg:empty{display:none}
+html[lang] body .apertura .nl-msg.ok{color:var(--g-su)!important}html[lang] body .apertura .nl-msg.ko{color:var(--g-giu)!important}
+.nl-apri{display:none}
+html.cal-solo .apertura{display:none}
+@media (min-width:900px){body.dentro .apertura{display:none}}
+@media (max-width:899px){
+  .apertura{grid-template-columns:1fr;gap:18px;padding:24px 20px;margin:14px 0}
+  html[lang] body .apertura .sez-titolo.pagina .lead{font-size:15px}
+  .apertura .nl-box{border-top:1px solid var(--g-riga)!important;padding-top:16px!important}
+  html[lang] body .apertura .nl-box h3{font-size:21px!important}
+  .nl-box:not(.aperto) form,.nl-box:not(.aperto)>p{display:none}
+  .nl-box:not(.aperto) .nl-apri{display:inline-flex;align-items:center;min-height:44px;margin-top:4px;padding:0;border:0;background:none;color:var(--g-oro);font-weight:600;font-size:15px;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+}
+html[lang] body .acc-invito{font-size:14.5px}
+
+/* barra degli strumenti */
+html[lang] body .str-nav{border-radius:12px!important;box-shadow:0 8px 24px -16px rgba(14,27,44,.4)!important;border:1px solid var(--line)!important}
+html[lang] body .str-nav button{border-radius:8px!important}
+
+/* schede: titoli leggibili, niente sollevamento */
+html[lang] body .str-pannello{max-width:none}
+html[lang] body .str-pannello>.card{padding:28px 32px!important}
+html[lang] body .str-pannello>.card:hover{border-color:var(--line)!important}
+html[lang] body .card-head{margin-bottom:20px}
+html[lang] body .card-head h3,html[lang] body .ce-tit h3{font-size:30px!important;line-height:1.1!important}
+html[lang] body .capture{border-radius:12px!important;background:none!important;border:0!important;border-top:1px solid var(--line)!important;box-shadow:none!important}
+html[lang] body .capture::before,html[lang] body .capture::after,html[lang] body .btn.pri::after{display:none!important}
+html[lang] body .capture h3{font-size:28px!important}
+
+.calc-due{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:36px;align-items:start}
+.calc-in{display:grid;gap:18px}.calc-in .fld{margin:0}
+.calc-griglia{grid-template-columns:1fr 1fr;gap:18px 14px}
+.calc-riga{display:flex;gap:8px}.calc-riga input{flex:1;min-width:0}html[lang] body .calc-riga select{width:92px;flex:none}
+html[lang] body .calc-in label{display:block;font-size:14px;font-weight:600;color:var(--text);margin:0 0 7px;letter-spacing:0;text-transform:none}
+html[lang] body .calc-in input,html[lang] body .calc-in select{background-color:var(--g-campo)!important;border:1px solid var(--g-bordo)!important;color:var(--text)!important;min-height:48px;font-size:17px!important;font-variant-numeric:tabular-nums;padding:10px 13px}
+html[lang] body .calc-in input:hover,html[lang] body .calc-in select:hover{border-color:#5F6E83!important}
+html[lang] body #c-sym-info,html[lang] body #c-pips-prezzo{font-size:13px!important;color:var(--dim)!important}
+.calc-nota{font-size:13px;line-height:1.55;color:var(--dim);margin:12px 0 0;max-width:62ch}
+
+html[lang] body .calc-out .out{background:var(--g-blu)!important;border:0!important;border-radius:10px;padding:24px 26px 14px;margin:0;color:var(--g-chiaro)}
+html[lang] body .calc-out .out>div:first-child:not(.prop-r){color:var(--g-tenue)!important;font-size:14px!important}
+html[lang] body .calc-out .big{font-family:'Instrument Sans',system-ui,sans-serif!important;font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:-.03em;font-size:clamp(44px,5vw,60px);line-height:1.05;color:var(--g-oro)!important;margin:6px 0 18px}
+html[lang] body .calc-out .big.up{color:var(--g-su)!important}html[lang] body .calc-out .big.down{color:var(--g-giu)!important}
+html[lang] body .calc-out .out-row{font-family:inherit;font-size:14.5px;border:0;border-top:1px solid var(--g-riga);padding:12px 0;gap:16px;align-items:baseline}
+html[lang] body .calc-out .out-row>span:first-child{color:var(--g-tenue)!important}
+html[lang] body .calc-out .out-row>span:last-child{color:#fff!important;font-weight:600;text-align:right;font-variant-numeric:tabular-nums}
+html[lang] body .calc-out .out-row>span.up{color:var(--g-su)!important}html[lang] body .calc-out .out-row>span.down{color:var(--g-giu)!important}
+html[lang] body .calc-out .aiuto{background:transparent!important;border-color:rgba(230,236,244,.4)!important;color:var(--g-chiaro)!important}
+html[lang] body .calc-out svg[id$=Chart]{margin-top:20px!important}
+
+.prop-r{display:grid;grid-template-columns:1fr auto;gap:4px 14px;align-items:baseline;padding:16px 0;border-top:1px solid var(--g-riga)}
+.prop-r>span{color:var(--g-tenue);font-size:14.5px}.prop-r>b{color:#fff;font-size:20px;font-variant-numeric:tabular-nums}
+.prop-r.primo{grid-template-columns:1fr;border:0;padding-top:0}.prop-r.primo>b{font-size:clamp(38px,4.4vw,54px);font-weight:600;letter-spacing:-.03em;line-height:1.1;color:var(--g-oro)}
+.prop-r>i{grid-column:1/-1;height:6px;border-radius:3px;background:rgba(230,236,244,.18);overflow:hidden;margin-top:8px}
+.prop-r em{display:block;height:100%;background:var(--g-oro);border-radius:3px;transition:width .3s cubic-bezier(.16,1,.3,1)}
+.prop-r.giu>b{color:var(--g-giu)}.prop-r.giu em{background:var(--g-giu)}
+
+/* calendario: margini, caratteri e giorno scelto in blu */
+html[lang] body .ce-testa{margin-bottom:18px}
+html[lang] body .cal-card .cal-giorni button,html[lang] body .cal-card .cal-apri,html[lang] body .cal-tit,html[lang] body .cal-giorno,html[lang] body .cal-card .ce-chip{font-family:'Instrument Sans',system-ui,sans-serif!important}
+html:not([data-tema="scuro"])[lang] body .cal-giorni button[aria-selected="true"]{background:var(--g-blu)!important;color:#fff!important}
+html[lang] body .cal-ora,html[lang] body .cal-valori,html[lang] body .cal-live{font-family:'Instrument Sans',system-ui,sans-serif!important;font-variant-numeric:tabular-nums}
+html[lang] body .cal-stato{padding:44px 20px}.cal-stato p{margin:0 0 14px}
+html[lang] body #calCornice:has(.cal-stato){min-height:0}
+
+/* news: elenco, non schede dentro la scheda */
+html[lang] body .nw-lista{display:block}
+html[lang] body .nw-art{display:block;background:none!important;border:0!important;border-top:1px solid var(--line)!important;border-radius:0!important;padding:20px 0!important;box-shadow:none!important}
+html[lang] body .nw-art h4{font-family:'Instrument Sans',system-ui,sans-serif!important;font-size:19px;line-height:1.35;max-width:62ch;text-wrap:pretty}
+html[lang] body .nw-art p{max-width:72ch}
+html[lang] body .nw-art:hover h4{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
+
+@media (max-width:899px){
+  .calc-due{grid-template-columns:1fr;gap:22px}
+  html[lang] body .str-pannello>.card{padding:22px 18px!important}
+  html[lang] body .card-head h3,html[lang] body .ce-tit h3{font-size:27px!important}
+  html[lang] body .calc-out .out{padding:20px 18px 8px}
+  html[lang] body .ce-tit .ce-ico{display:none}
+}
+@media (prefers-reduced-motion:reduce){.prop-r em{transition:none}}
+html[lang] body #calc>section{padding-top:0}
+.calc-griglia{align-items:end}
+@media (min-width:900px){html[lang] body [data-rapp]{display:none!important}}
+@media (max-width:899px){.calc-griglia>div:nth-child(n+7){grid-column:1/-1}}
