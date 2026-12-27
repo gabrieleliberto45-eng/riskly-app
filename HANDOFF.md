@@ -269,3 +269,13 @@ Alla fine: list_triggers per verificare che i nuovi siano enabled e legati a que
 ## 15 dicembre 2026: eliminazione account in prova scaduta (approvata da Gabriele: «Togli tutti»)
 - Eliminati da `auth.users` (le tabelle collegate si cancellano a cascata: profili, operazioni, acquisti, bot_*, licenze_conti, strumenti_dati): Valentina (prova scaduta 20/9, 2 operazioni), Andrea (29/9) e `liberto26` (account di prova di Gabriele, scaduto 13/11). Verificato: nessuna riga residua.
 - NON eliminati (prova scaduta da meno di 30 giorni, avviso non registrato): `u6973…` (scade il 30° giorno il 19/12) e `sprig-caddie-flier@duck.com` (28/12). Prima di eliminarli: avviso via Resend (solo da Riskly, con ok di Gabriele), poi la sua frase di conferma. Manca ancora un registro degli avvisi mandati.
+
+## 27/12/2026 · grafica e calcolatori (Gabriele: "sistemalo tutto Riskly in generale", "risistema tutte le grafiche e design")
+- `grafica.css` in nuovo/riskly e nuovo/strumenti: ultimo foglio caricato, contiene la grafica nuova. Se lo cambi alza `?v=`. Palette invariata (blu notte, carta, oro).
+- Copertine e anteprime video: `node nuovo/grafica/copertine.js` (un solo modello per software, corsi, journal e immagini di condivisione). I file mp4 dei video sul sito sono ancora quelli vecchi, neri.
+- Calcolatore del lotto: valore del pip nella valuta quotata, convertito con i cambi BCE (`/api/cambi`, redirect in netlify.toml), lotti sempre per difetto. Prima contava i dollari come euro.
+- Prop firm: margine totale = saldo attuale − soglia; scelta del limite giornaliero (inizio giornata o iniziale) e drawdown fisso o trailing.
+- Pagine software: modificare `pagine_software.py` e rilanciarlo, non gli HTML.
+- Journal: PR 81 (solo CSS, `<style id="grafica">`).
+- Un deploy ciascuno per strumenti e riskly il 27/12. nuovo/news ha solo cookie.js aggiornato: andrà online al prossimo deploy delle news.
+- Prezzi di lancio del journal: sul sito c'è scritto "lancio fino al 31/12". Dal 1° gennaio serve decidere se alzarli o prorogare.
