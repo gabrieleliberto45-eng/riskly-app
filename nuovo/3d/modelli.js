@@ -1,0 +1,97 @@
+/* Riskly · macchine 3D. Ogni modello: {g, upd(p, t)} con p = avanzamento 0..1. Misure: circa 5 x 4 x 3, base a y=0. */
+import * as T from 'three';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+
+export const C = { carta:0xF6F6F3, blu:0x12263F, blu2:0x2F5479, oro:0xD4AE5A, verde:0x2F9A70, rosso:0xCB4A3C, chiaro:0xE4E8EC };
+const M = {};
+export function mat(n){
+  if(M[n]) return M[n];
+  const p = { blu:{color:C.blu,roughness:.5}, blu2:{color:C.blu2,roughness:.55}, oro:{color:0xD9AC4E,roughness:.36,metalness:.3}, verde:{color:C.verde,roughness:.55},
+    rosso:{color:C.rosso,roughness:.55}, base:{color:0xEDEEEA,roughness:.9}, grigio:{color:0xB9C2CD,roughness:.7},
+    velo:{color:0x8FB3D6,roughness:.15,transparent:true,opacity:.32}, perso:{color:C.rosso,roughness:.6,transparent:true,opacity:.85} }[n];
+  return M[n] = new T.MeshStandardMaterial(p);
+}
+const G = new Map();
+export function box(w,h,d,m,r=.05){
+  const k=[w,h,d,r].map(x=>x.toFixed(3)).join();
+  if(!G.has(k)) G.set(k,new RoundedBoxGeometry(w,h,d,3,Math.min(r,w/2.1,h/2.1,d/2.1)));
+  const x=new T.Mesh(G.get(k),mat(m)); x.castShadow=x.receiveShadow=true; return x;
+}
+const cil=(r,h,m,s=48)=>{const x=new T.Mesh(new T.CylinderGeometry(r,r,h,s),mat(m));x.castShadow=x.receiveShadow=true;return x};
+const palla=(r,m)=>{const x=new T.Mesh(new T.SphereGeometry(r,40,28),mat(m));x.castShadow=true;return x};
+const tubo=(pt,r,m)=>{const x=new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pt.map(p=>new T.Vector3(...p)),false,'catmullrom',.2),120,r,14),mat(m));x.castShadow=true;return x};
+export const lim=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
+export const tra=(p,a,b)=>{const x=lim((p-a)/(b-a));return x*x*(3-2*x)};
+const cade=(p,a,b)=>{const x=lim((p-a)/(b-a));return 1-Math.pow(1-x,3)};
+const metti=(o,x,y,z)=>{o.position.set(x,y,z);return o};
+function candela(corpo,ombra,m,w=.42){const g=new T.Group();g.add(metti(box(w,corpo,w,m,.05),0,0,0),box(.07,corpo+ombra,.07,m,.03));return g}
+function piano(){const g=new T.Group();g.add(metti(cil(3.1,.16,'base',96),0,-.08,0));const o=new T.Mesh(new T.TorusGeometry(3.1,.025,10,128),mat('oro'));o.rotation.x=Math.PI/2;g.add(o);return g}
+const nuovo=()=>{const g=new T.Group();g.add(piano());return g};
+
+export const MODELLI = {
+  riskguard(){
+    const g=nuovo(), c=[], Y=[3,2.45,1.75,1.05];
+    ['verde','rosso','rosso','rosso'].forEach((m,i)=>{const k=candela(.95,.5,m);metti(k,-2.15+i*.74,Y[i],0);g.add(k);c.push(k)});
+    const can=new T.Group();for(let i=0;i<6;i++)can.add(metti(box(.11,3.3,.11,'oro',.05),0,1.65,-1.25+i*.5));
+    [.5,1.65,2.9].forEach(y=>can.add(metti(box(.15,.13,2.75,'oro',.05),0,y,0)));can.position.x=.95;g.add(can);
+    [-1.52,1.52].forEach(z=>g.add(metti(box(.34,3.9,.34,'blu',.06),.95,1.95,z)));g.add(metti(box(.4,.36,3.4,'blu',.08),.95,3.95,0));
+    const q=candela(.95,.5,'grigio');g.add(q);
+    return {g,upd(p,t){c.forEach((k,i)=>{const s=i?tra(p,.06+i*.13,.17+i*.13):1;k.scale.setScalar(Math.max(s,.001));k.position.y=Y[i]+(1-s)*1.4});
+      can.position.y=3.35*(1-cade(p,.56,.68));const a=tra(p,.7,.84),b=Math.sin(lim((p-.84)/.08)*Math.PI)*.14;
+      q.scale.setScalar(Math.max(a,.001));metti(q,2.75-a*1.15+b,.85,0)}};
+  },
+  trademanager(){
+    const g=nuovo(), P=[[-2.6,.75],[-1.9,1.35],[-1.45,1.1],[-.7,2.15],[-.25,1.85],[.55,2.95],[1,2.65],[1.75,3.75],[2.5,4.15]], cu=new T.CatmullRomCurve3(P.map(([x,y])=>new T.Vector3(x,y,0)),false,'catmullrom',.15);
+    const n=140,geo=new T.TubeGeometry(cu,n,.055,12),l=new T.Mesh(geo,mat('blu'));l.castShadow=true;g.add(l);const b=palla(.2,'blu');g.add(b);
+    const S=[-2.3,-1.35,-.4,.55,1.5].map((x,i)=>{const o=box(.92,1,1.5,'oro',.05);o.position.x=x;g.add(o);return [o,[.3,.75,1.3,2.05,2.85][i],x]});
+    return {g,upd(p){const u=lim(.04+p*1.05);geo.setDrawRange(0,Math.floor(u*n)*12*6);cu.getPointAt(u,b.position);
+      S.forEach(([o,h,x])=>{const s=.06+tra(b.position.x,x+.25,x+1.1)*(h-.06);o.scale.y=s;o.position.y=s/2})}};
+  },
+  scalein(){
+    const g=nuovo(), B=[], L=[];
+    [1.35,2.35,3.35].forEach((y,i)=>{const x=-1.7+i*1.7;const v=box(1.35,.07,1.6,'velo',.03);v.castShadow=false;g.add(metti(v,x,y,0));L.push([v,x,y]);
+      const b=box(1,.72,1,'blu',.07);g.add(b);B.push([b,x,y]);});
+    const f=box(5.4,.05,1.9,'oro',.02);g.add(metti(f,0,.04,0));
+    return {g,upd(p){const d=tra(p,.12,.34);B.forEach(([b,x,y],i)=>{const s=tra(p,.36+i*.15,.54+i*.15);b.position.set(x*d,.44+(y+.4-.44)*s+(1-d)*(i-1)*.73+(1-d)*.72,0);b.material=mat(s>.97?'verde':'blu');L[i][0].scale.setScalar(.5+.5*d)})}};
+  },
+  risklycopy(){
+    const g=nuovo(), l=1.75, r=v=>l*Math.cbrt(v), M0=box(l,l,l,'oro',.09), a=box(r(.5),r(.5),r(.5),'blu',.08), b=box(r(.2),r(.2),r(.2),'blu',.07);
+    g.add(M0,a,b);const t1=box(1,.09,.09,'blu2',.04),t2=box(1,.09,.09,'blu2',.04);g.add(t1,t2);
+    const asta=(o,x0,z0,x1,z1,y)=>{const dx=x1-x0,dz=z1-z0;o.position.set((x0+x1)/2,y,(z0+z1)/2);o.scale.x=Math.max(Math.hypot(dx,dz),.01);o.rotation.y=-Math.atan2(dz,dx)};
+    return {g,upd(p,t){const s=tra(p,.12,.5),y=.35+Math.sin(p*9)*.0;metti(M0,-1.35,l/2+.25,0);
+      metti(a,-1.35+2.75*s,l/2+.25,-.95*s);metti(b,-1.35+2.85*s,l/2+.25,1.25*s);asta(t1,-1.35,0,a.position.x,a.position.z,l/2+.25);asta(t2,-1.35,0,b.position.x,b.position.z,l/2+.25);
+      const h=tra(p,.55,.72)*(1-tra(p,.86,1)*.0);[M0,a,b].forEach(o=>{o.rotation.y=h*Math.PI/2})}};
+  },
+  risklytrailing(){
+    const g=nuovo(), K=[];
+    [[3,.42],[4,.62],[6,.66]].forEach(([n,h],k)=>{const z=1.25-k*1.25,st=[];for(let i=0;i<n;i++){const y=h*(i+1)*.92,o=box(.74,1,.86,['grigio','oro','blu2'][k],.04);o.position.set(-2.2+i*.78,0,z);g.add(o);st.push([o,y])}const b=palla(.27,'blu');g.add(b);K.push([st,b,z,n])});
+    return {g,upd(p){const u=p*6.3;K.forEach(([st,b,z,n])=>{const q=lim(u,0,n-1+.001),i=Math.floor(q),f=q-i,y0=st[i][1],y1=(st[i+1]||st[i])[1];
+      st.forEach(([o,y],j)=>{const s=.05+tra(u,j-.75,j-.1)*(y-.05);o.scale.y=s;o.position.y=s/2});
+      b.position.set(-2.2+(i+f*(i<n-1?1:0))*.78,y0+(y1-y0)*f+Math.sin(f*Math.PI)*.42+.27,z)})}};
+  },
+  'riskly-pro'(){
+    const g=nuovo(), s=new T.Group();g.add(s);s.position.set(0,1.75,0);s.rotation.x=-.42;
+    s.add(box(4.7,3.3,.32,'blu',.14));const bar=[];
+    [.92,.3,-.32].forEach((y,i)=>{s.add(metti(box(3.9,.17,.1,'blu2',.05),0,y,.2));const o=box(3.9,.19,.2,'oro',.06);s.add(o);bar.push([o,y,[.56,.3,.34][i]])});
+    const buy=box(1.85,.62,.34,'verde',.09),sell=box(1.85,.62,.34,'rosso',.09);s.add(metti(buy,-1.02,-1.08,.3),metti(sell,1.02,-1.08,.3));
+    g.add(metti(box(.5,1.2,.5,'blu2',.06),0,.55,-.55));
+    return {g,upd(p){bar.forEach(([o,y,v],i)=>{const k=Math.max(v*tra(p,.12+i*.14,.36+i*.14),.02);o.scale.x=k;o.position.set(-1.95+1.95*k,y,.23)});
+      const q=Math.sin(lim((p-.68)/.14)*Math.PI);buy.position.z=.3-q*.17;s.rotation.y=Math.sin(p*3.1)*.06}};
+  },
+  conto(){
+    const g=nuovo(), H=3.6, r=box(1.9,1,1.9,'blu',.05), F=[];g.add(r);for(let i=0;i<10;i++){const f=box(1.9,1,1.9,'perso',.02);g.add(f);F.push(f)}
+    const o={r:.02,n:10};let v=.02;
+    return {g,imposta(x){o.r=x},upd(p){v+=(o.r-v)*.12;let y=0;const n=lim(p*1.9)*10;let resta=1;
+      F.forEach((f,i)=>{const h=resta*v*H,k=tra(n,i,i+1),da=resta*H-h/2;resta*=1-v*k;f.scale.y=Math.max(h-.012,.004);f.position.set(-1.35+2.7*k,da*(1-k)+(y+h/2)*k+Math.sin(k*Math.PI)*.8,0);f.visible=k>.001;y+=h});
+      const hh=resta*H;r.scale.y=hh;r.position.set(-1.35,hh/2,0)}};
+  },
+  journal(){
+    const g=nuovo(), V=[1.1,.6,-.5,1.4,.8, -.7,.9,1.6,-.4,.5, 1.2,-.9,.7,1.9,1.1, .4,1.3,-.6,.9,2.2], B=[];
+    V.forEach((v,i)=>{const x=-2+(i%5),z=-1.45+Math.floor(i/5)*.98;g.add(metti(box(.86,.08,.84,'base',.03),x,.05,z));const b=box(.62,1,.62,v>0?'verde':'rosso',.05);g.add(b);b.position.set(x,0,z);B.push([b,Math.abs(v),i])});
+    return {g,upd(p){B.forEach(([b,v,i])=>{const s=Math.max(v*cade(p,i*.03,.22+i*.03),.01);b.scale.y=s;b.position.y=s/2+.09})}};
+  },
+  corsi(){
+    const g=nuovo(), B=[11,25,43,67,100].map((v,i)=>{const b=box(.8,1,1.3,i==4?'oro':'blu',.05);b.position.x=-2+i;g.add(b);return [b,v/100*3.7]});
+    return {g,upd(p){B.forEach(([b,h],i)=>{const s=Math.max(h*cade(p,i*.12,.35+i*.12),.02);b.scale.y=s;b.position.y=s/2})}};
+  }
+};

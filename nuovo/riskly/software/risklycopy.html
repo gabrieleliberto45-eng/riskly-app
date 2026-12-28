@@ -59,6 +59,7 @@ footer{border-top:1px solid var(--line);margin-top:24px;padding:22px 0 30px;colo
 </style>
 <link rel="stylesheet" href="/paletta.css?v=2">
 <link rel="stylesheet" href="/grafica.css?v=1">
+<link rel="stylesheet" href="/tredi.css?v=1">
 </head>
 <body>
 <header><div class="wrap">
@@ -79,15 +80,20 @@ footer{border-top:1px solid var(--line);margin-top:24px;padding:22px 0 30px;colo
       </div>
       <p class="nota"><b>Per chi è:</b> Chi gestisce più conti propri (per esempio un conto personale e una challenge) e vuole lo stesso rischio su tutti.</p>
     </div>
-    <figure class="video">
-      <video src="/video/risklycopy.mp4" poster="/img/vid-risklycopy.webp" muted loop playsinline preload="none" controls aria-label="Video dimostrativo di RisklyCopy"></video>
-      <p>Copia le operazioni dal conto principale agli altri, con il lotto ricalcolato sul saldo di ogni conto.<em>Simulazione illustrativa, non una registrazione di operazioni reali e non rappresentativa di risultati ottenibili.</em></p>
-    </figure>
+    <div class="md md-sw" data-modello="risklycopy"><img class="md-img" src="/img/bot-risklycopy-v5.webp" alt="" width="1200" height="675"></div>
   </div>
 
   <section class="griglia2">
     <div class="box"><h2>Cosa fa</h2><ul><li>Copia apertura, chiusura, chiusure parziali, stop e take profit</li><li>Tra MetaTrader 4 e 5, sullo stesso computer o VPS</li><li>Lotto in proporzione al saldo, al rischio %, con moltiplicatore o fisso</li><li>Conti piccoli: copia al lotto minimo e raggruppa le operazioni</li><li>Se il conto principale si spegne, non chiude niente per sbaglio</li><li>Si usa insieme a Riskly Pro, ognuno sul suo grafico</li></ul></div>
     <div class="box lim"><h2>Cosa non fa e i limiti</h2><p style="margin-bottom:10px">Molte prop firm vietano o limitano la copia tra conti: controlla il regolamento prima di usarlo su un conto prop.</p><ul><li>Funziona solo con MetaTrader aperto sul computer o su una VPS. Se il computer è spento o MetaTrader è chiuso, il software non agisce: per lasciarlo sempre attivo serve una VPS.</li><li>Non funziona dall&#x27;app MetaTrader del telefono: lì l&#x27;Expert Advisor non gira. Dal telefono puoi vedere lo stato nel journal Riskly.</li><li>Con mercato veloce, notizie o gap lo stop può essere eseguito a un prezzo peggiore di quello impostato. Nessun software elimina lo slippage.</li><li>Non garantisce profitti e non protegge da tutte le perdite: applica le regole che imposti tu, nei limiti di quello che MetaTrader permette.</li><li>Se fai una challenge, controlla sempre il regolamento della prop firm: ogni prop firm decide quali software ammettere.</li></ul></div>
+  </section>
+
+  <section class="sw-video">
+    <h2>Guardalo in funzione</h2>
+    <figure class="video">
+      <video src="/video/risklycopy.mp4" poster="/img/vid-risklycopy-v5.webp" muted loop playsinline preload="none" controls aria-label="Video dimostrativo di RisklyCopy"></video>
+      <p>Copia le operazioni dal conto principale agli altri, con il lotto ricalcolato sul saldo di ogni conto.<em>Simulazione illustrativa, non una registrazione di operazioni reali e non rappresentativa di risultati ottenibili.</em></p>
+    </figure>
   </section>
 
   <section>
@@ -164,5 +170,6 @@ footer{border-top:1px solid var(--line);margin-top:24px;padding:22px 0 30px;colo
 document.querySelectorAll('[data-compra]').forEach(a => a.addEventListener('click', () => { try{ traccia('clic-acquista-risklycopy'); }catch(e){} }));
 document.querySelectorAll('[data-mql5]').forEach(a => a.addEventListener('click', () => { try{ traccia('clic-mql5-risklycopy'); }catch(e){} }));</script>
 <script src="/cookie.js" defer></script>
+<script src="/js/tredi.js?v=1" defer></script>
 </body>
 </html>

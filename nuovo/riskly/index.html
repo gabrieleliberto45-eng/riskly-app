@@ -2510,6 +2510,7 @@ nav.z{position:sticky;top:0;z-index:60}
 <link rel="stylesheet" href="/serio.css?v=5">
 <link rel="stylesheet" href="/paletta.css?v=2">
 <link rel="stylesheet" href="/grafica.css?v=1">
+<link rel="stylesheet" href="/tredi.css?v=1">
 <script>
 /* ritorno da Stripe: qualunque indirizzo usi Stripe, chi ha appena pagato va all'area clienti */
 (function(){
@@ -2568,63 +2569,53 @@ nav.z{position:sticky;top:0;z-index:60}
 
 <!-- ═══════════ HOME ═══════════ -->
 <div class="page on nh" id="home">
+  <!-- HOME 3D (28 dicembre 2026, Gabriele: "ridisegna il mio sito in total 3d"). Il mondo è in /js/mondo3d.js (sorgenti in nuovo/3d):
+       ogni sezione con data-mondo è una tappa, la camera segue lo scorrimento. Senza WebGL restano le immagini .tp-img. -->
+  <section class="tp apre" data-mondo="apertura"><div class="tp-in"><div class="tp-tx">
+    <h1>Il mercato non lo controlli.<br><span class="rx-h1b">Il resto sì.</span></h1>
+    <p class="rx-lead">Software per MetaTrader, calcolatori gratuiti, notizie e un journal per decidere quanto rischiare e rispettare le tue regole.</p>
+    <div class="h2-az"><a class="h2-btn pri" href="#software-3d" onclick="document.getElementById('software-3d').scrollIntoView({behavior:'smooth'});return false">Entra e guarda i software</a><a class="h2-btn" href="#rxDemo" onclick="document.getElementById('rxRot').scrollIntoView({behavior:'smooth',block:'center'});return false">Prova la demo</a></div>
+  </div></div></section>
 
-  <!-- prima schermata (15 novembre 2026, Gabriele: "più distintiva e riconoscibile", "demo interattiva di Riskly Pro") -->
-  <section class="rx-hero"><div class="h2w rx-due">
-    <div class="rx-testo">
-      <h1>Il mercato non lo controlli.<br><span class="rx-h1b">Il resto sì.</span></h1>
-      <p class="rx-lead">Software per MetaTrader, calcolatori gratuiti, notizie sui mercati e un journal. Decidi quanto rischiare, rispetti le tue regole e misuri come operi, in un unico posto.</p>
-      <div class="h2-az">
-        <a class="h2-btn rx-pri" href="#rxDemo" onclick="document.getElementById('rxDemo').scrollIntoView({behavior:'smooth',block:'center'});return false">Guarda come funziona <span aria-hidden="true">→</span></a>
-        <a class="h2-btn rx-sec" href="#esigenza" onclick="document.getElementById('esigenza').scrollIntoView({behavior:'smooth'});return false">Vedi i prodotti</a>
-      </div>
+  <section class="tp" data-mondo="riskguard" data-testo="sinistra" id="software-3d"><div class="tp-in"><img class="tp-img" src="/img/bot-riskguard-v5.webp" alt="" loading="lazy" width="1200" height="675"><div class="tp-tx">
+    <h2>Tre perdite di fila. <br>Il cancello scende.</h2>
+    <p class="tp-nome"><b>RiskGuard</b><span>69 €, una volta sola</span></p>
+    <p>Dopo N perdite di fila, il numero lo scegli tu, blocca le nuove operazioni e chiude MetaTrader fino a mezzanotte.</p>
+    <a class="h2-btn" href="/software/riskguard">Vedi RiskGuard →</a>
+  </div></div></section>
+  <section class="tp" data-mondo="trademanager" data-testo="destra"><div class="tp-in"><img class="tp-img" src="/img/bot-trademanager-v5.webp" alt="" loading="lazy" width="1200" height="675"><div class="tp-tx">
+    <h2>Il prezzo sale. <br>Lo stop sale con lui.</h2>
+    <p class="tp-nome"><b>TradeManager</b><span>49 €, una volta sola</span></p>
+    <p>Mette stop loss e take profit se mancano, sposta lo stop in pari e poi lo fa seguire il prezzo. Tutto in pip.</p>
+    <a class="h2-btn" href="/software/trademanager">Vedi TradeManager →</a>
+  </div></div></section>
+  <section class="tp" data-mondo="scalein" data-testo="sinistra"><div class="tp-in"><img class="tp-img" src="/img/bot-scalein-v5.webp" alt="" loading="lazy" width="1200" height="675"><div class="tp-tx">
+    <h2>Una entrata, <br>tre uscite.</h2>
+    <p class="tp-nome"><b>ScaleIn</b><span>49 €, una volta sola</span></p>
+    <p>Replica la tua posizione in più scaglioni con take profit diversi. Si ferma se il rischio totale è troppo alto.</p>
+    <a class="h2-btn" href="/software/scalein">Vedi ScaleIn →</a>
+  </div></div></section>
+  <section class="tp" data-mondo="risklycopy" data-testo="destra"><div class="tp-in"><img class="tp-img" src="/img/bot-risklycopy-v5.webp" alt="" loading="lazy" width="1200" height="675"><div class="tp-tx">
+    <h2>Conto più piccolo, <br>lotto più piccolo.</h2>
+    <p class="tp-nome"><b>RisklyCopy</b><span>79 €, una volta sola</span></p>
+    <p>Il lotto si ricalcola sul saldo di ogni conto: stesso rischio, non lo stesso lotto. Funziona tra MetaTrader 4 e 5.</p>
+    <a class="h2-btn" href="/software/risklycopy">Vedi RisklyCopy →</a>
+  </div></div></section>
+  <section class="tp" data-mondo="risklytrailing" data-testo="sinistra"><div class="tp-in"><img class="tp-img" src="/img/bot-risklytrailing-v5.webp" alt="" loading="lazy" width="1200" height="675"><div class="tp-tx">
+    <h2>Uno esce presto. <br>Uno resta nel trend.</h2>
+    <p class="tp-nome"><b>RisklyTrailing</b><span>49 €, una volta sola</span></p>
+    <p>Divide la tua entrata in più posizioni senza take profit e le gestisce con uno stop a gradini.</p>
+    <a class="h2-btn" href="/software/risklytrailing">Vedi RisklyTrailing →</a>
+  </div></div></section>
+  <section class="tp" data-mondo="riskly-pro" data-testo="destra"><div class="tp-in"><img class="tp-img" src="/img/bot-riskly-pro-v5.webp" alt="" loading="lazy" width="1200" height="675"><div class="tp-tx">
+    <h2>Tutto il rischio <br>in un pannello.</h2>
+    <p class="tp-nome"><b>Riskly Pro</b><span>99 €, una volta sola</span></p>
+    <p>RiskGuard, TradeManager e ScaleIn in un solo software che conosce tutte le posizioni aperte. Il lotto è già calcolato sui pulsanti BUY e SELL.</p>
+    <a class="h2-btn pri" href="/software/riskly-pro">Vedi Riskly Pro →</a>
+  </div></div></section>
 
-<section class="nlh-sez" id="guida-gratuita" aria-labelledby="nlhT"><div class="nlh-box">
-    <div class="nlh-tx"><h2 id="nlhT">Guida gratuita: «Le 7 regole di rischio»</h2>
-    <p>Una pagina da leggere prima del prossimo trade. Te la mandiamo per email dopo la conferma.</p></div>
-    <form id="nlhForm" novalidate>
-      <label for="nlhEmail" class="nlh-lab">La tua email</label>
-      <div class="nlh-riga"><input id="nlhEmail" type="email" inputmode="email" autocomplete="email" placeholder="nome@email.it" maxlength="254" required>
-      <button id="nlhBtn" type="submit">Voglio la guida</button></div>
-      <input id="nlhSito" type="text" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
-      <label class="nlh-cons"><input id="nlhCons" type="checkbox"> <span>Voglio ricevere la guida gratuita e le email di Riskly sulla gestione del rischio nel trading e sui suoi prodotti. Posso disiscrivermi in ogni momento. <a href="/privacy.html" target="_blank" rel="noopener">Informativa privacy</a>.</span></label>
-      <p id="nlhMsg" class="nlh-msg" role="status" aria-live="polite"></p>
-    </form>
-  </div>
-<style>
-.nlh-sez{padding:0}.nlh-box{max-width:560px;margin:20px 0 0;padding:22px 22px;background:#FBFBF9;border:1.5px solid #C9CDD1;border-radius:16px}
-.nlh-box h2{font-size:1.2rem;margin:0 0 4px;letter-spacing:-.01em}.nlh-box p{color:#4B525A;font-size:.93rem;line-height:1.55;margin:0}
-.nlh-lab{display:block;font-size:.8rem;color:#4B525A;margin:14px 0 6px}
-.nlh-riga{display:flex;gap:10px;flex-wrap:wrap}.nlh-riga input{flex:1;min-width:200px;font:inherit;padding:12px 13px;border:1px solid #C9CDD1;border-radius:8px;background:#fff;color:#15181B}
-.nlh-riga button{font:inherit;font-weight:700;padding:12px 20px;border:0;border-radius:8px;background:#12263F;color:#fff;cursor:pointer}.nlh-riga button:disabled{opacity:.6}
-.nlh-cons{display:flex;gap:10px;align-items:flex-start;margin:12px 0 0;font-size:.8rem;color:#4B525A;line-height:1.5;cursor:pointer}.nlh-cons input{margin-top:3px;flex:none;width:18px;height:18px}
-.nlh-msg{margin-top:10px!important;min-height:1.2em;font-size:.88rem!important}.nlh-msg.ok{color:#1E7F45!important}.nlh-msg.ko{color:#C2361F!important}
-</style>
-<script>
-(function(){
-  const f=document.getElementById('nlhForm'); if(!f) return;
-  const msg=document.getElementById('nlhMsg'), btn=document.getElementById('nlhBtn');
-  const dice=(t,c)=>{msg.textContent=t;msg.className='nlh-msg '+(c||'')};
-  f.addEventListener('submit',async e=>{
-    e.preventDefault();
-    const email=document.getElementById('nlhEmail').value.trim();
-    if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return dice('Scrivi un indirizzo email valido.','ko');
-    if(!document.getElementById('nlhCons').checked) return dice('Per ricevere la guida spunta la casella del consenso.','ko');
-    btn.disabled=true; dice('Invio in corso…');
-    let da='home'; try{ da=new URLSearchParams(location.search).get('da')||'home'; }catch(_){}
-    try{
-      const r=await fetch('https://swlztverwfgdgchgpudt.supabase.co/functions/v1/newsletter',{method:'POST',headers:{'Content-Type':'application/json'},
-        body:JSON.stringify({azione:'iscrivi',email,consenso:true,origine:da,sito:document.getElementById('nlhSito').value})});
-      if(r.ok){ dice('Controlla la tua email e conferma l\'iscrizione: poi ti arriva la guida. Se non la vedi, guarda in Spam.','ok'); f.reset(); }
-      else if(r.status===429){ dice('Troppe richieste in questo momento. Riprova tra un minuto.','ko'); }
-      else { dice('Non siamo riusciti a inviare la richiesta. Riprova più tardi.','ko'); }
-    }catch(_){ dice('Connessione assente. Riprova tra poco.','ko'); }
-    btn.disabled=false;
-  });
-})();
-</script></section>
-      <dl class="rx-num"><div><dt>6</dt><dd>software per MT4 e MT5</dd></div><div><dt>da 49 €</dt><dd>una tantum</dd></div><div><dt>0 €</dt><dd>calcolatori e calendario</dd></div></dl>
-    </div>
+  <section class="solida"><div class="h2w sol-due">
+    <div class="sol-tx"><h2>Provalo con le mani.</h2><p>Imposta rischio e stop, premi BUY, prova a perdere tre volte di fila. È una simulazione nel browser, niente soldi veri.</p></div>
     <!-- vetrina che ruota (15 novembre 2026, Gabriele: "fai ruotare un bot, un calcolatore, Riskly News, journal") -->
     <div class="rx-rot" id="rxRot">
       <div class="rx-tab" role="tablist" aria-label="Cosa trovi su Riskly">
@@ -2678,8 +2669,24 @@ nav.z{position:sticky;top:0;z-index:60}
     </div>
   </div></section>
 
-  <!-- prodotti organizzati per necessità (15 novembre 2026) -->
-  <section class="h2-sez" id="esigenza"><div class="h2w">
+  <section class="tp" data-mondo="conto" data-testo="sinistra" id="conto-3d"><div class="tp-in"><img class="tp-img" src="/img/conto-v5.webp" alt="" loading="lazy" width="1200" height="675"><div class="tp-tx">
+    <h2>Dieci perdite di fila. <br>Quanto resta?</h2>
+    <p>Il blocco blu è il tuo conto. Ogni fetta rossa è un'operazione persa. Sposta il rischio e guarda.</p>
+    <label class="cn-l" for="cnR"><span>Rischio per operazione</span><output id="cnRo">2%</output></label>
+    <input type="range" id="cnR" min="0.5" max="15" step="0.5" value="2">
+    <dl class="cn-n"><div><dt id="cnResta">81,7%</dt><dd>del conto ti resta</dd></div><div><dt id="cnServe">+22,4%</dt><dd>serve per tornare in pari</dd></div></dl>
+    <a class="h2-btn" href="https://strumenti.riskly.trade/#posizione">Calcola il tuo lotto, gratis →</a>
+  </div></div></section>
+
+  <section class="tp" data-mondo="journal" data-testo="destra"><div class="tp-in"><img class="tp-img" src="/img/journal-v5.webp" alt="" loading="lazy" width="1200" height="675"><div class="tp-tx">
+    <h2>Ogni giorno <br>lascia un segno.</h2>
+    <p class="tp-nome"><b>Journal</b><span>7 giorni di prova senza carta, poi da 2,99 € al mese</span></p>
+    <p>Registra le operazioni, anche in automatico dai software, e ti mostra dove sbagli: orari, strategie, regole non rispettate.</p>
+    <a class="h2-btn pri" href="#" onclick="vaiA('journal','pz-journal');return false">Scopri il journal →</a>
+    <p class="tp-nota">Nel disegno, dati di esempio.</p>
+  </div></div></section>
+
+  <section class="solida" id="esigenza"><div class="h2w">
     <div class="h2-t"><h2>Parti da quello che ti serve.</h2><p>Quattro bisogni, tutti i prodotti Riskly. Scegli il tuo e vai dritto alla scheda.</p></div>
     <div class="nec">
       <div class="nec-c"><h3>Non perdere troppo</h3><p class="nec-d">Limiti giornalieri, perdite di fila, revenge trading.</p>
@@ -2701,86 +2708,27 @@ nav.z{position:sticky;top:0;z-index:60}
     </div>
   </div></section>
 
-  <section class="h2-sez alt" id="eco-home"><div class="h2w">
-    <div class="h2-t"><h2>Riskly è un sistema, non un catalogo.</h2><p>Cinque parti collegate per gestire il rischio prima, durante e dopo ogni operazione. Puoi usarne una sola: più ne usi, più il quadro è completo.</p></div>
-    <!-- ecosistema in 6 aree (14 novembre 2026, proposta di Gabriele: Protect, Manage, Calculate, Analyze, Understand, Monitor) -->
-    <div class="eco6">
-      <div class="eco6-g">
-        <a class="eco6-c" href="#" onclick="go('bot');return false"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg><b>Proteggi</b><span>RiskGuard · Riskly Pro</span></a>
-        <a class="eco6-c" href="#" onclick="go('bot');return false"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg><b>Gestisci</b><span>TradeManager · ScaleIn · RisklyCopy · RisklyTrailing</span></a>
-        <a class="eco6-c" href="https://strumenti.riskly.trade/#posizione"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 11h2M12 11h2M16 11h0M8 15h2M12 15h2M8 18h2M12 18h2"/></svg><b>Calcola</b><span>Lotto · Rischio · Drawdown</span></a>
-        <a class="eco6-c" href="#" onclick="vaiA('journal','pz-journal');return false"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M9 20V6M14 20v-8M19 20V4"/></svg><b>Analizza</b><span>Journal · Statistiche · Simulatore</span></a>
-        <a class="eco6-c" href="https://news.riskly.trade"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h11l3 3v13H5z"/><path d="M8 9h8M8 13h8M8 17h5"/></svg><b>Capisci</b><span>News · Calendario · Corsi</span></a>
-        <a class="eco6-c" href="#" onclick="apriModulo('attesa','Monitor',0);return false"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M7 14l3-3 3 2 4-5"/><path d="M9 21h6"/></svg><b>Monitora</b><span>Stato dei software dal telefono · Monitor</span><span class="pre">In arrivo</span></a>
-      </div>
-    </div>
-    <!-- il valore dell'insieme: una sola operazione attraversa tutto l'ecosistema (15 novembre 2026) -->
-    <div class="flusso">
-      <p class="flusso-t">Una sola operazione, tutto l'ecosistema</p>
-      <ol>
-        <li><span class="fl-q">Prima</span><b>Sai cosa esce e quanto rischiare</b><p>Riskly News e il calendario ti dicono l'ora del dato; il calcolatore ti dà il lotto.</p><em>News · Strumenti</em></li>
-        <li><span class="fl-q">All'ingresso</span><b>Il lotto è già giusto</b><p>Riskly Pro calcola il lotto sul pulsante e non apre con lo spread largo o vicino alla notizia.</p><em>Riskly Pro</em></li>
-        <li><span class="fl-q">Durante</span><b>Le regole lavorano al posto tuo</b><p>Stop, pareggio e trailing si muovono da soli; dopo troppe perdite RiskGuard ti ferma.</p><em>TradeManager · RisklyTrailing · RiskGuard</em></li>
-        <li><span class="fl-q">Dopo</span><b>L'operazione si scrive da sola</b><p>Arriva nel journal senza copiarla: a fine settimana vedi se hai rispettato il piano.</p><em>Journal</em></li>
-      </ol>
-      <p class="flusso-n">Ogni parte funziona anche da sola. Insieme coprono l'operazione dall'inizio alla fine, e i dati passano da una all'altra senza che tu faccia niente.</p>
-    </div>
-    <div class="h2-az"><a class="h2-btn pri" href="#ecosistema" onclick="go('ecosistema');return false">Scopri l'ecosistema Riskly →</a></div>
-  </div></section>
-
-  <section class="h2-sez"><div class="h2w">
+  <section class="solida bianca"><div class="h2w">
     <div class="h2-t"><h2>Comprare un software, in tre passi.</h2><p>Sai sempre cosa stai pagando e cosa succede dopo.</p></div>
     <ol class="h2-passi">
       <li><b>Scegli quello che ti serve</b><p>Dici cosa vuoi che faccia e ti indichiamo il software giusto. Ogni scheda spiega cosa fa e cosa non fa.</p><a href="#" onclick="go('bot');return false">Trova il tuo strumento →</a></li>
       <li><b>Paghi una volta</b><p>Con il prezzo scritto prima del pulsante. Nessun rinnovo.</p></li>
       <li><b>Ricevi i file e lo installi</b><p>Entro 24 ore lavorative ti mandiamo i file abilitati per il tuo conto MetaTrader, con la guida passo passo. Se serve, ti seguiamo noi.</p></li>
     </ol>
+    <div class="segnali"><h3>Perché Riskly non è un sito di segnali</h3>
+      <ul>
+        <li>I software applicano le regole che scegli tu, non decidono cosa comprare</li>
+        <li>Nessuna promessa di guadagno e nessun risultato inventato</li>
+        <li>Ogni scheda dice cosa il prodotto non fa, prima del pulsante di acquisto</li>
+      </ul></div>
   </div></section>
 
-  <section class="h2-sez alt"><div class="h2w">
-    <div class="h2-t"><h2>I nostri software.</h2><p>Ognuno fa una cosa precisa, Riskly Pro le fa tutte. Prezzo una tantum.</p></div>
-    <div class="h2-carte">
-      <div class="h2-carta pro"><small>Il più completo</small><h3><a href="/software/riskly-pro">Riskly Pro</a></h3><p>RiskGuard, TradeManager e ScaleIn in un solo software che conosce tutte le posizioni aperte. Il lotto è già calcolato sui pulsanti BUY e SELL.</p><div class="costo">99 €<em>una volta</em></div><a class="h2-btn pri" href="/software/riskly-pro">Vedi Riskly Pro →</a></div>
-      <div class="h2-carta"><small>Ti ferma dopo le perdite</small><h3><a href="/software/riskguard">RiskGuard</a></h3><p>Dopo N perdite di fila, il numero lo scegli tu, blocca le nuove operazioni e chiude MetaTrader fino a mezzanotte.</p><div class="costo">69 €<em>una volta</em></div><a class="h2-btn" href="/software/riskguard">Vedi RiskGuard →</a></div>
-      <div class="h2-carta"><small>Stop, break-even e trailing</small><h3><a href="/software/trademanager">TradeManager</a></h3><p>Mette stop loss e take profit se mancano, sposta lo stop in pari e poi lo fa seguire il prezzo. Tutto in pip.</p><div class="costo">49 €<em>una volta</em></div><a class="h2-btn" href="/software/trademanager">Vedi TradeManager →</a></div>
-      <div class="h2-carta"><small>Ingressi a scaglioni</small><h3><a href="/software/scalein">ScaleIn</a></h3><p>Replica la tua posizione in più scaglioni con take profit diversi. Si ferma se il rischio totale è troppo alto.</p><div class="costo">49 €<em>una volta</em></div><a class="h2-btn" href="/software/scalein">Vedi ScaleIn →</a></div>
-      <div class="h2-carta"><small>Copia su altri conti</small><h3><a href="/software/risklycopy">RisklyCopy</a></h3><p>Il lotto si ricalcola sul saldo di ogni conto: stesso rischio, non lo stesso lotto. Funziona tra MetaTrader 4 e 5.</p><div class="costo">79 €<em>una volta</em></div><a class="h2-btn" href="/software/risklycopy">Vedi RisklyCopy →</a></div>
-      <div class="h2-carta"><small>Lascia correre i profitti</small><h3><a href="/software/risklytrailing">RisklyTrailing</a></h3><p>Divide la tua entrata in più posizioni senza take profit e le gestisce con uno stop a gradini: le prime bloccano il profitto presto, le ultime restano nel trend.</p><div class="costo">49 €<em>una volta</em></div><a class="h2-btn" href="/software/risklytrailing">Vedi RisklyTrailing →</a></div>
-    </div>
-  </div></section>
+  <section class="tp finale" data-mondo="finale" data-notte="1"><div class="tp-in"><div class="tp-tx">
+    <blockquote>Nessuno perde il conto perché ha sbagliato previsione. <span>Lo perde perché ha sbagliato a gestire.</span></blockquote>
+    <div class="h2-az"><a class="h2-btn pri" href="#" onclick="go('bot');return false">Scegli il software</a><a class="h2-btn" href="https://strumenti.riskly.trade">Parti gratis</a></div>
+  </div></div></section>
 
-  <section class="lavoro" id="lavoro">
-    <div class="wrap">
-      <h2>I software al lavoro</h2>
-      <p class="intro">Gli stessi video che pubblichiamo su TikTok e Instagram: il grafico si muove e vedi passo passo cosa fa ogni software. Tocca un video per farlo partire con l'audio.</p>
-      <div class="lav-fila">
-        <figure class="lav">
-          <video src="/video/riskguard.mp4" poster="/img/vid-riskguard.webp" muted loop playsinline preload="none" controls aria-label="Video dimostrativo di RiskGuard"></video>
-          <figcaption><b>RiskGuard</b><span>Alla terza perdita di fila mette in pausa: la quarta operazione non parte.</span></figcaption>
-        </figure>
-        <figure class="lav">
-          <video src="/video/risklypro.mp4" poster="/img/vid-riskly-pro.webp" muted loop playsinline preload="none" controls aria-label="Video dimostrativo di Riskly Pro"></video>
-          <figcaption><b>Riskly Pro</b><span>Lotto calcolato sul rischio, niente aperture vicino alle notizie, uscite a scaglioni.</span></figcaption>
-        </figure>
-        <figure class="lav">
-          <video src="/video/trademanager.mp4" poster="/img/vid-trademanager.webp" muted loop playsinline preload="none" controls aria-label="Video dimostrativo di TradeManager"></video>
-          <figcaption><b>TradeManager</b><span>Stop e take profit automatici, pareggio a +20 pip, poi lo stop segue il prezzo.</span></figcaption>
-        </figure>
-        <figure class="lav">
-          <video src="/video/scalein.mp4" poster="/img/vid-scalein.webp" muted loop playsinline preload="none" controls aria-label="Video dimostrativo di ScaleIn"></video>
-          <figcaption><b>ScaleIn</b><span>Apri una posizione: lui apre le altre parti con take profit scaglionati.</span></figcaption>
-        </figure>
-        <figure class="lav">
-          <video src="/video/risklycopy.mp4" poster="/img/vid-risklycopy.webp" muted loop playsinline preload="none" controls aria-label="Video dimostrativo di RisklyCopy"></video>
-          <figcaption><b>RisklyCopy</b><span>Copia sugli altri conti con il lotto ricalcolato sul saldo di ognuno.</span></figcaption>
-        </figure>
-      </div>
-      <p class="lav-nota">Simulazioni illustrative, non registrazioni di operazioni reali e non rappresentative di risultati ottenibili. <a href="#" onclick="go('bot');return false">Tutti i dettagli dei software →</a></p>
-    </div>
-  </section>
-
-  
-  <section class="h2-sez nera"><div class="h2w">
+  <section class="solida nera"><div class="h2w">
     <div class="h2-t"><h2>Non sei pronto a comprare? Parti gratis.</h2><p>Gli strumenti si usano subito, senza account e senza carta.</p></div>
     <div class="h2-tre">
       <a class="h2-carta" href="https://strumenti.riskly.trade/#posizione"><h3>Calcola il lotto giusto</h3><p>Saldo, rischio e stop: ti dice quanto grande deve essere la posizione.</p><span class="va">Apri il calcolatore →</span></a>
@@ -2789,31 +2737,7 @@ nav.z{position:sticky;top:0;z-index:60}
     </div>
   </div></section>
 
-  <section class="h2-sez"><div class="h2w h2-due">
-    <div class="h2-col">
-      <h2>E dopo, misura come operi.</h2>
-      <p class="h2-lead">Il journal registra le operazioni, anche in automatico dai software, e ti mostra dove sbagli: orari, strategie, regole non rispettate.</p>
-      <div class="h2-az"><a class="h2-btn pri" href="#" onclick="vaiA('journal','pz-journal');return false">Scopri il journal →</a></div>
-      <p class="h2-nota">7 giorni di prova senza carta, poi da 2,99 € al mese.</p>
-    </div>
-    <div class="h2-carta chiara">
-      <h3>Perché Riskly non è un sito di segnali</h3>
-      <ul>
-        <li>I software applicano le regole che scegli tu, non decidono cosa comprare</li>
-        <li>Nessuna promessa di guadagno e nessun risultato inventato</li>
-        <li>Ogni scheda dice cosa il prodotto non fa, prima del pulsante di acquisto</li>
-      </ul>
-    </div>
-  </div></section>
-
-  <div class="frase">
-    <div class="wrap">
-      <blockquote>Nessuno perde il conto perché ha sbagliato previsione. <span>Lo perde perché ha sbagliato a gestire.</span></blockquote>
-    </div>
-  </div>
-
-  <section class="dietro" id="dietro">
-    <div class="wrap">
+  <section class="dietro" id="dietro"><div class="wrap">
       <div class="testo">
         <h2>Chi c'è dietro Riskly</h2>
         <p>Sono <b>Gabriele</b>, trader e sviluppatore. Riskly nasce da un problema mio e di molti colleghi con cui lavoro ogni giorno.</p>
@@ -2822,17 +2746,51 @@ nav.z{position:sticky;top:0;z-index:60}
         <div class="link"><a href="https://t.me/+mlCyBs21_7A3ZDg0" target="_blank" rel="noopener">Canale Telegram</a><a href="mailto:info@riskly.trade">Scrivimi</a></div>
         <p class="firma">Riskly · P. IVA 04948840162</p>
       </div>
-      <form class="modulo" onsubmit="iscrivi(event,'mail0','capmsg0')">
-        <h3>Le 7 regole di rischio che salvano un conto</h3>
-        <p>Una guida breve in PDF. Niente strategie, niente promesse.</p>
-        <label class="etichetta" for="mail0">La tua email</label>
-        <input type="email" id="mail0" placeholder="nome@esempio.it" required>
-        <button class="btn btn-pieno" type="submit">Ricevi la guida</button>
-        <label class="consenso"><input type="checkbox" id="mail0-agg"><span>Voglio ricevere via email anche le novità di Riskly e l'avviso del lancio (facoltativo, ti cancelli quando vuoi). <a href="/privacy.html" target="_blank" rel="noopener">Informativa privacy</a></span></label>
-        <div class="cap-msg" id="capmsg0"></div>
-      </form>
-    </div>
-  </section>
+      <section class="nlh-sez" id="guida-gratuita" aria-labelledby="nlhT"><div class="nlh-box">
+    <div class="nlh-tx"><h2 id="nlhT">Guida gratuita: «Le 7 regole di rischio»</h2>
+    <p>Una pagina da leggere prima del prossimo trade. Te la mandiamo per email dopo la conferma.</p></div>
+    <form id="nlhForm" novalidate>
+      <label for="nlhEmail" class="nlh-lab">La tua email</label>
+      <div class="nlh-riga"><input id="nlhEmail" type="email" inputmode="email" autocomplete="email" placeholder="nome@email.it" maxlength="254" required>
+      <button id="nlhBtn" type="submit">Voglio la guida</button></div>
+      <input id="nlhSito" type="text" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
+      <label class="nlh-cons"><input id="nlhCons" type="checkbox"> <span>Voglio ricevere la guida gratuita e le email di Riskly sulla gestione del rischio nel trading e sui suoi prodotti. Posso disiscrivermi in ogni momento. <a href="/privacy.html" target="_blank" rel="noopener">Informativa privacy</a>.</span></label>
+      <p id="nlhMsg" class="nlh-msg" role="status" aria-live="polite"></p>
+    </form>
+  </div>
+<style>
+.nlh-sez{padding:0}.nlh-box{max-width:560px;margin:20px 0 0;padding:22px 22px;background:#FBFBF9;border:1.5px solid #C9CDD1;border-radius:16px}
+.nlh-box h2{font-size:1.2rem;margin:0 0 4px;letter-spacing:-.01em}.nlh-box p{color:#4B525A;font-size:.93rem;line-height:1.55;margin:0}
+.nlh-lab{display:block;font-size:.8rem;color:#4B525A;margin:14px 0 6px}
+.nlh-riga{display:flex;gap:10px;flex-wrap:wrap}.nlh-riga input{flex:1;min-width:200px;font:inherit;padding:12px 13px;border:1px solid #C9CDD1;border-radius:8px;background:#fff;color:#15181B}
+.nlh-riga button{font:inherit;font-weight:700;padding:12px 20px;border:0;border-radius:8px;background:#12263F;color:#fff;cursor:pointer}.nlh-riga button:disabled{opacity:.6}
+.nlh-cons{display:flex;gap:10px;align-items:flex-start;margin:12px 0 0;font-size:.8rem;color:#4B525A;line-height:1.5;cursor:pointer}.nlh-cons input{margin-top:3px;flex:none;width:18px;height:18px}
+.nlh-msg{margin-top:10px!important;min-height:1.2em;font-size:.88rem!important}.nlh-msg.ok{color:#1E7F45!important}.nlh-msg.ko{color:#C2361F!important}
+</style>
+<script>
+(function(){
+  const f=document.getElementById('nlhForm'); if(!f) return;
+  const msg=document.getElementById('nlhMsg'), btn=document.getElementById('nlhBtn');
+  const dice=(t,c)=>{msg.textContent=t;msg.className='nlh-msg '+(c||'')};
+  f.addEventListener('submit',async e=>{
+    e.preventDefault();
+    const email=document.getElementById('nlhEmail').value.trim();
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return dice('Scrivi un indirizzo email valido.','ko');
+    if(!document.getElementById('nlhCons').checked) return dice('Per ricevere la guida spunta la casella del consenso.','ko');
+    btn.disabled=true; dice('Invio in corso…');
+    let da='home'; try{ da=new URLSearchParams(location.search).get('da')||'home'; }catch(_){}
+    try{
+      const r=await fetch('https://swlztverwfgdgchgpudt.supabase.co/functions/v1/newsletter',{method:'POST',headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({azione:'iscrivi',email,consenso:true,origine:da,sito:document.getElementById('nlhSito').value})});
+      if(r.ok){ dice('Controlla la tua email e conferma l\'iscrizione: poi ti arriva la guida. Se non la vedi, guarda in Spam.','ok'); f.reset(); }
+      else if(r.status===429){ dice('Troppe richieste in questo momento. Riprova tra un minuto.','ko'); }
+      else { dice('Non siamo riusciti a inviare la richiesta. Riprova più tardi.','ko'); }
+    }catch(_){ dice('Connessione assente. Riprova tra poco.','ko'); }
+    btn.disabled=false;
+  });
+})();
+</script></section>
+  </div></section>
 
 </div>
 
@@ -2840,7 +2798,7 @@ nav.z{position:sticky;top:0;z-index:60}
   <section class="h2-hero"><div class="h2w">
     <a class="eco-ind" href="#" onclick="go('home');return false">← Home</a>
     <h1>L'ecosistema Riskly.</h1>
-    <p class="h2-lead">Sei strumenti, un solo obiettivo: gestire il rischio prima, durante e dopo ogni operazione. Qui trovi a cosa serve ognuno e come si passano le informazioni. Per acquistare, ogni voce ti porta alla sua pagina.</p>
+    <p class="h2-lead">Sei strumenti, un solo obiettivo: gestire il rischio prima, durante e dopo ogni operazione. Qui trovi a cosa serve ognuno e come si passano le informazioni. Per acquistare, ogni voce ti porta alla sua pagina.</p><div class="md" data-modello="risklycopy"></div>
   </div></section>
 
   <section class="h2-sez alt"><div class="h2w">
@@ -2926,7 +2884,7 @@ nav.z{position:sticky;top:0;z-index:60}
             <svg width="13" height="13" viewBox="0 0 32 32" fill="none"><rect x="7" y="18" width="4" height="7" rx="1.4" fill="currentColor"/><rect x="14" y="13" width="4" height="12" rx="1.4" fill="currentColor"/><rect x="21" y="9" width="4" height="16" rx="1.4" fill="currentColor"/></svg>
             MetaTrader 4 · disponibile
           </span>
-        </div>
+        <div class="md" data-modello="riskly-pro"></div></div>
       </div>
 
       <!-- sotto-pagine dei bot: una cosa per volta -->
@@ -2972,7 +2930,7 @@ nav.z{position:sticky;top:0;z-index:60}
       <div class="bots">
         <!-- RISKGUARD -->
         <div class="bot hi">
-          <picture class="bot-cop"><source srcset="/img/bot-riskguard-v4.webp" type="image/webp"><img src="/img/bot-riskguard-v4.jpg" width="1200" height="675" loading="lazy" alt="RiskGuard: esempio di come lavora"></picture>
+          <picture class="bot-cop"><source srcset="/img/bot-riskguard-v5.webp" type="image/webp"><img src="/img/bot-riskguard-v5.jpg" width="1200" height="675" loading="lazy" alt="RiskGuard: esempio di come lavora"></picture>
           <span class="badge g">Consigliato per iniziare</span>
           <h3>RiskGuard</h3>
           <div class="plats" style="margin-bottom:11px">
@@ -3007,7 +2965,7 @@ nav.z{position:sticky;top:0;z-index:60}
 
         <!-- TRADEMANAGER -->
         <div class="bot">
-          <picture class="bot-cop"><source srcset="/img/bot-trademanager-v4.webp" type="image/webp"><img src="/img/bot-trademanager-v4.jpg" width="1200" height="675" loading="lazy" alt="TradeManager: esempio di come lavora"></picture>
+          <picture class="bot-cop"><source srcset="/img/bot-trademanager-v5.webp" type="image/webp"><img src="/img/bot-trademanager-v5.jpg" width="1200" height="675" loading="lazy" alt="TradeManager: esempio di come lavora"></picture>
           <span class="badge g">Il più semplice</span>
           <h3>TradeManager</h3>
           <div class="plats" style="margin-bottom:11px">
@@ -3039,7 +2997,7 @@ nav.z{position:sticky;top:0;z-index:60}
 
         <!-- SCALEIN -->
         <div class="bot">
-          <picture class="bot-cop"><source srcset="/img/bot-scalein-v4.webp" type="image/webp"><img src="/img/bot-scalein-v4.jpg" width="1200" height="675" loading="lazy" alt="ScaleIn: esempio di come lavora"></picture>
+          <picture class="bot-cop"><source srcset="/img/bot-scalein-v5.webp" type="image/webp"><img src="/img/bot-scalein-v5.jpg" width="1200" height="675" loading="lazy" alt="ScaleIn: esempio di come lavora"></picture>
           <span class="badge">Per chi scala</span>
           <h3>ScaleIn</h3>
           <div class="plats" style="margin-bottom:11px">
@@ -3073,7 +3031,7 @@ nav.z{position:sticky;top:0;z-index:60}
 
         <!-- RISKLY PRO -->
         <div class="bot">
-          <picture class="bot-cop"><source srcset="/img/bot-riskly-pro-v4.webp" type="image/webp"><img src="/img/bot-riskly-pro-v4.jpg" width="1200" height="675" loading="lazy" alt="Riskly Pro: esempio di come lavora"></picture>
+          <picture class="bot-cop"><source srcset="/img/bot-riskly-pro-v5.webp" type="image/webp"><img src="/img/bot-riskly-pro-v5.jpg" width="1200" height="675" loading="lazy" alt="Riskly Pro: esempio di come lavora"></picture>
           <span class="badge">Il più completo</span>
           <h3>Riskly Pro</h3>
           <div class="plats" style="margin-bottom:11px">
@@ -3109,7 +3067,7 @@ nav.z{position:sticky;top:0;z-index:60}
 
         <!-- RISKLYCOPY -->
         <div class="bot">
-          <picture class="bot-cop"><source srcset="/img/bot-risklycopy-v4.webp" type="image/webp"><img src="/img/bot-risklycopy-v4.jpg" width="1200" height="675" loading="lazy" alt="RisklyCopy: esempio di come lavora"></picture>
+          <picture class="bot-cop"><source srcset="/img/bot-risklycopy-v5.webp" type="image/webp"><img src="/img/bot-risklycopy-v5.jpg" width="1200" height="675" loading="lazy" alt="RisklyCopy: esempio di come lavora"></picture>
           <span class="badge">Nuovo</span>
           <h3>RisklyCopy</h3>
           <div class="plats" style="margin-bottom:11px">
@@ -3140,7 +3098,7 @@ nav.z{position:sticky;top:0;z-index:60}
           </details>
         </div>
         <div class="bot">
-          <picture class="bot-cop"><source srcset="/img/bot-risklytrailing-v4.webp" type="image/webp"><img src="/img/bot-risklytrailing-v4.jpg" width="1200" height="675" loading="lazy" alt="RisklyTrailing: esempio di come lavora"></picture>
+          <picture class="bot-cop"><source srcset="/img/bot-risklytrailing-v5.webp" type="image/webp"><img src="/img/bot-risklytrailing-v5.jpg" width="1200" height="675" loading="lazy" alt="RisklyTrailing: esempio di come lavora"></picture>
           <span class="badge">Nuovo</span>
           <h3>RisklyTrailing</h3>
           <p class="sub">Divide la tua entrata manuale in più posizioni senza take profit e le gestisce con uno stop a gradini: le prime bloccano il profitto presto, le ultime restano nel trend.</p>
@@ -3224,23 +3182,23 @@ nav.z{position:sticky;top:0;z-index:60}
         </div>
         <div class="vbot">
           <figure class="vb">
-            <video src="video/risklypro.mp4" poster="/img/vid-riskly-pro.webp" muted loop playsinline preload="none" controls></video>
+            <video src="video/risklypro.mp4" poster="/img/vid-riskly-pro-v5.webp" muted loop playsinline preload="none" controls></video>
             <figcaption><b>Riskly Pro</b><span>Lotto calcolato sul rischio, niente aperture vicino alle notizie, entrata in 3 parti con pareggio e trailing stop.</span></figcaption>
           </figure>
           <figure class="vb">
-            <video src="video/riskguard.mp4" poster="/img/vid-riskguard.webp" muted loop playsinline preload="none" controls></video>
+            <video src="video/riskguard.mp4" poster="/img/vid-riskguard-v5.webp" muted loop playsinline preload="none" controls></video>
             <figcaption><b>RiskGuard</b><span>Massimo 3 perdite di fila: alla terza mette in pausa e la quarta operazione non parte.</span></figcaption>
           </figure>
           <figure class="vb">
-            <video src="video/trademanager.mp4" poster="/img/vid-trademanager.webp" muted loop playsinline preload="none" controls></video>
+            <video src="video/trademanager.mp4" poster="/img/vid-trademanager-v5.webp" muted loop playsinline preload="none" controls></video>
             <figcaption><b>TradeManager</b><span>Stop e take profit automatici, pareggio a +20 pip, poi lo stop segue il prezzo.</span></figcaption>
           </figure>
           <figure class="vb">
-            <video src="video/scalein.mp4" poster="/img/vid-scalein.webp" muted loop playsinline preload="none" controls></video>
+            <video src="video/scalein.mp4" poster="/img/vid-scalein-v5.webp" muted loop playsinline preload="none" controls></video>
             <figcaption><b>ScaleIn</b><span>Apri una posizione: il software apre le altre parti con take profit scaglionati.</span></figcaption>
           </figure>
           <figure class="vb">
-            <video src="video/risklycopy.mp4" poster="/img/vid-risklycopy.webp" muted loop playsinline preload="none" controls></video>
+            <video src="video/risklycopy.mp4" poster="/img/vid-risklycopy-v5.webp" muted loop playsinline preload="none" controls></video>
             <figcaption><b>RisklyCopy</b><span>Copia le operazioni dal conto principale agli altri, con il lotto ricalcolato sul saldo di ogni conto.</span></figcaption>
           </figure>
         </div>
@@ -3526,9 +3484,9 @@ nav.z{position:sticky;top:0;z-index:60}
         <span class="sez-num">JOURNAL</span>
         <h2>Il diario che ti dice<br><em>se stai rispettando le regole</em></h2>
         <p class="lead">Registra le operazioni (anche in automatico dai software), misura winrate, drawdown e disciplina, e segui le regole delle prop firm. 7 giorni di prova, senza carta.</p>
-      </div>
+      <div class="md" data-modello="journal"></div></div>
 
-      <picture class="j-cop"><source srcset="/img/journal-v4.webp" type="image/webp"><img src="/img/journal-v4.jpg" width="1200" height="675" loading="lazy" alt="Il journal Riskly: regole rispettate, winrate, drawdown e limiti delle prop firm"></picture>
+      <picture class="j-cop"><source srcset="/img/journal-v5.webp" type="image/webp"><img src="/img/journal-v5.jpg" width="1200" height="675" loading="lazy" alt="Il journal Riskly: regole rispettate, winrate, drawdown e limiti delle prop firm"></picture>
 
       <div class="pz-sez" id="pz-journal"><h3>Piani del journal</h3><span>7 GIORNI DI PROVA · SENZA CARTA</span></div>
       <div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:22px">
@@ -3618,7 +3576,7 @@ nav.z{position:sticky;top:0;z-index:60}
     <div class="wrap" style="max-width:760px">
       <div class="sez-titolo pagina">
         <span class="sez-num">METODO</span>
-        <h2>Perché <em>non</em> vendiamo segnali</h2>
+        <h2>Perché <em>non</em> vendiamo segnali</h2><div class="md" data-modello="conto"></div>
       </div>
 
       <div style="color:var(--dim);font-size:1rem;line-height:1.75">
@@ -3658,12 +3616,12 @@ nav.z{position:sticky;top:0;z-index:60}
     <div class="wrap" style="max-width:820px">
       <div class="sez-titolo pagina">
         <span class="sez-num">FAQ</span>
-        <h2>Quello che <em>ci chiedono di più</em></h2>
+        <h2>Quello che <em>ci chiedono di più</em></h2><div class="md" data-modello="riskguard"></div>
       </div>
 
       <div class="faq">
-        <details open><summary>Quando saranno disponibili i software?</summary>
-          <p>Stiamo completando i test su conto demo: è la parte che non si può accelerare, perché questi Expert Advisor agiscono su posizioni reali e devono comportarsi correttamente con broker e condizioni di mercato diversi. Chi si iscrive alla lista d'attesa viene avvisato per primo e blocca il prezzo di lancio. Nessun pagamento fino a quel momento.</p></details>
+        <details open><summary>Quando sono disponibili i software?</summary>
+          <p>Sono in vendita dal 23 ottobre 2026. Dopo il pagamento ricevi file, licenza e guida all'installazione per MetaTrader 4 o 5.</p></details>
 
         <details><summary>Posso usare i software Riskly sulle prop firm?</summary>
           <p>Nella maggior parte dei casi sì, e per un motivo preciso: i nostri software <b>non aprono operazioni</b>. Gestiscono il rischio di quelle che apri tu. Molte prop distinguono proprio tra software che fanno trading e strumenti di gestione (calcolo lotti, stop loss, break-even, limiti di perdita): i secondi sono la categoria meno soggetta a restrizioni.</p>
@@ -3980,11 +3938,11 @@ nav.z{position:sticky;top:0;z-index:60}
         <span class="sez-num">Videocorso</span>
         <h2>Quello che di solito si impara <em>dopo il primo conto bruciato.</em></h2>
         <p class="lead">Qui lo impari prima, e costa molto meno. Il corso ti insegna quanto rischiare e quando fermarti. Spiegati a voce, come a lezione, con esempi veri in euro e pip. Niente strategie, niente segnali.</p>
-      </div>
+      <div class="md" data-modello="corsi"></div></div>
 
       <div class="cp-griglia">
         <article class="cp" id="corso-rischio">
-          <picture class="cp-img"><source srcset="/img/corso-rischio-v2.webp" type="image/webp"><img src="/img/corso-rischio-v2.jpg" width="1200" height="675" loading="lazy" alt="Videocorso Riskly sulla gestione del rischio"></picture>
+          <picture class="cp-img"><source srcset="/img/corso-rischio-v5.webp" type="image/webp"><img src="/img/corso-rischio-v5.jpg" width="1200" height="675" loading="lazy" alt="Videocorso Riskly sulla gestione del rischio"></picture>
           <div class="cp-corpo">
             <span class="cp-tag">Disponibile</span>
             <h3>Gestione del rischio</h3>
@@ -4105,7 +4063,7 @@ nav.z{position:sticky;top:0;z-index:60}
           </div>
         </article>
         <article class="cp" id="corso-fondamentale">
-          <picture class="cp-img"><img src="/img/corso-fondamentale-v2.webp" width="1200" height="675" loading="lazy" alt="Videocorso Riskly di analisi fondamentale"></picture>
+          <picture class="cp-img"><img src="/img/corso-fondamentale-v5.webp" width="1200" height="675" loading="lazy" alt="Videocorso Riskly di analisi fondamentale"></picture>
           <div class="cp-corpo">
             <span class="cp-tag">Nuovo</span>
             <h3>Analisi fondamentale</h3>
@@ -4216,7 +4174,7 @@ nav.z{position:sticky;top:0;z-index:60}
           </div>
         </article>
         <article class="cp cp-pacchetto" id="pacchetto-corsi">
-          <picture class="cp-img"><source srcset="/img/corso-pacchetto-v2.webp" type="image/webp"><img src="/img/corso-pacchetto-v2.jpg" width="1200" height="675" loading="lazy" alt="Pacchetto Riskly: corso di gestione del rischio e di analisi fondamentale"></picture>
+          <picture class="cp-img"><source srcset="/img/corso-pacchetto-v5.webp" type="image/webp"><img src="/img/corso-pacchetto-v5.jpg" width="1200" height="675" loading="lazy" alt="Pacchetto Riskly: corso di gestione del rischio e di analisi fondamentale"></picture>
           <div class="cp-corpo">
             <span class="cp-tag">Conviene</span>
             <h3>Pacchetto: i due corsi</h3>
@@ -7281,7 +7239,7 @@ document.addEventListener('keydown', e => { if(e.key === 'Escape') chatChiudi();
   misura();disegna();if(!fermo)requestAnimationFrame(ciclo);
 })();
 </script>
-<script src="scene.js" defer></script>
+<script src="/js/tredi.js?v=1" defer></script>
 <script>
 /* azioni contate sul negozio (vedi nuovo/traccia.html) */
 (function(){ var s=function(n){return String(n||'').toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')};

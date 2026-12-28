@@ -1,0 +1,92 @@
+/* Riskly · sito 3D (28 dicembre 2026). Carta, blu notte, oro. Il mondo sta dietro (canvas #mondo), i testi sopra. */
+#mondo{position:fixed;inset:0;width:100vw;height:100vh;height:100lvh;z-index:0;pointer-events:none;opacity:0;transition:opacity .9s ease}
+.tre-d-on #mondo{opacity:1}
+html[lang] body #home{background:none!important;animation:none}
+html[lang] body{background-color:#F6F6F3}
+#home .tp{position:relative;min-height:190vh}
+#home .tp.apre{min-height:150vh}#home .tp.finale{min-height:150vh}
+#home .tp-in{position:sticky;top:0;height:100vh;height:100svh;max-width:1200px;margin:0 auto;padding:110px 24px 40px;display:flex;align-items:center}
+#home .tp-tx{position:relative;width:min(100%,430px)}
+#home .tp[data-testo=destra] .tp-tx{margin-left:auto}
+#home .tp.apre .tp-in{align-items:flex-start;justify-content:center;text-align:center;padding-top:clamp(120px,17vh,190px)}
+#home .tp.apre .tp-tx{width:min(100%,900px)}
+html[lang] body #home h1{font-family:'Instrument Serif',Georgia,serif!important;font-weight:400!important;font-size:clamp(46px,7.4vw,104px)!important;line-height:.95!important;letter-spacing:-.025em!important;color:#12263F;margin:0 0 18px;text-wrap:balance}
+html[lang] body #home h1 .rx-h1b{color:#8A6420!important;font-style:italic}
+#home .apre .rx-lead{font-size:clamp(16px,1.35vw,19px);line-height:1.5;color:#24374F;max-width:54ch;margin:0 auto 22px;text-wrap:balance}
+#home .apre .h2-az{justify-content:center}
+html[lang] body #home .tp-tx h2{font-family:'Instrument Serif',Georgia,serif!important;font-weight:400!important;font-size:clamp(40px,4.9vw,68px)!important;line-height:.98!important;letter-spacing:-.022em!important;color:#12263F;margin:0 0 20px;padding:0;max-width:none}
+#home .tp-tx p{font-size:17px;line-height:1.55;color:#24374F;margin:0 0 22px;max-width:44ch;text-wrap:pretty}
+#home .tp-tx .tp-nome{display:flex;flex-wrap:wrap;gap:2px 12px;align-items:baseline;margin-bottom:10px;color:#12263F}
+#home .tp-nome b{font-size:20px;font-weight:600}#home .tp-nome span{color:#8A6420;font-weight:600;font-size:16px}
+#home .tp-tx .tp-nota{font-size:13px;color:#4A5768;margin:14px 0 0}
+#home .tp-tx .h2-az{margin:0}
+#home .h2-btn{min-height:48px;display:inline-flex;align-items:center}
+#home .tp .h2-btn:not(.pri){background:#fff;border:1px solid #12263F;color:#12263F}
+.tp-img{display:none}
+/* il conto */
+#home .cn-l{display:flex;justify-content:space-between;align-items:baseline;font-weight:600;font-size:16px;color:#12263F}
+#home .cn-l output{font-size:26px;font-variant-numeric:tabular-nums}
+#home #cnR{width:100%;height:36px;margin:4px 0 14px;accent-color:#12263F;cursor:pointer}
+#home .cn-n{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:0 0 24px}
+#home .cn-n dt{font-size:clamp(30px,3vw,40px);font-weight:600;letter-spacing:-.03em;font-variant-numeric:tabular-nums;color:#12263F;line-height:1.1}
+#home .cn-n div:last-child dt{color:#A93A2D}#home .cn-n dd{margin:2px 0 0;font-size:14px;color:#24374F}
+/* finale di notte */
+#home .finale .tp-in{justify-content:center;text-align:center;align-items:flex-start;padding-top:20vh}
+#home .finale .tp-tx{width:min(100%,900px)}
+html[lang] body #home blockquote{font-family:'Instrument Serif',Georgia,serif;font-size:clamp(34px,5vw,72px);line-height:1.04;letter-spacing:-.02em;color:#fff;margin:0 0 30px;padding:0;border:0;text-wrap:balance}
+html[lang] body #home blockquote span{color:#F1D58F;font-style:italic}
+#home .finale .h2-az{justify-content:center}
+#home .finale .h2-btn:not(.pri){background:transparent!important;border-color:#E6ECF4!important;color:#fff!important}
+/* sezioni piene: fogli di carta appoggiati sopra il mondo */
+#home .solida,#home .dietro{position:relative;z-index:1;background:#F6F6F3!important;padding:clamp(56px,8vw,112px) 0;box-shadow:0 -30px 60px -30px rgba(18,38,63,.22),0 30px 60px -30px rgba(18,38,63,.22)}
+#home .solida.bianca{background:#fff!important;box-shadow:none}
+#home .solida.nera{background:#12263F!important}
+html[lang] body #home .solida.nera :is(h2,h3){color:#fff!important}html[lang] body #home .solida.nera p{color:#C9D3E0!important}
+html[lang] body #home .solida.nera .h2-tre{gap:0}
+html[lang] body #home .solida.nera .h2-carta{background:none!important;border:0;border-top:1px solid rgba(230,236,244,.28);border-radius:0;padding:22px 28px 22px 0;transform:none!important}
+html[lang] body #home .solida.nera .va{color:#F1D58F!important}
+.sol-due{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(28px,6vw,90px);align-items:center}
+html[lang] body #home .sol-tx h2{font-family:'Instrument Serif',Georgia,serif!important;font-weight:400!important;font-size:clamp(38px,4.8vw,64px)!important;line-height:1;letter-spacing:-.02em;margin:0 0 16px;color:#12263F}
+#home .sol-tx p{font-size:17px;line-height:1.55;color:#24374F;max-width:42ch}
+#home .segnali{margin-top:56px;padding-top:28px;border-top:1px solid #D3D9E1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:16px 48px}
+#home .segnali h3{font-family:'Instrument Serif',Georgia,serif;font-weight:400;font-size:28px;line-height:1.1;margin:0}#home .segnali ul{margin:0;padding:0;list-style:none}#home .segnali li{padding:12px 0;border-bottom:1px solid #E3E7EC;color:#24374F}#home .segnali li:first-child{padding-top:0}
+#home .dietro .nlh-box{border-top:0!important;margin-top:0!important;padding-top:0!important}
+/* modelli vivi nelle testate */
+.md{position:relative}.md canvas{display:block;width:100%;height:100%}
+html[lang] body .sez-titolo.pagina:has(.md){position:relative;overflow:hidden}
+@media(min-width:900px){html[lang] body .sez-titolo.pagina:has(.md)>:not(.md){max-width:56%}.sez-titolo .md{position:absolute;right:8px;top:0;bottom:0;width:42%}}
+@media(max-width:899px){.sez-titolo .md{height:240px;margin:8px -8px -14px}
+  #home .tp{min-height:175svh}#home .tp-in{align-items:flex-end!important;padding:0 16px max(26px,env(safe-area-inset-bottom))}
+  #home .tp-tx,#home .tp[data-testo=destra] .tp-tx{width:100%;margin:0;padding:22px 20px 20px;background:#fff;border-radius:14px;box-shadow:0 18px 44px -22px rgba(18,38,63,.5)}
+  #home .apre .tp-tx,#home .finale .tp-tx{background:none!important;box-shadow:none!important;padding:0 4px!important}
+  #home .tp.apre .tp-in{align-items:flex-start!important;padding-top:44px}#home .finale .tp-in{align-items:flex-start!important;padding-top:16vh}
+  html[lang] body #home .tp-tx h2{font-size:clamp(33px,9.4vw,42px)!important;margin-bottom:12px}#home .tp-tx h2 br{display:none}
+  #home .tp-tx p{font-size:15.5px;margin-bottom:14px}#home .cn-n{margin-bottom:14px}
+  .sol-due,#home .segnali{grid-template-columns:1fr}}
+/* senza WebGL: immagini ferme degli stessi modelli, pagina corta */
+.no-3d #home .tp{min-height:0}.no-3d #home .tp-in{position:relative;height:auto;padding:64px 24px;gap:40px;flex-wrap:wrap}
+.no-3d .tp-img{display:block;width:min(100%,600px);height:auto;border-radius:12px;order:2}.no-3d #home .finale{background:#12263F!important}.no-3d .md{display:none}
+@media(prefers-reduced-motion:reduce){#mondo{transition:none}#home .tp{min-height:130vh}}
+/* la prima scena passa sotto al menu */
+#home .tp.apre{margin-top:-108px}#home .tp.apre .tp-in{padding-top:clamp(150px,22vh,220px)}
+@media(max-width:899px){#home .tp.apre{margin-top:-125px}#home .tp.apre .tp-in{padding-top:165px}}
+.tre-d .fine-pagina,.tre-d footer{position:relative;z-index:1}
+/* testate con il modello: chiare, il blu del modello deve staccare */
+html[lang] body .sez-titolo.pagina:has(.md){background:#E6EAEF!important}
+html[lang] body .sez-titolo.pagina:has(.md) :is(h2,.lead){color:#12263F!important}html[lang] body .sez-titolo.pagina:has(.md) :is(h2 em,.sez-num,.plat){color:#7A5718!important}
+html[lang] body .sez-titolo.pagina:has(.md) .sez-num{display:none}
+.no-3d .sez-titolo.pagina:has(.md)>*{max-width:none!important}
+#home .tp-tx .rx-lead{max-width:58ch}
+@media(min-width:900px){html[lang] body #home h1{font-size:min(7.2vw,14vh,104px)!important;margin-bottom:12px}#home .tp.apre .tp-in{padding-top:clamp(128px,18vh,200px)}
+  html[lang] body .sez-titolo.pagina:has(.md)>:not(.md){max-width:54%!important}
+  #ecosistema .h2-hero .h2w{position:relative}#ecosistema .h2-hero .h2w>:not(.md){max-width:54%}#ecosistema .h2-hero .md{position:absolute;right:0;top:-20px;bottom:-20px;width:42%}}
+@media(max-width:899px){#ecosistema .h2-hero .md,.md-sw{height:250px}}
+html[lang] body .sez-titolo.pagina:has(.md) .sez-num{display:none!important}
+html[lang] body .sez-titolo.pagina:has(.md) :is(div,span,i):not(.md){color:#7A5718!important}
+#home.on~.cta{position:relative;z-index:1;margin-top:0;background:#F6F6F3}
+.tre-d #home.on~*{position:relative;z-index:1}
+.md-sw{min-height:340px;position:relative}.md-sw canvas{position:absolute;inset:0}.md-img{display:none}.no-3d .md-sw{display:block;min-height:0;height:auto}.no-3d .md-img{display:block;width:100%;height:auto;border-radius:12px}
+.sw-video .video{max-width:420px;margin:0}
+#home .finale blockquote{opacity:1!important;transform:none!important;animation:none!important;filter:none!important}
+html[lang] body .sez-titolo.pagina:has(.md) .plat.on,html[lang] body .sez-titolo.pagina:has(.md) .plats .plat{color:#5A4413!important;opacity:1!important}
+html:not([data-tema="scuro"]) body #bot .sez-titolo.pagina .plats :is(.plat.on,.plat.on *){color:#5A4413!important}

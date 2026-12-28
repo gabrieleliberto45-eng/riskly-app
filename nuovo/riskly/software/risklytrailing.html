@@ -59,6 +59,7 @@ footer{border-top:1px solid var(--line);margin-top:24px;padding:22px 0 30px;colo
 </style>
 <link rel="stylesheet" href="/paletta.css?v=2">
 <link rel="stylesheet" href="/grafica.css?v=1">
+<link rel="stylesheet" href="/tredi.css?v=1">
 </head>
 <body>
 <header><div class="wrap">
@@ -79,15 +80,20 @@ footer{border-top:1px solid var(--line);margin-top:24px;padding:22px 0 30px;colo
       </div>
       <p class="nota"><b>Per chi è:</b> Chi vuole incassare una parte presto e lasciare il resto nel trend, con regole fisse invece di decisioni a mercato aperto.</p>
     </div>
-    <figure class="video">
-      <video src="/video/scalein.mp4" poster="/img/vid-risklytrailing.webp" muted loop playsinline preload="none" controls aria-label="Video dimostrativo di RisklyTrailing"></video>
-      <p>Video di ScaleIn, che lavora in modo simile: una sola entrata divisa in più posizioni. Il video di RisklyTrailing è in preparazione.<em>Simulazione illustrativa, non una registrazione di operazioni reali e non rappresentativa di risultati ottenibili.</em></p>
-    </figure>
+    <div class="md md-sw" data-modello="risklytrailing"><img class="md-img" src="/img/bot-risklytrailing-v5.webp" alt="" width="1200" height="675"></div>
   </div>
 
   <section class="griglia2">
     <div class="box"><h2>Cosa fa</h2><ul><li>Divide la tua entrata manuale in più posizioni, senza take profit</li><li>Dopo un profitto impostato, tutte le posizioni vanno in pareggio (con un piccolo margine)</li><li>Stop a gradini: a +1 passo la prima posizione blocca +1, a +2 passi le prime due bloccano +2, e così via</li><li>Le ultime posizioni possono restare solo in pareggio, per i movimenti lunghi</li><li>Opzione &quot;lascia spazio&quot;: lo stop sta qualche pip sotto il gradino</li><li>Rischio massimo dell&#x27;intera operazione: se lo superi, non aggiunge posizioni</li><li>Perdita massima giornaliera: chiude le posizioni e blocca nuove operazioni fino al giorno dopo</li></ul></div>
     <div class="box lim"><h2>Cosa non fa e i limiti</h2><p style="margin-bottom:10px">Non apre operazioni da solo: aggiunge posizioni solo a quella che apri tu. Serve un conto di tipo hedging. Nel tester di strategia apre operazioni dimostrative al lotto minimo, solo per mostrare come funziona.</p><ul><li>Funziona solo con MetaTrader aperto sul computer o su una VPS. Se il computer è spento o MetaTrader è chiuso, il software non agisce: per lasciarlo sempre attivo serve una VPS.</li><li>Non funziona dall&#x27;app MetaTrader del telefono: lì l&#x27;Expert Advisor non gira. Dal telefono puoi vedere lo stato nel journal Riskly.</li><li>Con mercato veloce, notizie o gap lo stop può essere eseguito a un prezzo peggiore di quello impostato. Nessun software elimina lo slippage.</li><li>Non garantisce profitti e non protegge da tutte le perdite: applica le regole che imposti tu, nei limiti di quello che MetaTrader permette.</li><li>Se fai una challenge, controlla sempre il regolamento della prop firm: ogni prop firm decide quali software ammettere.</li></ul></div>
+  </section>
+
+  <section class="sw-video">
+    <h2>Guardalo in funzione</h2>
+    <figure class="video">
+      <video src="/video/scalein.mp4" poster="/img/vid-risklytrailing-v5.webp" muted loop playsinline preload="none" controls aria-label="Video dimostrativo di RisklyTrailing"></video>
+      <p>Video di ScaleIn, che lavora in modo simile: una sola entrata divisa in più posizioni. Il video di RisklyTrailing è in preparazione.<em>Simulazione illustrativa, non una registrazione di operazioni reali e non rappresentativa di risultati ottenibili.</em></p>
+    </figure>
   </section>
 
   <section>
@@ -164,5 +170,6 @@ footer{border-top:1px solid var(--line);margin-top:24px;padding:22px 0 30px;colo
 document.querySelectorAll('[data-compra]').forEach(a => a.addEventListener('click', () => { try{ traccia('clic-acquista-risklytrailing'); }catch(e){} }));
 document.querySelectorAll('[data-mql5]').forEach(a => a.addEventListener('click', () => { try{ traccia('clic-mql5-risklytrailing'); }catch(e){} }));</script>
 <script src="/cookie.js" defer></script>
+<script src="/js/tredi.js?v=1" defer></script>
 </body>
 </html>

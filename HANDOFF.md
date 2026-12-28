@@ -279,3 +279,10 @@ Alla fine: list_triggers per verificare che i nuovi siano enabled e legati a que
 - Journal: PR 81 (solo CSS, `<style id="grafica">`).
 - Un deploy ciascuno per strumenti e riskly il 27/12. nuovo/news ha solo cookie.js aggiornato: andrà online al prossimo deploy delle news.
 - Prezzi di lancio del journal: sul sito c'è scritto "lancio fino al 31/12". Dal 1° gennaio serve decidere se alzarli o prorogare.
+
+## 28/12/2026 · riskly.trade in 3D (NON ancora online: aspetta il sì di Gabriele)
+- Richiesta: "ridisegna il mio sito in total 3d". Home rifatta: un solo mondo three.js, la camera segue lo scorrimento; un modello 3D per software, conto con le dieci perdite, journal. Modelli vivi anche in Software, Corsi, Journal, Ecosistema, Metodo, FAQ e nelle sei pagine `/software/`.
+- Sorgenti e istruzioni: `nuovo/3d/LEGGIMI.md`. Copertine `*-v5`: `nuovo/3d/immagini.js`. Anteprima privata: `nuovo/3d/anteprima.py`.
+- Tolti dalla home: i cinque video (restano nelle pagine dei software) e il secondo modulo email (resta quello della guida gratuita). `scene.js` non è più caricato.
+- Per pubblicare: UN solo deploy di `nuovo/riskly` (senza i `.py`), poi controllo dal vivo.
+- Strumenti: il calcolatore del lotto ora mostra anche unità e livello di rischio (online dal 27/12).

@@ -179,6 +179,7 @@ def pagina(p):
 <style>{CSS}</style>
 <link rel="stylesheet" href="/paletta.css?v=2">
 <link rel="stylesheet" href="/grafica.css?v=1">
+<link rel="stylesheet" href="/tredi.css?v=1">
 </head>
 <body>
 <header><div class="wrap">
@@ -199,15 +200,20 @@ def pagina(p):
       </div>
       <p class="nota"><b>Per chi è:</b> {e(p['per'])}</p>
     </div>
-    <figure class="video">
-      <video src="/video/{p['video']}.mp4" poster="/img/vid-{p['slug']}.webp" muted loop playsinline preload="none" controls aria-label="Video dimostrativo di {e(p['nome'])}"></video>
-      <p>{e(p['didascalia'])}<em>Simulazione illustrativa, non una registrazione di operazioni reali e non rappresentativa di risultati ottenibili.</em></p>
-    </figure>
+    <div class="md md-sw" data-modello="{p['slug']}"><img class="md-img" src="/img/bot-{p['slug']}-v5.webp" alt="" width="1200" height="675"></div>
   </div>
 
   <section class="griglia2">
     <div class="box"><h2>Cosa fa</h2><ul>{''.join(f'<li>{e(f)}</li>' for f in p['funzioni'])}</ul></div>
     <div class="box lim"><h2>Cosa non fa e i limiti</h2><p style="margin-bottom:10px">{e(p['nonfa'])}</p><ul>{''.join(f'<li>{e(x)}</li>' for x in LIMITI)}</ul></div>
+  </section>
+
+  <section class="sw-video">
+    <h2>Guardalo in funzione</h2>
+    <figure class="video">
+      <video src="/video/{p['video']}.mp4" poster="/img/vid-{p['slug']}-v5.webp" muted loop playsinline preload="none" controls aria-label="Video dimostrativo di {e(p['nome'])}"></video>
+      <p>{e(p['didascalia'])}<em>Simulazione illustrativa, non una registrazione di operazioni reali e non rappresentativa di risultati ottenibili.</em></p>
+    </figure>
   </section>
 
   <section>
@@ -250,6 +256,7 @@ __TRACCIA__
 document.querySelectorAll('[data-compra]').forEach(a => a.addEventListener('click', () => {{ try{{ traccia('clic-acquista-{s}'); }}catch(e){{}} }}));
 document.querySelectorAll('[data-mql5]').forEach(a => a.addEventListener('click', () => {{ try{{ traccia('clic-mql5-{s}'); }}catch(e){{}} }}));</script>
 <script src="/cookie.js" defer></script>
+<script src="/js/tredi.js?v=1" defer></script>
 </body>
 </html>
 """
