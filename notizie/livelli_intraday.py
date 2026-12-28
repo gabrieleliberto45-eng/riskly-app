@@ -174,7 +174,10 @@ def grafico(B, prezzo, gruppi, ID, oggi):
         else: x = c15[-1]; x['h'] = max(x['h'], b['h']); x['l'] = min(x['l'], b['l']); x['c'] = b['c']
     ss = sorted({sessione(b['t']) for b in B}); GG = ['lunedì', 'martedì', 'mercoledì', 'giovedì', 'venerdì', 'sabato', 'domenica']
     passata = sessione(dt.datetime.now(IT)) > ss[-1]                  # domenica: niente «ieri» e «oggi», ma il nome del giorno
-    gg = lambda x, n=20: x.replace('ieri', GG[ss[-2].weekday()][:n]).replace('oggi', GG[ss[-1].weekday()][:n]) if passata else x
+    buco = (ss[-1] - ss[-2]).days > 1                                  # lunedì o dopo una festa: «ieri» diventa il nome del giorno
+    def gg(x, n=20):
+        if passata or buco: x = x.replace('ieri', GG[ss[-2].weekday()][:n])
+        return x.replace('oggi', GG[ss[-1].weekday()][:n]) if passata else x
     c15 = c15[-200:]
     vis = [g for g in gruppi if abs(g['prezzo'] - prezzo) <= 150 and not (g['tipo'] == 'tondo' and len(g['nomi']) == 1 and abs(g['prezzo'] - prezzo) > 100)]
     ymin = min([g['prezzo'] for g in vis] + [min(b['l'] for b in c15)]) - 8; ymax = max([g['prezzo'] for g in vis] + [max(b['h'] for b in c15)]) + 8
