@@ -1,6 +1,6 @@
 """Anteprima privata del sito (senza accesso, pagamenti e invii). Uso: python3 anteprima.py cartella_uscita"""
 import re,sys,os,shutil,glob
-R=os.path.join(os.path.dirname(os.path.abspath(__file__)),'../riskly'); O=sys.argv[1]; os.makedirs(O,exist_ok=True)
+R=os.path.join(os.path.dirname(os.path.abspath(__file__)),'../riskly'); O=sys.argv[1]; NOTTE='notte' in sys.argv; os.makedirs(O,exist_ok=True)
 s=open(R+'/index.html',encoding='utf8').read()
 stili=''.join(re.findall(r'<style[^>]*>.*?</style>',s[:s.index('</head>')],re.S))
 nav=s[s.index('<nav class="z">'):s.index('<div class="z">')]
@@ -29,6 +29,7 @@ document.addEventListener('click',function(e){{var a=e.target.closest('[onclick]
 document.addEventListener('submit',function(e){{e.preventDefault();e.stopImmediatePropagation();spento()}},true);
 </script><script>{rx}</script><script>{js}</script></body></html>'''
 h=re.sub(r'(["\'(])/(img|fonts)/',r'\1\2/',h)
+if NOTTE: h=h.replace('<html lang="it">','<html lang="it" class="notte">',1).replace('Riskly in 3D, anteprima','Riskly in 3D, notte')
 open(O+'/index.html','w',encoding='utf8').write(h)
 shutil.copy(R+'/js/mondo3d.js',O)
 for k in sorted(set(re.findall(r'(?:img|fonts)/[\w.-]+\.(?:webp|jpg|png|woff2|svg)',h))):

@@ -11,6 +11,12 @@ export function mat(n){
     velo:{color:0x8FB3D6,roughness:.15,transparent:true,opacity:.32}, perso:{color:C.rosso,roughness:.6,transparent:true,opacity:.85} }[n];
   return M[n] = new T.MeshStandardMaterial(p);
 }
+/* versione notte: macchine chiare e oro acceso su blu */
+export function notte(){
+  const v={blu:[0xEAF0F7,.35],blu2:[0x6E9BD0,.4],oro:[0xE8B84A,.28],verde:[0x2FBF86,.4],rosso:[0xE8574A,.4],base:[0x173250,.35],grigio:[0x8C9DB5,.5],perso:[0xE8574A,.4]};
+  const luce={oro:[0xC07E10,.35],verde:[0x0F9A62,.4],rosso:[0xB82A1E,.4]};
+  for(const k in v){ const m=mat(k); m.color.set(v[k][0]); m.roughness=v[k][1]; if(luce[k]){ m.emissive.set(luce[k][0]); m.emissiveIntensity=luce[k][1]; } }
+}
 const G = new Map();
 export function box(w,h,d,m,r=.05){
   const k=[w,h,d,r].map(x=>x.toFixed(3)).join();
