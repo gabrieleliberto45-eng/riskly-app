@@ -288,3 +288,11 @@ Alla fine: list_triggers per verificare che i nuovi siano enabled e legati a que
 - Strumenti: il calcolatore del lotto ora mostra anche unità e livello di rischio (online dal 27/12).
 - Gabriele ha scartato la versione chiara e la prima notte ("sembra un cartone animato, qualcosa di più serio"; "scroll troppo scattoso"). Versione attuale: `class="notte"` su `<html>`, metalli scuri, oro sottile, pavimento riflettente, dati scritti sugli oggetti, candele disegnate a caso (non sono prezzi veri).
 - Scorrimento: percorso di camera continuo (`strada` in `mondo.js`), rotella con inerzia in `tredi.js`, testi che sfumano, modelli caricati prima di mostrarli. Se il dispositivo è lento si toglie prima il riflesso, poi si abbassa la risoluzione.
+
+## 28 dicembre 2026 (sera): sito 3D ONLINE e consegna automatica dopo il pagamento
+- riskly.trade: Gabriele ha detto "metti online questa". Un solo deploy, con sito 3D + consegna automatica.
+- Giro: Stripe → `stripe-webhook` (v12) → acquisto "attivo" → trigger `acquisto_consegna` → funzione `consegna` → email al cliente (Resend) + avviso a info@riskly.trade. Cron `consegna-giro` ogni 10 min riprova e avvisa chi aspettava un file. SQL: `supabase/consegna.sql`.
+- File dei software: bucket privato `software`, cartelle `<codice>/mt4|mt5|guida`. Li carica Gabriele da Gestione → File; li scarica solo chi ha l'acquisto attivo. AL 28/12 IL BUCKET È VUOTO: senza file il cliente legge "entro 24 ore lavorative".
+- Rimborso totale (`charge.refunded`) → stato `rimborsato`, licenza e download spenti. L'evento va attivato sull'endpoint Stripe.
+- Telegram: link personali se c'è il segreto `TELEGRAM_BOT_TOKEN` e i gruppi sono collegati da Gestione → File → Controlla il bot. Senza, restano i link con approvazione a mano.
+- Provato: webhook in locale con firma vera e database finto; email verso l'indirizzo di prova di Resend; pagine con Supabase simulato. NON provato: acquisto vero, caricamento/download sull'archivio vero, bot Telegram, endpoint Stripe (mai arrivato un pagamento, `acquisti` è vuota).

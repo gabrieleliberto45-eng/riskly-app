@@ -84,11 +84,11 @@ ol.p{margin:0 0 14px 20px;color:var(--ink-2)}ol.p li{margin:6px 0;line-height:1.
   <p class="agg">Cinque passi, circa 10 minuti. Valgono per RiskGuard, TradeManager, ScaleIn, Riskly Pro, RisklyCopy e RisklyTrailing.</p>
 
   <div class="passo">Passo 1</div>
-  <h2>Ricevi i file</h2>
+  <h2>Scarica il file e abilita il conto</h2>
   <ol class="p">
-    <li>Accedi a <a href="/">riskly.trade</a> con l'account usato per pagare: nell'area clienti trovi il pulsante per entrare nel gruppo Telegram dei clienti.</li>
-    <li>Scrivici in privato l'<b>email dell'acquisto</b> e il <b>numero del conto MetaTrader</b> su cui userai il bot.</li>
-    <li>Entro 24 ore lavorative ricevi il file già abilitato per quel conto: <code>.ex5</code> per MetaTrader 5, <code>.ex4</code> per MetaTrader 4.</li>
+    <li>Apri l'<a href="/download.html">area clienti</a> con l'account usato per pagare.</li>
+    <li>Scarica il file: <code>.ex5</code> per MetaTrader 5, <code>.ex4</code> per MetaTrader 4. È lì al massimo entro 24 ore lavorative.</li>
+    <li>Scrivi il <b>numero del conto MetaTrader</b> su cui userai il bot e premi <b>Abilita</b>: la licenza si attiva da sola.</li>
   </ol>
 
   <div class="passo">Passo 2</div>
@@ -102,6 +102,7 @@ ol.p{margin:0 0 14px 20px;color:var(--ink-2)}ol.p li{margin:6px 0;line-height:1.
   <div class="passo">Passo 3</div>
   <h2>Attivalo sul grafico</h2>
   <ol class="p">
+    <li>In MetaTrader apri <b>Strumenti → Opzioni</b> (Ctrl+O) → <b>Consulenti esperti</b>, spunta <b>Consenti WebRequest per gli URL elencati</b> e aggiungi <code>https://swlztverwfgdgchgpudt.supabase.co</code>: serve al bot per controllare la licenza.</li>
     <li>Trascina il bot dal Navigatore su un grafico.</li>
     <li>Nella finestra che si apre, scheda <b>Comune</b>, spunta la casella che consente il trading automatico (Algo Trading in MetaTrader 5, trading live in MetaTrader 4).</li>
     <li>Nella scheda <b>Parametri</b> imposta le tue regole (per esempio le perdite massime o le distanze in pip) e premi OK.</li>
@@ -112,9 +113,8 @@ ol.p{margin:0 0 14px 20px;color:var(--ink-2)}ol.p li{margin:6px 0;line-height:1.
   <div class="passo">Passo 4 · solo RiskGuard e Riskly Pro</div>
   <h2>Collega il journal (facoltativo)</h2>
   <ol class="p">
-    <li>In MetaTrader: <b>Strumenti → Opzioni</b> (Ctrl+O) → <b>Consulenti esperti</b> → spunta <b>Consenti WebRequest per gli URL elencati</b> e aggiungi <code>https://swlztverwfgdgchgpudt.supabase.co</code>.</li>
     <li>Nel <a href="https://app.riskly.trade">journal</a> copia la tua chiave dalla sezione <b>Bot → collegamento</b> e incollala nei parametri del bot.</li>
-    <li>MetaTrader 4 e MetaTrader 5 hanno impostazioni separate: va fatto in ogni terminale.</li>
+    <li>L'indirizzo del passo 3 va aggiunto in ogni terminale: MetaTrader 4 e MetaTrader 5 hanno impostazioni separate.</li>
   </ol>
 
   <div class="passo">Passo 5</div>

@@ -75,6 +75,9 @@ function rSegnaGestore(email){ if(['gabrieleliberto1212@gmail.com','gabrielelibe
   .passi li::before{counter-increment:p;content:counter(p);position:absolute;left:0;top:11px;width:26px;height:26px;border-radius:50%;background:#15181B;color:#FBFBF9;font:700 13px/26px 'Archivo',sans-serif;text-align:center}
   .passi li b{color:#15181B}
   .passi .btn-link{display:table;margin-top:10px}
+  body{flex-direction:column!important;align-items:center}
+  @media(max-width:480px){.conti-form{flex-wrap:wrap}.conti-form input{flex:1 1 100%!important}.conti-form button{width:100%!important}}
+  .file-sw{margin-top:4px}.file-sw small{display:block;margin-top:6px;color:#5B6470}.file-b{border:0;cursor:pointer;font-family:inherit;width:auto!important}.file-b:disabled{opacity:.6}
   .conti{margin-top:10px;padding:12px;border:1.5px dashed #C9CDD1;border-radius:12px;background:#FFFDF6}
   .conti-lista{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:8px}
   .conti-lista .conto{font:600 13px 'Martian Mono',monospace;background:rgba(30,127,69,.12);color:#1E7F45;border-radius:999px;padding:4px 10px}
@@ -214,9 +217,15 @@ input,select,textarea{border-radius:3px!important}
     document.getElementById('lista').style.display = 'none';
   }
 
+  const PERSONALE = {};
   /* il link del gruppo arriva dal server, e solo a chi ha un acquisto attivo:
      nel codice della pagina non c'è, quindi non si trova con "visualizza sorgente" */
-  async function linkDa(funzione){
+  async function linkDa(funzione, gruppo){
+    /* prima il link personale creato dal bot Telegram (vale per una persona, senza approvazione) */
+    try{
+      const { data } = await sb.functions.invoke('consegna', { body: { azione: 'gruppo', gruppo } });
+      if(data && data.link && data.link.startsWith('https://t.me/')){ PERSONALE[gruppo] = true; return data.link; }
+    }catch(e){}
     try{
       const { data, error } = await sb.rpc(funzione);
       if(!error && typeof data === 'string' && data.startsWith('https://t.me/')) return data;
@@ -240,6 +249,7 @@ input,select,textarea{border-radius:3px!important}
     if(/^videocorso/i.test(p)) return 'rischio';
     if(/fondamentale/i.test(p)) return 'fondamentale';
     if(/^journal/i.test(p)) return 'journal';
+    if(/^riskly news/i.test(p)) return 'news';
     return 'bot';
   }
   function esc(t){ return String(t == null ? '' : t).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' })[c]); }
@@ -248,19 +258,49 @@ input,select,textarea{border-radius:3px!important}
                 : `<div class="acq-nota">Il link è in arrivo: ti scriviamo noi all'email dell'acquisto.</div>`;
   }
   function passi(t, L, prodotto){
-    const corso = (link, nome) => `<li><b>Entra nel gruppo Telegram del corso ${nome}.</b> Tocca il pulsante e chiedi di entrare: approviamo le richieste a mano, di solito in poche ore. Dentro trovi una cartella per ogni modulo con le lezioni in ordine.${bottone(link, 'Entra nel corso')}</li>`;
+    const entra = g => PERSONALE[g] ? 'Tocca il pulsante: il link è personale, vale una volta sola e ti fa entrare subito.' : 'Tocca il pulsante e chiedi di entrare: approviamo le richieste a mano, di solito in poche ore.';
+    const corso = (link, nome) => `<li><b>Entra nel gruppo Telegram del corso ${nome}.</b> ${entra(/fondamentale/.test(nome) ? 'fondamentale' : 'corso')} Dentro trovi una cartella per ogni modulo con le lezioni in ordine.${bottone(link, 'Entra nel corso')}</li>`;
     if(t === 'rischio') return corso(L.corso, 'di gestione del rischio') + `<li><b>Scarica dispense e kit Excel</b> che trovi nel gruppo, e segui i moduli in ordine.</li><li><b>Fai i quiz di fine modulo:</b> 5 domande per modulo, alla fine scarichi l'attestato.<a class="btn-link" href="/quiz-rischio">Apri il quiz</a></li><li>L'accesso è <b>a vita</b>, aggiornamenti compresi.</li>`;
     if(t === 'fondamentale') return corso(L.fond, 'di analisi fondamentale') + `<li><b>Scarica le dispense</b> nel gruppo e segui i moduli in ordine.</li><li><b>Fai i quiz di fine modulo:</b> 5 domande per modulo, alla fine scarichi l'attestato.<a class="btn-link" href="/quiz-fondamentale">Apri il quiz</a></li><li>L'accesso è <b>a vita</b>, aggiornamenti compresi.</li>`;
     if(t === 'pacchetto') return corso(L.corso, 'di gestione del rischio') + corso(L.fond, 'di analisi fondamentale') + `<li><b>Fai i quiz di fine modulo</b> di ogni corso: ricevi i due attestati.<a class="btn-link" href="/quiz-rischio">Quiz · Gestione del rischio</a><a class="btn-link" href="/quiz-fondamentale">Quiz · Analisi fondamentale</a></li><li>L'accesso è <b>a vita</b> a tutti e due, aggiornamenti compresi.</li>`;
     if(t === 'journal') return `<li><b>Il piano ${esc(prodotto.replace(/^journal\s+/i, ''))} è attivo</b> sul tuo account.</li><li><b>Apri il journal</b> con la stessa email e lo trovi già sbloccato.<a class="btn-link" href="https://app.riskly.trade">Apri il journal</a></li>`;
+    if(t === 'news') return `<li><b>L'abbonamento è attivo</b> sul tuo account.</li><li><b>Apri Riskly News</b> ed entra con la stessa email.<a class="btn-link" href="https://news.riskly.trade">Apri Riskly News</a></li>`;
     const cod = codice(prodotto), max = maxConti(cod);
-    return `<li><b>Entra nel gruppo clienti su Telegram.</b> È riservato a chi ha acquistato: lì trovi il file di ${esc(prodotto)}, la guida passo passo e gli aggiornamenti. Approviamo le richieste a mano, di solito in poche ore.${bottone(L.clienti, 'Entra nel gruppo clienti')}</li>
+    return `<li><b>Scarica ${esc(prodotto)}.</b> Scegli il file della tua MetaTrader.<div class="file-sw" data-cod="${esc(cod)}"><small>Cerco i file…</small></div></li>
       <li><b>Abilita i tuoi conti MetaTrader.</b> Scrivi qui il numero del conto su cui userai ${esc(prodotto)}: puoi abilitarne fino a ${max}${cod === 'risklycopy' ? ' (il conto principale e 2 copie)' : ''}. Il bot si attiva da solo su quei conti.
         <div class="conti" data-prod="${esc(cod)}" data-max="${max}"><div class="conti-lista">Carico i tuoi conti…</div>
           <form class="conti-form" onsubmit="aggiungiConto(event, '${esc(cod)}')"><input type="text" inputmode="numeric" pattern="[0-9]{3,11}" placeholder="Numero del conto, es. 51234567" required><button type="submit">Abilita</button></form>
           <div class="conti-msg" role="status"></div></div></li>
-      <li><b>Installa seguendo la guida</b> del gruppo: si copia il file nella cartella degli Expert di MetaTrader e si trascina sul grafico.</li>
-      <li><b>Prova prima su un conto demo</b> (abilita anche quello), poi passa al conto reale. Gli aggiornamenti arrivano nel gruppo, gratis.</li>`;
+      <li><b>Installa seguendo la guida:</b> cinque passi, circa 10 minuti.<a class="btn-link" href="/primi-passi.html">Apri la guida</a></li>
+      <li><b>Prova prima su un conto demo</b> (abilita anche quello), poi passa al conto reale. Gli aggiornamenti sono gratis e li trovi qui.</li>
+      <li><b>Se vuoi, entra nel gruppo clienti</b> su Telegram per domande e novità. ${entra('clienti')}${bottone(L.clienti, 'Entra nel gruppo clienti')}</li>`;
+  }
+  /* i file stanno in un archivio privato: li vede e li scarica solo chi ha un acquisto attivo di quel software */
+  async function caricaFile(){
+    for(const b of document.querySelectorAll('.file-sw')){
+      const trovati = []; let errore = false;
+      for(const [dir, nome] of [['mt5','MetaTrader 5'],['mt4','MetaTrader 4'],['guida','Guida']]){
+        const { data, error } = await sb.storage.from('software').list(b.dataset.cod + '/' + dir, { limit: 20, sortBy: { column: 'created_at', order: 'desc' } });
+        if(error) errore = true;
+        (data || []).filter(f => f.id).forEach(f => trovati.push({ via: b.dataset.cod + '/' + dir + '/' + f.name, f, nome, dir }));
+      }
+      if(errore && !trovati.length){ b.innerHTML = '<small>Non riesco a leggere i file. Ricarica la pagina o scrivi a supporto@riskly.trade.</small>'; continue; }
+      if(!trovati.some(x => x.dir !== 'guida')){ b.innerHTML = '<small>Il file arriva qui entro 24 ore lavorative dall\'acquisto: ti scriviamo appena c\'è. Intanto puoi già abilitare il tuo conto qui sotto.</small>'; if(!trovati.length) continue; }
+      else b.innerHTML = '';
+      trovati.forEach(x => {
+        const p = document.createElement('button'); p.type = 'button'; p.className = 'btn-link file-b';
+        p.textContent = 'Scarica · ' + x.nome;
+        const d = document.createElement('small'); d.textContent = x.f.name + ' · ' + new Date(x.f.updated_at || x.f.created_at).toLocaleDateString('it-IT');
+        p.onclick = async () => {
+          p.disabled = true;
+          const { data, error } = await sb.storage.from('software').createSignedUrl(x.via, 120, { download: x.f.name });
+          p.disabled = false;
+          if(error || !data){ d.textContent = 'Il download non è partito. Riprova o scrivi a supporto@riskly.trade.'; return; }
+          location.href = data.signedUrl;
+        };
+        b.append(p, d);
+      });
+    }
   }
   /* licenze: "Riskly Pro" -> "risklypro", come licenza_codice() nel database */
   const codice = n => String(n || '').replace(/[^A-Za-z]/g, '').toLowerCase();
@@ -302,9 +342,9 @@ input,select,textarea{border-radius:3px!important}
     const attivi = lista.filter(r => r.stato === 'attivo').map(r => r.prodotto);
     const servono = new Set(attivi.map(tipo));
     const L = {
-      clienti: servono.has('bot') ? await linkDa('link_gruppo_clienti') : '',
-      corso: (servono.has('rischio') || servono.has('pacchetto')) ? await linkDa('link_gruppo_corso') : '',
-      fond: (servono.has('fondamentale') || servono.has('pacchetto')) ? await linkDa('link_gruppo_fondamentale') : '',
+      clienti: servono.has('bot') ? await linkDa('link_gruppo_clienti', 'clienti') : '',
+      corso: (servono.has('rischio') || servono.has('pacchetto')) ? await linkDa('link_gruppo_corso', 'corso') : '',
+      fond: (servono.has('fondamentale') || servono.has('pacchetto')) ? await linkDa('link_gruppo_fondamentale', 'fondamentale') : '',
     };
     document.getElementById('acquisti').innerHTML = lista.map((r, i) => {
       const ok = r.stato === 'attivo', t = tipo(r.prodotto || '');
@@ -318,7 +358,7 @@ input,select,textarea{border-radius:3px!important}
       </details>`;
     }).join('');
 
-    caricaConti();
+    caricaFile(); caricaConti();
     const haBot = attivi.some(p => tipo(p) === 'bot'), haCorso = attivi.some(p => /rischio|pacchetto/.test(tipo(p)));
     const journal = attivi.find(p => /^journal/i.test(p));
     const imposta = (chiave, attivo, testo, codice) => {
@@ -361,8 +401,7 @@ input,select,textarea{border-radius:3px!important}
     if(!session){
       mostraGate(
         PAGATO
-          ? RICEVUTO + 'Per seguire il tuo ordine accedi con l\'account Riskly che hai usato per acquistare: '
-            + 'quando lo confermiamo, qui compare il pulsante per entrare nel gruppo Telegram.'
+          ? RICEVUTO + 'Accedi con l\'account Riskly che hai usato per acquistare: qui trovi subito quello che hai comprato.'
           : 'Per entrare nell\'area clienti accedi con l\'account usato per l\'acquisto.',
         '<a class="btn-link" href="index.html">Vai al sito e accedi</a>');
       return;
@@ -388,9 +427,8 @@ input,select,textarea{border-radius:3px!important}
     if(!data || !data.some(r => r.stato === 'attivo')){
       mostraGate(
         PAGATO
-          ? RICEVUTO + 'Stiamo confermando il tuo ordine: di solito in poche ore, al massimo entro 24 ore lavorative. '
-            + 'Appena è confermato, in questa pagina compare il pulsante per entrare nel gruppo Telegram. '
-            + 'Ricevi la ricevuta di Stripe via email.'
+          ? RICEVUTO + 'La conferma di Stripe sta arrivando. Ricarica la pagina fra un minuto: quando arriva ti scriviamo anche per email. '
+            + 'Se dopo un\'ora è ancora così, scrivi a <b>supporto@riskly.trade</b>.'
           : 'Il tuo account non ha ancora acquisti confermati.<br>' +
             'Se hai appena pagato, l\'accesso si sblocca appena registriamo il pagamento.',
         '<a class="btn-link" href="index.html">Torna al sito</a>');

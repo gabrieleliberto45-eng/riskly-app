@@ -155,7 +155,7 @@ footer{border-top:1px solid var(--line);margin-top:24px;padding:22px 0 30px;colo
 def bottoni(p):
     stripe = f'href="/?compra={e(p["stripe"]).replace(" ", "%20")}#software" data-compra="{e(p["nome"])}"'
     return (f'<a class="btn pri" {stripe}>Acquista {e(p["nome"])} · {p["prezzo"]} €</a>'
-            '<p class="nota">Pagamento sicuro con Stripe. Ti serve un account Riskly gratuito: prima del pagamento accetti i termini. Dopo il pagamento ricevi file e licenza per il tuo conto MetaTrader entro 24 ore lavorative.</p>')
+            '<p class="nota">Pagamento sicuro con Stripe. Ti serve un account Riskly gratuito: prima del pagamento accetti i termini. Dopo il pagamento trovi file e licenza nella tua area clienti, al massimo entro 24 ore lavorative.</p>')
 
 def pagina(p):
     s = p['slug']
@@ -233,7 +233,7 @@ def pagina(p):
   <section>
     <h2>Dopo l'acquisto</h2>
     <ol class="passi">
-      <li><b>Ricevi file e licenza</b><p>Entro 24 ore lavorative ti mandiamo il file per il tuo conto e la licenza.</p></li>
+      <li><b>Scarichi dall'area clienti</b><p>Trovi lì il file, al massimo entro 24 ore lavorative. Scrivi il numero del tuo conto e la licenza si attiva da sola.</p></li>
       <li><b>Lo installi con la guida</b><p>Cinque passi, circa 10 minuti. Se serve ti seguiamo noi, anche su Telegram.</p></li>
       <li><b>Lo provi su demo</b><p>Prima di usarlo sul conto vero, provalo qualche giorno su un conto demo.</p></li>
     </ol>

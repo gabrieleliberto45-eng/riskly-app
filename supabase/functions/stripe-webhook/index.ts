@@ -5,10 +5,12 @@
 //    (client_reference_id = id dell'account), lo mette "attivo" e,
 //    se è un piano del journal, assegna il piano al profilo
 //  - checkout.session.expired   → il cliente non ha pagato: ordine "rifiutato"
+//  - charge.refunded          → rimborso totale: acquisto "rimborsato", licenza e download spenti
 //  - customer.subscription.deleted → abbonamento finito: si chiude solo quello finito
 //    (Riskly News → acquisto "scaduto"; journal → piano tolto)
 //
 // Segreti richiesti (Supabase → Edge Functions → Secrets):
+//   RESEND_API_KEY (avvisi a info@riskly.trade)
 //   STRIPE_WEBHOOK_SECRET  (whsec_..., dall'endpoint creato su Stripe)
 // SUPABASE_URL e SUPABASE_SERVICE_ROLE_KEY ci sono già.
 // La funzione va pubblicata SENZA verifica JWT (la chiama Stripe).
@@ -85,11 +87,37 @@ async function ordineDi(utente: string, prodotto: string) {
   return data && data.length ? data[0] : null;
 }
 
+/* avviso a Gabriele quando un pagamento non si può consegnare da solo */
+async function avvisa(oggetto: string, testo: string) {
+  const chiave = Deno.env.get("RESEND_API_KEY");
+  if (!chiave) return;
+  try {
+    const r = await fetch("https://api.resend.com/emails", {
+      method: "POST", headers: { "Authorization": "Bearer " + chiave, "Content-Type": "application/json" },
+      body: JSON.stringify({ from: "Riskly <noreply@mail.riskly.trade>", to: ["info@riskly.trade"], subject: oggetto, text: testo }),
+    });
+    if (!r.ok) console.error("avviso", r.status);
+  } catch (e) { console.error("avviso", e); }
+}
+
 async function pagato(s: any) {
-  const utente = s.client_reference_id;
-  if (!utente) return "nessun client_reference_id";
   const prodotto = PRODOTTO_DEL_LINK[s.payment_link];
-  if (!prodotto) return "link di pagamento sconosciuto: " + s.payment_link + " (nessun prodotto attivato)";
+  if (!prodotto) {
+    await avvisa("Pagamento da controllare", "Pagamento Stripe da un link sconosciuto (" + s.payment_link + "). Sessione " + s.id + ". Nessun prodotto attivato.");
+    return "link di pagamento sconosciuto: " + s.payment_link + " (nessun prodotto attivato)";
+  }
+  let utente = s.client_reference_id;
+  if (!utente) {
+    /* ha pagato senza passare dal sito: lo riconosco dall'email */
+    const email = s.customer_details?.email || "";
+    const { data, error } = email ? await db.rpc("utente_da_email", { p_email: email }) : { data: null, error: null };
+    if (error) throw new Error(error.message);
+    utente = data;
+    if (!utente) {
+      await avvisa("Pagamento senza account: " + prodotto, "Ha pagato " + (email || "un cliente senza email") + " ma non ha un account Riskly. Chiedi di registrarsi con quella email, poi su Stripe apri l'evento checkout.session.completed e premi Reinvia. Sessione " + s.id + ".");
+      return "nessun account per questo pagamento";
+    }
+  }
   const importo = s.amount_subtotal != null ? s.amount_subtotal / 100 : null;
 
   /* Stripe può mandare lo stesso evento più volte: una sessione attiva un solo acquisto */
@@ -104,6 +132,9 @@ async function pagato(s: any) {
     /* pagato senza ordine sul sito (es. link aperto da un'altra scheda): lo registriamo noi */
     const { error } = await db.from("acquisti").insert({ utente, prodotto, prezzo: importo, stato: "attivo", stripe_sessione: s.id });
     if (error) throw new Error(error.message);
+  }
+  if (s.payment_intent) {   // serve per riconoscere un rimborso
+    await db.from("acquisti").update({ stripe_pagamento: String(s.payment_intent) }).eq("stripe_sessione", s.id);
   }
   /* abbonamento: ricordo quale, così quando finisce si chiude solo questo (colonna da supabase/news.sql) */
   if (s.subscription) {
@@ -132,6 +163,19 @@ async function scaduto(s: any) {
   if (!o) return "nessun ordine in attesa";
   await db.from("acquisti").update({ stato: "rifiutato" }).eq("id", o.id);
   return "ordine " + o.id + " rifiutato";
+}
+
+/* rimborso totale: licenza, download e piano si spengono da soli */
+async function rimborsato(c: any) {
+  if (!c.refunded) return "rimborso parziale: non cambio niente";
+  if (!c.payment_intent) return "rimborso senza pagamento";
+  const { data } = await db.from("acquisti").update({ stato: "rimborsato" })
+    .eq("stripe_pagamento", String(c.payment_intent)).eq("stato", "attivo").select("id, prodotto, utente");
+  const r = data && data[0];
+  if (!r) return "nessun acquisto attivo per questo rimborso";
+  if (pianoDa(r.prodotto)) await db.from("profili").update({ piano: "prova", scadenza: new Date().toISOString() }).eq("id", r.utente);
+  await avvisa("Rimborso: " + r.prodotto, "Accesso, download e licenza spenti da soli. Se era nel gruppo Telegram, toglilo tu dal gruppo.");
+  return r.prodotto + " rimborsato";
 }
 
 async function abbonamentoFinito(sub: any) {
@@ -170,6 +214,8 @@ Deno.serve(async (req) => {
       esito = (s.payment_status === "paid" || s.payment_status === "no_payment_required") ? await pagato(s) : "pagamento in sospeso";
     } else if (evento.type === "checkout.session.expired") {
       esito = await scaduto(evento.data.object);
+    } else if (evento.type === "charge.refunded") {
+      esito = await rimborsato(evento.data.object);
     } else if (evento.type === "customer.subscription.deleted") {
       esito = await abbonamentoFinito(evento.data.object);
     }
