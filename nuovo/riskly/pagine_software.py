@@ -167,7 +167,7 @@ def pagina(p):
     altri = ''.join(f'<a href="/software/{x["slug"]}"><b>{e(x["nome"])}</b><span>{e(x["esigenza"])} · {x["prezzo"]} €</span></a>' for x in P if x['slug'] != s)
     nav = ''.join(f'<a href="/software/{x["slug"]}"{" class=on" if x["slug"] == s else ""}>{e(x["nome"])}</a>' for x in P)
     return f"""<!doctype html>
-<html lang="it">
+<html lang="it" class="notte">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">

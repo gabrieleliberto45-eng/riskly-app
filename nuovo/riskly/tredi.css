@@ -91,23 +91,36 @@ html[lang] body .sez-titolo.pagina:has(.md) :is(div,span,i):not(.md){color:#7A57
 html[lang] body .sez-titolo.pagina:has(.md) .plat.on,html[lang] body .sez-titolo.pagina:has(.md) .plats .plat{color:#5A4413!important;opacity:1!important}
 html:not([data-tema="scuro"]) body #bot .sez-titolo.pagina .plats :is(.plat.on,.plat.on *){color:#5A4413!important}
 /* ───── versione NOTTE (html.notte) ───── */
-html.notte[lang] body{background-color:#0B1A2E}
+html.notte[lang] body:has(#home.on){background-color:#070D15}
 html.notte[lang] body:has(.page.on:not(#home)){background-color:#F6F6F3}
 html.notte[lang] body #home :is(h1,.tp-tx h2,.tp-tx .tp-nome,.tp-nome b,.cn-l,.cn-n dt,.sol-tx h2){color:#fff!important}
-html.notte[lang] body #home h1 .rx-h1b{color:#F2C75C!important}
+html.notte[lang] body #home h1 .rx-h1b{color:#D3B064!important}
 html.notte[lang] body #home :is(.tp-tx p,.rx-lead,.cn-n dd,.tp-nota,.sol-tx p){color:#D5DFEB!important}
-html.notte[lang] body #home :is(.tp-nome span){color:#F2C75C!important}
+html.notte[lang] body #home :is(.tp-nome span){color:#D3B064!important}
 html.notte[lang] body #home .cn-n div:last-child dt{color:#FF8D7F!important}
-html.notte[lang] body #home #cnR{accent-color:#F2C75C}
-html.notte[lang] body #home .tp .h2-btn:not(.pri){background:rgba(11,26,46,.6)!important;border-color:#C9D6E6!important;color:#fff!important}
-html.notte[lang] body #home .solida:not(.bianca):not(#esigenza),html.notte[lang] body #home .solida.nera{background:#0B1A2E!important;box-shadow:none}
+html.notte[lang] body #home #cnR{accent-color:#D3B064}
+html.notte[lang] body #home .tp .h2-btn:not(.pri){background:rgba(7,13,21,.6)!important;border-color:#C9D6E6!important;color:#fff!important}
+html.notte[lang] body #home .solida:not(.bianca):not(#esigenza),html.notte[lang] body #home .solida.nera{background:#070D15!important;box-shadow:none}
 html.notte[lang] body #home :is(#esigenza,.bianca,.dietro){box-shadow:none}
-@media(min-width:900px){html.notte[lang] body #home h1{font-size:min(9vw,18vh,150px)!important}html.notte #home .tp.apre .tp-tx{width:min(100%,1150px)}
-  html.notte[lang] body #home .tp-tx h2{font-size:clamp(46px,5.8vw,84px)!important}html.notte #home .tp-tx{width:min(100%,470px)}}
-@media(max-width:899px){html.notte #home .tp:not(.apre):not(.finale) .tp-tx{background:rgba(14,31,52,.9);border:1px solid rgba(201,214,230,.22);box-shadow:none}
-  html.notte[lang] body #home h1{font-size:clamp(52px,16vw,74px)!important}}
-html.notte[lang] body .sez-titolo.pagina:has(.md){background:#0B1A2E!important}
+@media(min-width:900px){html.notte[lang] body #home h1{font-size:min(6.6vw,14vh,104px)!important}html.notte #home .tp.apre .tp-tx{width:min(100%,1150px)}
+  html.notte[lang] body #home .tp-tx h2{font-size:clamp(42px,4.4vw,62px)!important}html.notte #home .tp-tx{width:min(100%,470px)}}
+@media(max-width:899px){html.notte #home .tp:not(.apre):not(.finale) .tp-tx{background:rgba(10,17,26,.9);border:1px solid rgba(201,214,230,.22);box-shadow:none}
+  html.notte[lang] body #home h1{font-size:clamp(46px,13vw,60px)!important}}
+html.notte[lang] body .sez-titolo.pagina:has(.md){background:#070D15!important}
 html.notte[lang] body .sez-titolo.pagina:has(.md) :is(h2,.lead){color:#fff!important}
-html.notte[lang] body .sez-titolo.pagina:has(.md) h2 em,html.notte:not([data-tema="scuro"]) body #bot .sez-titolo.pagina .plats :is(.plat.on,.plat.on *){color:#F2C75C!important}
-@media(min-width:900px){html.notte #home .tp:not(.apre):not(.finale) .tp-tx{width:min(100%,520px)}html.notte #home .tp.finale .tp-tx{width:min(100%,1000px)}html.notte[lang] body #home h1{font-size:min(8.2vw,17vh,138px)!important}}
-html.notte #home .apre :is(h1,.rx-lead),html.notte #home .finale blockquote{text-shadow:0 0 26px #0B1A2E,0 0 10px rgba(11,26,46,.9)}
+html.notte[lang] body .sez-titolo.pagina:has(.md) h2 em,html.notte:not([data-tema="scuro"]) body #bot .sez-titolo.pagina .plats :is(.plat.on,.plat.on *){color:#D3B064!important}
+@media(min-width:900px){html.notte #home .tp:not(.apre):not(.finale) .tp-tx{width:min(100%,520px)}html.notte #home .tp.finale .tp-tx{width:min(100%,1000px)}html.notte[lang] body #home h1{font-size:min(6.4vw,13.5vh,100px)!important}}
+html.notte #home .apre :is(h1,.rx-lead),html.notte #home .finale blockquote{text-shadow:0 0 26px #070D15,0 0 10px rgba(7,13,21,.9)}
+html.notte[lang] body #home h1 .rx-h1b,html.notte[lang] body #home blockquote span{font-style:normal!important;color:#D3B064!important}
+html.notte[lang] body:has(#home.on) nav.z{background:#070D15!important;border-bottom:1px solid #1C2633}
+html.notte[lang] body:has(#home.on) #striscia{background:#070D15!important}
+html.notte[lang] body #home .cn-n div:last-child dt{color:#E0877C!important}
+html.notte[lang] body #home .h2-btn{border-radius:4px}
+.tre-d #home .tp{min-height:260vh}.tre-d #home .tp:is(.apre,.finale){min-height:190vh}
+@media(max-width:899px){.tre-d #home .tp{min-height:230svh}.tre-d #home .tp:is(.apre,.finale){min-height:180svh}}
+@media(prefers-reduced-motion:reduce){.tre-d #home .tp,.tre-d #home .tp:is(.apre,.finale){min-height:130vh}}
+#home .tp-tx{will-change:opacity,transform}
+html.notte[lang] body nav.z,html.notte[lang] body #striscia{background:#070D15!important}html.notte[lang] body nav.z{border-bottom:1px solid #1C2633}
+html.notte[lang] body #ecosistema .h2-hero{background:#070D15!important}
+html.notte[lang] body #ecosistema .h2-hero :is(h1,.h2-lead,.eco-ind){color:#fff!important}html.notte[lang] body #ecosistema .h2-hero .h2-lead{color:#C9D3E0!important}
+.no-3d.notte #home .tp{background:#070D15!important}

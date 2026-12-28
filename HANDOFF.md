@@ -286,4 +286,5 @@ Alla fine: list_triggers per verificare che i nuovi siano enabled e legati a que
 - Tolti dalla home: i cinque video (restano nelle pagine dei software) e il secondo modulo email (resta quello della guida gratuita). `scene.js` non è più caricato.
 - Per pubblicare: UN solo deploy di `nuovo/riskly` (senza i `.py`), poi controllo dal vivo.
 - Strumenti: il calcolatore del lotto ora mostra anche unità e livello di rischio (online dal 27/12).
-- Seconda versione "notte" (stesso giorno, fatta senza skill su richiesta di Gabriele): si accende con `class="notte"` su `<html>` in `index.html` e nelle pagine software. Deve scegliere Gabriele fra giorno e notte.
+- Gabriele ha scartato la versione chiara e la prima notte ("sembra un cartone animato, qualcosa di più serio"; "scroll troppo scattoso"). Versione attuale: `class="notte"` su `<html>`, metalli scuri, oro sottile, pavimento riflettente, dati scritti sugli oggetti, candele disegnate a caso (non sono prezzi veri).
+- Scorrimento: percorso di camera continuo (`strada` in `mondo.js`), rotella con inerzia in `tredi.js`, testi che sfumano, modelli caricati prima di mostrarli. Se il dispositivo è lento si toglie prima il riflesso, poi si abbassa la risoluzione.
