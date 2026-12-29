@@ -241,3 +241,7 @@ python3 notizie/carica_copertina.py ID        # carica nel bucket e stampa l'ind
 **Setup, correzioni del 27/12.** Buchi nelle candele del future riempiti con XAUUSD + differenza della seduta (`oro_dati.riempi`); il 24/12 lo spot si ferma alle 19:45 italiane; di domenica i grafici intraday scrivono il nome del giorno al posto di "ieri" e "oggi".
 
 **Pubblicare un articolo (28/12):** `python3 notizie/pubblica.py articolo.json` (file fuori dal repository): carica la copertina, inserisce e verifica. Se il contenitore è nuovo: `pip install -q matplotlib pillow`.
+
+**Zone (29/12):** la distanza minima di 15 $ tra due key level vale anche a cavallo del prezzo (`livelli_chiave.calcola`): resta quello con più reazioni, così le zone blu non escono attaccate.
+
+**Aggiornamento delle 18:00 (29/12):** `python3 notizie/prezzi_sera.py` stampa oro spot dalle 10:45 (massimi e minimi ogni 30 minuti), dollaro, rendimenti e borse; `python3 notizie/coda.py ID coda.json` aggiunge in coda e controlla che il testo del mattino sia intatto.
