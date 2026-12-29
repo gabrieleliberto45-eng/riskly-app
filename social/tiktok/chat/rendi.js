@@ -1,10 +1,10 @@
-// node rendi.js [indici…]  → out/NN.mp4 (1080×1920, 24 fps, musica originale + un "pop" per messaggio)
+// node rendi.js [indici…] (8b = video 9 con l'apertura nuova di GANCI)  → out/NN.mp4 (1080×1920, 24 fps, musica originale + un "pop" per messaggio)
 const {chromium}=require('playwright'),fs=require('fs'),path=require('path'),{execFileSync}=require('child_process');
 const M=path.join(__dirname,'..','quaderno','musica'),dir=__dirname;
 (async()=>{const b=await chromium.launch();
-const quali=process.argv.length>2?process.argv.slice(2).map(Number):[...Array(30).keys()];
+const quali=process.argv.length>2?process.argv.slice(2):[...Array(30).keys()].map(String);
 async function lavoro(){const p=await b.newPage({viewport:{width:1080,height:1920}});await p.goto('file://'+dir+'/chat.html');await p.evaluate(()=>document.fonts.ready);
- for(let i;(i=quali.shift())!==undefined;){const info=await p.evaluate(n=>vai(n),i);const nome=String(i+1).padStart(2,'0');
+ for(let q;(q=quali.shift())!==undefined;){const i=parseInt(q),b2=q.endsWith('b');const info=await p.evaluate(([n,b])=>vai(n,b),[i,b2]);const nome=String(i+1).padStart(2,'0')+(b2?'b':'');
   const fr=`/tmp/chat_${nome}`;fs.rmSync(fr,{recursive:true,force:true});fs.mkdirSync(fr);let prec,buf;
   for(let k=0,n=Math.round(info.dur*24);k<n;k++){await p.evaluate(t=>fotogramma(t),k/24);const stato=await p.evaluate(()=>document.getElementById('s').outerHTML);
    if(stato!==prec){buf=await p.screenshot({type:'jpeg',quality:90});prec=stato;}fs.writeFileSync(`${fr}/${String(k).padStart(4,'0')}.jpg`,buf);}

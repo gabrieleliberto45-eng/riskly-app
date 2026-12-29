@@ -172,3 +172,10 @@ Voce dei reel: **ElevenLabs** (voce «Marco»), chiave in `ELEVEN_API_KEY` (vari
 ## 23 dicembre 2026 · Instagram, due caroselli nuovi
 Richiesta di Gabriele: «programma un paio di post su Insta usando il design del momento». Stile dei caroselli ig-01…05 (`prop3.html`). `ig-06-lotto` (lun 28/12 ore 11:00, link /lotto) e `ig-07-serie-perdite` (mer 30/12 ore 11:00, link /rovina), solo Instagram, al mattino per non sovrapporsi ai reel La Chat delle 18:30. Per rigenerare solo alcune serie: `rendi2.js lotto serie`.
 **Reel su Instagram (Gabriele, 23/12: «devono stare nella sezione reel»):** sempre `showReelOnFeed: false`, mai nella griglia. Corretti i 30 reel La Chat già programmati (23/12–21/01).
+
+## 29 dicembre 2026 · Prova dei ganci (skill «viral hooks»)
+- **Skill valutate:** `kumard3/viral-hooks-skill` letta: per la finanza ha 25 esempi, quasi tutti pubblicità di assicurazioni USA in inglese. Non installata. Le più note (`rediumvex/viral-hooks-skill`, `salismt/viral-hooks`) non sono state lette: accesso bloccato nella sessione. Usata la skill già presente `social-media-skills:hook-writer`.
+- **Numeri di partenza «La Chat» (23–28/12):** reel Instagram saltati entro 3 secondi: 61,5–87,5% (media 71,5%), 24–143 visualizzazioni. TikTok 221–745 visualizzazioni (mediana 252); TikTok non ci dà la permanenza.
+- **Prova:** apertura a tutto schermo (2 secondi, frase in due tempi) nei video 09, 11, 13, 15, 17 (31/12, 2/1, 4/1, 6/1, 8/1), file `out/NNb.mp4`, testi in `GANCI` (`testi.js`). Restano con l'apertura vecchia 10, 12, 14, 16, 18 (1/1, 3/1, 5/1, 7/1, 9/1).
+- **Lettura:** dal 12/1 confrontare i due gruppi: prima `IGRE30` (salti nei 3 secondi), poi visualizzazioni. Se il gruppo nuovo salta chiaramente meno, passare anche i video rimasti; altrimenti cambiare formato, non solo frase. Sono 5 contro 5: è un indizio, non una prova.
+- **YouTube:** dal 28/12 i Short falliscono con «authentication failure»: va ricollegato il canale su Metricool (solo Gabriele). Non pubblicati: 28/12 e 29/12.

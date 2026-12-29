@@ -30,3 +30,12 @@ window.TESTI=[
 ['Il conto demo\nè facile.',[['I','In demo faccio benissimo.'],['M','E dal vivo?'],['I','Chiudo prima, sposto lo stop, raddoppio.'],['M','La strategia è uguale.'],['I','Cambia la pancia.']],'Dal vivo si parte piccoli.','La differenza tra demo e reale è nella testa.'],
 ['“Questa è\nsicura.”',[['I','Questa è sicura. All in.'],['M','Quanto era sicura l’ultima?'],['I','Tantissimo.'],['M','Com’è finita?'],['I','Non ne parliamo.']],'Di sicuro c’è solo quanto rischi.','Nessuna operazione è sicura.'],
 ['4 domande\nprima di entrare.',[['M','Ho lo stop?'],['M','Quanto rischio?'],['M','Ci sono notizie?'],['M','Quanto ho già perso oggi?'],['I','E se rispondo dopo?'],['M','Dopo è troppo tardi.']],'Se non sai rispondere, non entri.','Salvalo e rileggilo domani mattina.']];
+
+// Prova dei ganci (31/12/2026-09/01/2027): apertura nuova solo per questi video, gli altri restano uguali per il confronto.
+// Chiave = indice in TESTI. Ogni riga della frase entra da sola a tutto schermo, poi parte la chat. Si genera con "node rendi.js 8b".
+window.GANCI={
+8:['3 perdite\ndi fila.','E sei oltre\n−10%.'],
+10:['Dovevo perdere\n100 €.','Ne ho persi\n340.'],
+12:['10 perdite\ndi fila.','Ti resta\n90% o 60%?'],
+14:['Volevo rischiare\n100 $.','Ne rischiavo\n400.'],
+16:['Sale!\nEntro subito.','Lo stop?\nDopo.']};
