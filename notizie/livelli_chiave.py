@@ -130,7 +130,10 @@ def calcola():
                 if x['punteggio'] > out[-1]['punteggio']: out[-1] = x
             else: out.append(x)
         return out[:n]
-    return S, prezzo, A, migliori(sopra), migliori(sotto)
+    su, giu = migliori(sopra, 6), migliori(sotto, 6)
+    if su and giu and su[0]['livello'] - giu[0]['livello'] < 15:      # 29/12: i 15 dollari valgono anche a cavallo del prezzo, altrimenti due zone blu quasi attaccate
+        (giu if su[0]['punteggio'] >= giu[0]['punteggio'] else su).pop(0)
+    return S, prezzo, A, su[:5], giu[:5]
 
 def it(x): return f'{x:,.0f}'.replace(',', '.')
 
