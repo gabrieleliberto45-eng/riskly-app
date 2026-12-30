@@ -245,3 +245,5 @@ python3 notizie/carica_copertina.py ID        # carica nel bucket e stampa l'ind
 **Zone (29/12):** la distanza minima di 15 $ tra due key level vale anche a cavallo del prezzo (`livelli_chiave.calcola`): resta quello con più reazioni, così le zone blu non escono attaccate.
 
 **Aggiornamento delle 18:00 (29/12):** `python3 notizie/prezzi_sera.py` stampa oro spot dalle 10:45 (massimi e minimi ogni 30 minuti), dollaro, rendimenti e borse; `python3 notizie/coda.py ID coda.json` aggiunge in coda e controlla che il testo del mattino sia intatto.
+
+**Articolo del mattino (30/12):** `python3 notizie/prezzi_mattina.py` stampa prezzi di ieri e della notte (Yahoo) e il calendario USA di ieri, oggi e domani.
