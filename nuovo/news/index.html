@@ -12,6 +12,9 @@
 <!-- Riskly News (news.riskly.trade): sotto sito in abbonamento (Gabriele, 1° novembre 2026).
    Titolo e sommario pubblici (vista notizie_anteprima), articolo intero solo per abbonati Riskly News, il Premium del journal non è incluso (tabella notizie, RLS in supabase/news.sql).
    Grafica: tutto in stile.css (22 dicembre 2026). -->
+<link rel="canonical" href="https://news.riskly.trade/">
+<meta property="og:site_name" content="Riskly News"><meta property="og:type" content="website"><meta property="og:locale" content="it_IT">
+<meta property="og:title" content="Riskly News · oro, dollaro, Fed e tassi ogni giorno"><meta property="og:image" content="https://news.riskly.trade/icon-512.png">
 <link rel="preload" href="/fonts/InstrumentSerif-400-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/InstrumentSans-400-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/stile.css?v=2">
@@ -19,8 +22,8 @@
 <body>
 <div class="app">
 <header class="testa"><div class="testa-in">
-  <button type="button" class="tondo indietro2" onclick="location.hash=''" aria-label="Indietro"><svg class="ico" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
-  <a class="testata" href="#" onclick="vaiSezione('home');return false">Riskly <b>News</b></a>
+  <button type="button" class="tondo indietro2" onclick="vaiA('/')" aria-label="Indietro"><svg class="ico" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <a class="testata" href="/" onclick="vaiSezione('home');return false">Riskly <b>News</b></a>
   <nav class="siti" aria-label="Siti Riskly"><a href="https://riskly.trade/?da=news#bot">Software</a><a href="https://strumenti.riskly.trade">Strumenti</a><a href="https://app.riskly.trade">Journal</a></nav>
   <button type="button" class="tondo agg" id="aggBtn" onclick="aggiorna(true)" aria-label="Aggiorna"><svg class="ico" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></button>
   <button type="button" class="tondo acc" id="accBtn" onclick="accPulsante()" aria-label="Account"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></button>
@@ -59,6 +62,46 @@
 <dialog class="zoom" id="zoom"><button type="button" class="tondo x" onclick="document.getElementById('zoom').close()" aria-label="Chiudi"><svg class="ico" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="piano"><img alt=""></div></dialog>
 <div class="flash" id="flash" role="status"></div>
 
+<script>/* le visite di chi gestisce Riskly e le prove in locale non si contano: ?noconta=1 lo attiva a mano, ?conta=1 lo toglie */
+function rNonContare(){ try{ return localStorage.getItem('riskly-non-contare') === '1' || /^(127\.|localhost$)/.test(location.hostname); }catch(e){ return false; } }
+(function(){ try{ var q = new URLSearchParams(location.search); if(q.has('noconta')) localStorage.setItem('riskly-non-contare', '1'); if(q.has('conta')) localStorage.removeItem('riskly-non-contare'); }catch(e){} })();
+</script>
+<script>
+/* RISKLY TRACCIA · conteggio anonimo di visite e azioni, senza cookie.
+   Una riga per sessione nella tabella "visite": percorso = pagina (es. "strumenti") oppure "#azione", referer = provenienza o sito. */
+(function(){
+  var URL = 'https://swlztverwfgdgchgpudt.supabase.co/rest/v1/visite',
+      KEY = 'sb_publishable_j9bujIvCEz6x21yYoCODPw_lIZCJrIR',
+      sito = location.hostname.replace(/^www\./, '').split('.')[0] || 'locale';
+  function invia(percorso, referer){
+    if(window.rNonContare && rNonContare()) return;
+    try{ fetch(URL, { method:'POST', keepalive:true, headers:{ apikey:KEY, 'Content-Type':'application/json', Prefer:'return=minimal' },
+                      body: JSON.stringify({ percorso: String(percorso).slice(0, 80), referer: String(referer).slice(0, 80) }) }).catch(function(){}); }catch(e){}
+  }
+  function unaVolta(k){ try{ if(sessionStorage.getItem(k)) return false; sessionStorage.setItem(k, '1'); }catch(e){} return true; }
+  window.traccia = function(ev){ if(unaVolta('riskly_ev_' + ev)) invia('#' + ev, sito); };
+  window.tracciaVisita = function(nome){
+    if(!unaVolta('riskly_visita_' + nome)) return;
+    var da = ''; try{ da = document.referrer ? new URL(document.referrer).hostname.replace(/^www\./, '') : ''; }catch(e){}
+    var q = new URLSearchParams(location.search);
+    invia(nome, q.get('da') || q.get('utm_source') || da || 'diretto');
+  };
+  /* passaggi da un sito Riskly all'altro */
+  document.addEventListener('click', function(e){
+    var a = e.target.closest && e.target.closest('a[href]'); if(!a) return;
+    var h = a.href, qui = location.hostname;
+    if(/\/\/app\.riskly\.trade/.test(h) && qui.indexOf('app.') !== 0) traccia(/demo/.test(h) ? 'vai-journal-demo' : 'vai-journal');
+    else if(/\/\/strumenti\.riskly\.trade/.test(h) && qui.indexOf('strumenti.') !== 0) traccia('vai-strumenti');
+    else if(/\/\/(www\.)?riskly\.trade/.test(h) && qui.replace(/^www\./, '') !== 'riskly.trade') traccia('vai-negozio');
+  }, true);
+  /* avvolge una funzione globale per contare quando viene usata */
+  window.tracciaFunzione = function(nome, evento){
+    var f = window[nome]; if(typeof f !== 'function') return;
+    window[nome] = function(){ try{ traccia(typeof evento === 'function' ? evento.apply(null, arguments) : evento); }catch(e){} return f.apply(this, arguments); };
+  };
+})();
+</script>
+<script>tracciaVisita('news');</script>
 <script src="/js/supabase.js"></script>
 <script>
 /* ---------- impostazioni ---------- */
@@ -212,8 +255,8 @@ function bloccoAbb(){
   if(ACC.accesso) return '';   // già abbonato: il riquadro non serve (Gabriele, 2 novembre)
   return `<div class="abbonati"><p><b>Titoli e sommari sono gratis.</b> Gli articoli completi, con "Da guardare" e le fonti, sono per gli abbonati${PREZZO.mensile ? ' (' + esc(PREZZO.mensile) + ')' : ''}.</p><button type="button" class="btn amb" onclick="abbonati()">Abbonati</button></div>`;
 }
-function vaiSezione(k){ sezione = k; chiudiAltro(); if(location.hash && location.hash !== '#') location.hash = ''; else vistaLista(); window.scrollTo(0, 0); }
-function barraOn(){ const k = location.hash.replace(/^#\/?/, '') === 'ai' ? 'ai' : ['home', 'oro', 'dati', 'fed'].includes(sezione) ? sezione : 'altro'; document.querySelectorAll('.barra button').forEach(b => b.classList.toggle('on', b.dataset.s === k)); }
+function vaiSezione(k){ sezione = k; chiudiAltro(); if(paginaOra()) vaiA('/'); else vistaLista(); window.scrollTo(0, 0); }
+function barraOn(){ const k = paginaOra() === 'ai' ? 'ai' : ['home', 'oro', 'dati', 'fed'].includes(sezione) ? sezione : 'altro'; document.querySelectorAll('.barra button').forEach(b => b.classList.toggle('on', b.dataset.s === k)); }
 function vistaLista(){
   document.body.classList.remove('in-articolo'); barraOn();
   document.getElementById('vista').className = 'v-lista';
@@ -224,13 +267,16 @@ function vistaLista(){
   const casa = sezione === 'home', fianco = casa ? CAL_HTML + bloccoAbbonati() + '<div data-rapp data-nome="Riskly News" class="rapp-box"></div>' : '';
   document.getElementById('vista').innerHTML = `
     ${casa ? '' : `<h1 class="titolo-sez">${esc(TITOLI_SEZ[sezione] || '')}</h1>`}
-    ${primo ? `<section class="prima">${casa ? OGGI_HTML : ''}<a class="evid" href="#/${esc(primo.id)}">${foto(primo, true)}<div class="txt"><h2>${esc(unito(primo.titolo))}</h2><p>${esc(unito(primo.sommario))}</p>${meta(primo)}</div></a>
-      ${schede.length ? `<div class="schede">${schede.map(a => `<a class="scheda" href="#/${esc(a.id)}">${foto(a)}<div class="txt"><h3>${esc(unito(a.titolo))}</h3>${meta(a)}</div></a>`).join('')}</div>` : ''}</section>` : '<p class="vuoto">Nessun articolo in questa sezione per ora.</p>'}
+    ${primo ? `<section class="prima">${casa ? OGGI_HTML : ''}<a class="evid" href="/a/${esc(primo.id)}">${foto(primo, true)}<div class="txt"><h2>${esc(unito(primo.titolo))}</h2><p>${esc(unito(primo.sommario))}</p>${meta(primo)}</div></a>
+      ${schede.length ? `<div class="schede">${schede.map(a => `<a class="scheda" href="/a/${esc(a.id)}">${foto(a)}<div class="txt"><h3>${esc(unito(a.titolo))}</h3>${meta(a)}</div></a>`).join('')}</div>` : ''}</section>` : '<p class="vuoto">Nessun articolo in questa sezione per ora.</p>'}
     ${fianco ? `<aside class="fianco">${fianco}</aside>` : ''}
-    ${giorni.length || !FINITI ? `<section class="elenco">${giorni.map(g => `<section class="giorno"><h2 class="titolo-b">${esc(giornoIt(g.d))}</h2><div>${g.a.map(a => `<a class="riga" href="#/${esc(a.id)}">${foto(a)}<div class="txt"><h3>${esc(unito(a.titolo))}</h3>${meta(a, true)}</div></a>`).join('')}</div></section>`).join('')}
+    ${giorni.length || !FINITI ? `<section class="elenco">${giorni.map(g => `<section class="giorno"><h2 class="titolo-b">${esc(giornoIt(g.d))}</h2><div>${g.a.map(a => `<a class="riga" href="/a/${esc(a.id)}">${foto(a)}<div class="txt"><h3>${esc(unito(a.titolo))}</h3>${meta(a, true)}</div></a>`).join('')}</div></section>`).join('')}
     ${FINITI ? '' : '<div class="altri"><button type="button" class="btn" onclick="altri(this)">Mostra articoli precedenti</button></div>'}</section>` : ''}`;
   if(window.rAppMonta) rAppMonta();
 }
+/* archivio gratis: gli articoli con più di 7 giorni li leggono tutti. Decide il database (supabase/news-archivio.sql):
+   finché quella regola non è attiva qui non arriva niente e resta il riquadro dell'abbonamento. */
+const archivio = d => Date.now() - Date.parse(d + 'T00:00:00Z') > 8 * 864e5;
 let ART_CHIAVE = '';
 async function vistaArticolo(id, resta){
   const v = document.getElementById('vista');
@@ -241,9 +287,11 @@ async function vistaArticolo(id, resta){
     if(data){ a = data; ANTE.push(data); }
   }
   if(!a){ v.className = 'v-articolo'; ART_CHIAVE = ''; v.innerHTML = `<div class="pezzo"><div class="corpo"><p class="vuoto">Articolo non trovato.</p></div></div>`; return; }
+  if(paginaOra() !== id) return;   // nel frattempo il lettore è andato altrove
   document.title = a.titolo + ' · Riskly News';
+  if(window.tracciaVisita) tracciaVisita('news/' + id);
   let pieno = null;
-  if(ACC.accesso){
+  if(ACC.accesso || archivio(a.data)){
     const { data } = await sb.from('notizie').select('*').eq('id', id).maybeSingle();
     pieno = data;
   }
@@ -269,7 +317,7 @@ async function vistaArticolo(id, resta){
       ${P.filter(p => !p.trenta).map(p => (p.t ? `<h2 class="par${p === agg ? ' nuovo' : ''}" id="${p.id}">${esc(unito(p.titolo))}</h2>` : '') + p.r.map(riga).join('')).join('')}
       ${(pieno.da_guardare || []).length ? `<section class="box"><h2>Da guardare</h2><ul>${pieno.da_guardare.map(x => `<li>${evid(esc(unito(x)))}</li>`).join('')}</ul></section>` : ''}
       ${(pieno.fonti || []).length ? `<section class="fonti"><h2>Fonti</h2><ul>${pieno.fonti.map(f => `<li><a href="${esc(f.url)}" target="_blank" rel="noopener">${esc(f.nome)}</a></li>`).join('')}</ul></section>` : ''}
-      <p class="avviso">Contenuto informativo ed educativo, non è consulenza finanziaria né una previsione. Il trading con leva comporta un alto rischio: puoi perdere tutto il capitale.</p>${campana()}</article>`;
+      <p class="avviso">Contenuto informativo ed educativo, non è consulenza finanziaria né una previsione. Il trading con leva comporta un alto rischio: puoi perdere tutto il capitale.</p>${ACC.accesso ? '' : `<section class="muro"><h2>Questo articolo è dell'archivio, gratis per tutti</h2><p>Quelli di oggi escono al mattino, con il Setup XAU e l'analisi appena esce un dato. Sono per gli abbonati: ${esc(PREZZO.mensile)}, disdici quando vuoi.</p><div class="opz"><button type="button" class="btn amb" onclick="abbonati()">Leggi quelli di oggi</button></div></section>`}${campana()}</article>`;
   } else {
     v.innerHTML = `<article class="pezzo">${testa}
       <p class="finto" aria-hidden="true">Il resto dell'articolo spiega i numeri della giornata, cosa li ha mossi e cosa guardare nei prossimi giorni, con gli orari italiani e le fonti.</p>
@@ -281,7 +329,7 @@ async function vistaArticolo(id, resta){
   }
   /* 16 novembre (Gabriele: "dal computer si vede a metà schermo"): accanto all'articolo una colonna con calendario, ultimi articoli e indice; sul telefono sta sotto */
   const altri = ANTE.filter(x => x.id !== id).slice(0, 4);
-  v.insertAdjacentHTML('beforeend', `<aside class="lato">${CAL_HTML}${altri.length ? `<section class="lato-ult"><h2 class="titolo-b">Ultimi articoli</h2>${altri.map(x => `<a href="#/${esc(x.id)}">${foto(x)}<span><em>${esc(unito(x.titolo))}</em>${meta(x)}</span></a>`).join('')}</section>` : ''}${pieno && voci ? `<nav class="lato-ind" aria-label="In questo articolo"><h2 class="titolo-b">In questo articolo</h2>${voci}</nav>` : ''}</aside>`);
+  v.insertAdjacentHTML('beforeend', `<aside class="lato">${CAL_HTML}${altri.length ? `<section class="lato-ult"><h2 class="titolo-b">Ultimi articoli</h2>${altri.map(x => `<a href="/a/${esc(x.id)}">${foto(x)}<span><em>${esc(unito(x.titolo))}</em>${meta(x)}</span></a>`).join('')}</section>` : ''}${pieno && voci ? `<nav class="lato-ind" aria-label="In questo articolo"><h2 class="titolo-b">In questo articolo</h2>${voci}</nav>` : ''}</aside>`);
   if(!resta) window.scrollTo(0, 0);
 }
 /* ---------- pezzi dell'articolo (22 dicembre 2026) ----------
@@ -321,10 +369,25 @@ document.addEventListener('click', e => {
   if(z){ const d = document.getElementById('zoom'), im = d.querySelector('img'), da = z.querySelector('img'); im.src = da.src; im.alt = da.alt; d.showModal();
     const p = d.querySelector('.piano'), fine = () => { p.scrollLeft = p.scrollWidth; }; im.complete ? fine() : im.onload = fine; }   // si apre sul lato destro, dove ci sono prezzo e livelli
 });
+/* ---------- indirizzi (31 dicembre 2026) ----------
+   Ogni articolo ha un indirizzo vero, /a/<id>: lo prepara per Google e per le anteprime netlify/edge-functions/articolo.js.
+   I vecchi link /#/<id> (notifiche, post già usciti) continuano a funzionare. */
+function paginaOra(){
+  try{
+    const h = location.hash.replace(/^#\/?/, ''); if(h) return decodeURIComponent(h);
+    const m = /^\/a\/([^/]+)/.exec(location.pathname); return m ? decodeURIComponent(m[1]) : '';
+  }catch(e){ return ''; }
+}
+function vaiA(dove){ if(location.pathname + location.hash !== dove) history.pushState(null, '', dove); vista(); window.scrollTo(0, 0); }
+document.addEventListener('click', e => {
+  const a = e.target.closest('a[href^="/a/"]');
+  if(!a || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+  e.preventDefault(); vaiA(a.getAttribute('href'));
+});
 function vista(resta){
-  const h = location.hash.replace(/^#\/?/, '');
+  const h = paginaOra();
   document.body.classList.remove('in-ai'); const box = document.getElementById('aiBox'); if(box) box.remove();
-  if(h === 'ai') vistaAI(); else if(h) return vistaArticolo(decodeURIComponent(h), resta === true); else { document.title = 'Riskly News · oro, dollaro, Fed e tassi ogni giorno'; vistaLista(); }
+  if(h === 'ai') vistaAI(); else if(h) return vistaArticolo(h, resta === true); else { document.title = 'Riskly News · oro, dollaro, Fed e tassi ogni giorno'; vistaLista(); }
 }
 /* ---------- quotazioni e prossimo dato (funzione news-prezzi, ogni minuto) ---------- */
 const PREZZI_URL = 'https://swlztverwfgdgchgpudt.supabase.co/functions/v1/news-prezzi';
@@ -344,7 +407,7 @@ async function prezzi(){
     const prima = OGGI_HTML;
     OGGI_HTML = ev ? `<div class="oggi"><div class="ora">${new Date(ev.ora).toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Rome' })}</div>
       <div class="t">${ev.effettivo != null && ev.effettivo !== '' ? `<b>Uscito: ${esc(window.calNomeNuovo ? calNomeNuovo(ev.titolo) : ev.titolo)}</b> · ${esc(String(ev.effettivo).replace('.', ','))} (attese ${esc(String(ev.attese ?? '—').replace('.', ','))})` : `<b>Oggi: ${esc(window.calNomeNuovo ? calNomeNuovo(ev.titolo) : ev.titolo)}</b> · attese ${esc(String(ev.attese ?? '—').replace('.', ','))}, precedente ${esc(String(ev.precedente ?? '—').replace('.', ','))}. L'analisi esce qui pochi minuti dopo.`}</div></div>` : '';
-    if(prima !== OGGI_HTML && !location.hash.replace(/^#\/?/, '') && sezione === 'home') vistaLista();
+    if(prima !== OGGI_HTML && !paginaOra() && sezione === 'home') vistaLista();
   }catch(e){}
 }
 prezzi(); setInterval(prezzi, 60000);
@@ -369,7 +432,7 @@ async function calendarioNews(){
         return `<a class="ncal-r" href="${CAL_PAG}"><span class="ncal-q"><small>${esc(giorno(e.date))}</small>${new Date(e.date).toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' })}</span>
         <img src="/bandiere/${esc(String(e.country).toLowerCase())}.svg" alt="" width="20" height="14"><span class="ncal-n"><b>${esc(window.calNomeNuovo ? calNomeNuovo(e.title) : e.title)}</b>
         <small>${uscito ? `<em>Uscito ${esc(calN(e.actual, e.unit))}</em><span>Previsto ${esc(calN(e.forecast, e.unit))}</span>` : `<span>Previsto ${esc(calN(e.forecast, e.unit))}</span><span>Precedente ${esc(calN(e.previous, e.unit))}</span>`}</small></span></a>`; }).join('')}</section>` : '';
-    if(prima !== CAL_HTML && !location.hash.replace(/^#\/?/, '') && sezione === 'home') vistaLista();
+    if(prima !== CAL_HTML && !paginaOra() && sezione === 'home') vistaLista();
   }catch(e){}
 }
 if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', calendarioNews); else calendarioNews();
@@ -452,7 +515,7 @@ async function aiChiedi(testo){
     if(!r.content) throw new Error('Non sono riuscito a rispondere, riprova.');
   }catch(e){ r.errore = true; r.content = ''; r.stato = (e && e.message) || 'Non sono riuscito a rispondere, riprova.'; }
   AI_OCCUPATO = false;
-  if(location.hash.replace(/^#\/?/, '') === 'ai') ridisegnaUltimo();
+  if(paginaOra() === 'ai') ridisegnaUltimo();
 }
 /* ---------- "aggiungi alla schermata Home" (Gabriele, 3 novembre 2026: sì alla guida, "però non sempre in vista
    altrimenti diventa noiosa") ----------
@@ -511,7 +574,7 @@ function apriAltro(){
   const v = (ico, testo, az, extra = '') => `<button type="button" class="voce" onclick="${az}"><svg class="ico" viewBox="0 0 24 24">${ico}</svg>${testo}${extra}</button>`;
   const l = (ico, testo, href) => `<a class="voce" href="${href}" target="_blank" rel="noopener"><svg class="ico" viewBox="0 0 24 24">${ico}</svg>${testo}<svg class="ico fuori" viewBox="0 0 24 24"><path d="M7 17L17 7M9 7h8v8"/></svg></a>`;
   document.getElementById('foglioIn').innerHTML = `<div class="mani"></div><div class="gruppo">
-    ${v('<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.9A8 8 0 1 1 21 12z"/>', 'Chiedi a Riskly AI', "chiudiAltro();location.hash='ai'")}
+    ${v('<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.9A8 8 0 1 1 21 12z"/>', 'Chiedi a Riskly AI', "chiudiAltro();vaiA('/#ai')")}
     ${v('<path d="M12 2 3 21h18z"/><path d="M12 9v5M12 17h.01"/>', 'Notizie straordinarie', "vaiSezione('straordinarie')")}
     ${v('<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>', 'La settimana', "vaiSezione('settimana')")}
     ${v('<path d="M12 2v20M17 6H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>', 'Dollaro', "vaiSezione('dollaro')")}
@@ -535,6 +598,7 @@ function apriAltro(){
 }
 function chiudiAltro(){ document.getElementById('foglio').classList.remove('on'); barraOn(); }
 window.addEventListener('hashchange', () => vista());
+window.addEventListener('popstate', () => vista());
 
 /* ---------- abbonamento ---------- */
 function abbonati(tipo){
@@ -594,6 +658,7 @@ async function accInvia(e){
 }
 async function aggiornaUtente(sessione){
   ACC.utente = sessione ? sessione.user : null;
+  if(ACC.utente && ACC.utente.id === '2aa363d7-b519-42e2-8daf-acd0b509865a'){ try{ localStorage.setItem('riskly-non-contare', '1'); }catch(e){} }   // le visite del gestore non si contano
   document.getElementById('accBtn').title = ACC.utente ? 'Esci (' + (ACC.utente.email || '') + ')' : 'Accedi';
   await controllaAccesso();
   vista();
@@ -608,6 +673,7 @@ async function aggiornaUtente(sessione){
   /* ritorno dal pagamento: il webhook di Stripe attiva l'abbonamento in pochi secondi */
   if(/[?&]abbonato=1/.test(location.search)){
     history.replaceState(null, '', location.pathname + location.hash);
+    if(window.traccia) traccia('news-abbonato');
     flash('Grazie! Sto attivando il tuo abbonamento…');
     for(let i = 0; i < 6 && !ACC.accesso; i++){ await new Promise(r => setTimeout(r, 2500)); await controllaAccesso(); }
     vista();
@@ -616,6 +682,8 @@ async function aggiornaUtente(sessione){
   invito();
   sb.auth.onAuthStateChange((ev, s) => { if(ev === 'SIGNED_IN' || ev === 'SIGNED_OUT') aggiornaUtente(s); });
 })();
+tracciaFunzione('abbonati', 'news-abbonati-clic');
+tracciaFunzione('accApri', m => m === 'registrati' ? 'news-registrati-aperto' : 'news-accedi-aperto');
 </script>
 <script src="/cal-nomi.js" defer></script>
 <script src="/cookie.js" defer></script>

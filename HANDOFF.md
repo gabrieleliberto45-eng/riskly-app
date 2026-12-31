@@ -304,3 +304,10 @@ Alla fine: list_triggers per verificare che i nuovi siano enabled e legati a que
 - Controllo licenza nei bot: visto sul server solo per Riskly Pro e RisklyCopy (ottobre). RiskGuard, TradeManager, ScaleIn, RisklyTrailing da verificare. Il codice di RisklyCopy nel repository NON ha il controllo.
 - **Link social (31/12, Gabriele: «lascia solo il sito web e tiktok e insta»):** `riskly.trade/link` ha solo Sito web, TikTok, Instagram; YouTube tolto anche dal fondo della home. Il profilo Instagram punta a `/link`, il canale YouTube a `/yt` (home). I video su YouTube continuano a uscire.
 - I 12 file dei bot (6 bot, .ex4 e .ex5) sono nell'archivio `software` dal 31/12.
+
+## 31 dicembre 2026: spinta a Riskly News (Gabriele: «quello che ha più potenziale») · PRONTO, NON ONLINE
+- Problemi trovati: articoli su indirizzi `#/id` che Google non legge, nessuna sitemap, visite del sito news mai contate, nessun articolo intero leggibile gratis.
+- `nuovo/news`: indirizzi veri `/a/<id>` (i vecchi `#/id` funzionano ancora), `netlify/edge-functions/articolo.js` (titolo, anteprima social, testo per Google, `/sitemap.xml`), `robots.txt`, conteggio visite (`news`, `news/<id>`, `#news-abbonati-clic`, `#news-registrati-aperto`, `#news-abbonato`). Provato in locale. Dopo il deploy controllare che `/sitemap.xml` e un `/a/<id>` rispondano: serve che Netlify pubblichi la edge function.
+- `supabase/news-archivio.sql`: articoli con più di 7 giorni gratis per tutti. NON eseguito: serve il sì di Gabriele.
+- Video «L'orologio» in `social/tiktok/orologio` (dati veri del 10/12, CPI): `orologio-tt.mp4` per TikTok (chiude sul calendario gratis), `orologio-news.mp4` per Instagram e YouTube. NON programmati.
+- La prova gratuita di RiskGuard è in attesa: niente ancora scritto nel codice.

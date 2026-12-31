@@ -1,0 +1,43 @@
+<!doctype html><html lang="it"><head><meta charset="utf-8"><style>
+@font-face{font-family:A;src:url(archivo.woff2);font-weight:100 900;font-stretch:62% 125%}@font-face{font-family:S;src:url(serif.woff2)}
+*{margin:0;box-sizing:border-box}#s{width:1080px;height:1920px;position:relative;overflow:hidden;background:#0B1524;color:#F4F1E8;font-family:A}
+#s>div{position:absolute}.o{opacity:0}
+#data{left:70px;top:170px;font-size:34px;font-weight:600;color:#93A1B5}
+#ora{left:62px;top:205px;font-size:190px;font-weight:800;font-stretch:88%;font-variant-numeric:tabular-nums;letter-spacing:-.03em;line-height:1}#ora i{font-style:normal;color:#F2B83A}
+#t{left:70px;right:70px;top:430px;font-size:104px;font-weight:850;font-stretch:80%;line-height:1.02;letter-spacing:-.02em;white-space:pre-line}
+#g{left:0;top:730px;width:1080px;height:800px}
+#fonte{left:70px;bottom:300px;font-size:26px;color:#7C8AA0;right:150px;line-height:1.35}
+#tab{left:70px;right:70px;top:760px}#tab table{width:100%;border-collapse:collapse;font-size:52px;font-variant-numeric:tabular-nums}#tab td,#tab th{padding:34px 0;border-bottom:3px solid #26364D;text-align:right;font-weight:750}#tab th{font-size:36px;color:#93A1B5;font-weight:600}#tab td:first-child,#tab th:first-child{text-align:left}#tab td:last-child{color:#F2B83A}
+#card{left:70px;right:70px;top:680px;background:#F6F6F3;color:#0F1B2D;border-radius:22px;overflow:hidden}#card img{width:100%;display:block;height:auto}#card div{padding:30px 40px 38px}#card b{font:400 58px/1.06 S}#card small{display:block;font-size:32px;font-weight:700;color:#A86400;margin-bottom:12px}
+#fin{inset:0;background:#F2B83A;color:#0B1524;padding:430px 70px 0}#fin h1{font-weight:850;font-stretch:80%;font-size:128px;line-height:1;letter-spacing:-.025em}#fin h1+h1{margin-top:44px}#fin p{font-size:56px;font-weight:700;line-height:1.15;margin-top:110px;white-space:pre-line}#fin u{text-decoration:none;font-weight:850;font-size:74px;display:block;margin-top:14px}#fin small{position:absolute;left:70px;right:150px;bottom:310px;font-size:27px;font-weight:600;line-height:1.35}
+</style></head><body><div id="s"><div id="data">Giovedì 10 dicembre 2026 · oro</div><div id="ora"></div><div id="t"></div><svg id="g" viewBox="0 0 1080 800" style="position:absolute"></svg>
+<div id="tab" class="o"><table><tr><th>Inflazione USA (CPI)</th><th>Attesa</th><th>Uscita</th></tr><tr><td>Totale, mese</td><td>−0,1%</td><td>−0,1%</td></tr><tr><td>Core, mese</td><td>+0,2%</td><td>+0,2%</td></tr><tr><td>Core, anno</td><td>2,9%</td><td>2,9%</td></tr></table></div>
+<div id="card" class="o"><img src="copertina.jpg"><div><small>Riskly News · uscito alle 11:14</small><b>Alle 14:30 il CPI: le previsioni delle banche e cosa succederebbe all'oro se esce sopra o sotto</b></div></div>
+<div id="fonte">Oro future COMEX, candele a 5 minuti (Yahoo Finance). Esempio storico, non è consulenza finanziaria né un segnale.</div>
+<div id="fin" class="o"><h1>Il grafico<br>ti dice dove.</h1><h1>Il calendario<br>ti dice quando.</h1><p></p><small></small></div></div>
+<script src="dati.js"></script><script>
+const $=q=>document.querySelector(q),cl=x=>Math.max(0,Math.min(1,x)),ease=x=>1-Math.pow(1-cl(x),3);
+const B=4,P=9.2,R=13,A=14.4,F=19.6;window.DUR=24.4;window.TEMPI={B,P,R,A,F};
+const D=C.filter(c=>c[0]>='12:30'&&c[0]<='14:30'),E=3823.7,X=i=>60+i*31.5,cx=X(D.length-1);
+let Y;const scala=(a,b)=>Y=p=>770-(p-a)/(b-a)*740;
+window.variante=v=>{$('#fin p').innerHTML=v==='tt'?'I dati di domani, con l’orario.<u>riskly.trade/dati</u>':'Ogni mattina, prima di aprire<br>un’operazione.<u>news.riskly.trade</u>';$('#fin small').textContent=(v==='tt'?'Gratis e senza registrazione. ':'Comunicazione promozionale. Titoli e sommari gratis, articoli completi in abbonamento. ')+'Contenuto educativo, non è consulenza finanziaria.'};
+const testo=(s,dim)=>{$('#t').textContent=s;$('#t').style.fontSize=dim||''};
+window.fotogramma=t=>{
+ // orologio
+ let h;if(t<B){const s=56+Math.floor(t);h='14:29<i>:'+s+'</i>'}else if(t<R){const q=Math.round(ease((t-B-.1)/1.2)*299);h='14:'+String(30+Math.floor(q/60))+'<i>:'+String(q%60).padStart(2,'0')+'</i>'}else if(t<A){const m=Math.round(874-200*ease((t-R)/(A-R)));h=String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')}else h='11:14';$('#ora').innerHTML=h;
+ // titolo
+ if(t<B)testo('Compri o vendi?\nHai 4 secondi.');else if(t<6.4)testo('+34 $ e −34 $.\nStessa candela.');else if(t<P)testo('Stop a 20 $?\nPerdevi comunque.');else if(t<R)testo('E il dato era uguale alle attese.');else if(t<A)testo('Torniamo indietro.');else if(t<17)testo('L’orario era già scritto.');else testo('Non la direzione.\nL’orario.');
+ const cambi=[B,6.4,P,R,A,17].filter(x=>x<=t).pop();$('#t').style.transform=cambi?`translateY(${(1-ease((t-cambi)/.25))*26}px)`:'';
+ // grafico
+ const z=ease((t-B)/.22);const a=3778-(z*4),b=3838+z*28;scala(a,b);let s='';
+ D.forEach((c,i)=>{const ult=i===D.length-1;if(ult&&t<B)return;let [,o,hi,lo,cl_]=c;const su=cl_>=o,col=ult?'#F2B83A':su?'#4FB68B':'#E0685A';if(ult){hi=E+(hi-E)*z;lo=E+(lo-E)*z;}const w=ult?26:22;
+  s+=`<rect x="${X(i)-(ult?4:2)}" y="${Y(hi)}" width="${ult?8:4}" height="${Y(lo)-Y(hi)}" fill="${col}"/><rect x="${X(i)-w/2}" y="${Y(Math.max(o,cl_))}" width="${w}" height="${Math.max(3,Math.abs(Y(o)-Y(cl_)))}" fill="${col}"/>`;});
+ if(t<B){const k=.5+.5*Math.cos(t*Math.PI*2);s+=`<line x1="${cx}" x2="${cx}" y1="0" y2="800" stroke="#F2B83A" stroke-width="3" stroke-dasharray="10 12" opacity="${.35+.5*k}"/><text x="${cx+22}" y="${Y(E)+22}" fill="#F2B83A" font-size="140" font-weight="850" opacity="${.5+.5*k}">?</text>`;}
+ else{const q=cl((t-B-.15)/.2);s+=`<g opacity="${q}" fill="#F4F1E8" font-size="46" font-weight="800"><text x="${cx+24}" y="${Y(3858)+30}">3.858 $</text><text x="${cx+24}" y="${Y(3790)-4}">3.790 $</text></g>`;
+  if(t>6.4){const k=ease((t-6.4)/.3);[[E+20,'stop di chi vende'],[E-20,'stop di chi compra']].forEach(([p,n])=>{s+=`<line x1="60" x2="${60+(850*k)}" y1="${Y(p)}" y2="${Y(p)}" stroke="#FF6B5C" stroke-width="5" stroke-dasharray="18 12"/><text x="60" y="${Y(p)+(p>E?-18:50)}" fill="#FF8F83" font-size="38" font-weight="750" opacity="${k}" stroke="#0B1524" stroke-width="10" paint-order="stroke">${n}</text>`});}}
+ $('#g').innerHTML=s;$('#g').style.opacity=t<P?1:1-cl((t-P)/.2);
+ const mostra=(id,da,fino)=>{const e=$(id),v=cl((t-da)/.25)*(1-cl((t-fino)/.2));e.style.opacity=v;e.style.transform=`translateY(${(1-ease((t-da)/.35))*50}px)`};
+ mostra('#tab',P+.15,R);mostra('#card',A,99);
+ $('#s').style.background=t>=B&&t<B+.09?'#F4F1E8':'';
+ $('#fin').style.opacity=cl((t-F)/.18);$('#fin h1+h1').style.opacity=cl((t-F-.9)/.2);$('#fin p').style.opacity=cl((t-F-1.8)/.2);
+};</script></body></html>
