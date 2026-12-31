@@ -11,7 +11,7 @@ for i in range(0,len(a),6): b=a[i:i+6]; print(b[0][0].strftime('%H:%M'),max(x[2]
 for n,x in (('max',max(a,key=lambda x:x[2])),('min',min(a,key=lambda x:x[3])),('ora',a[-1])): print(n,x[0].strftime('%H:%M'),x[1:])
 def f(s):
   try:
-    x=g(f'https://query1.finance.yahoo.com/v8/finance/chart/{s}?interval=30m&range=5d')['chart']['result'][0];q=x['indicators']['quote'][0]
+    x=g(f'https://query1.finance.yahoo.com/v8/finance/chart/{s}?interval=30m&range=1mo')['chart']['result'][0];q=x['indicators']['quote'][0]
     b=[(d.datetime.fromtimestamp(t,I),round(c,3)) for t,c in zip(x['timestamp'],q['close']) if c]
     return s,x['meta']['regularMarketPrice'],'ieri',[z[1] for z in b if z[0].date()<O.date()][-1:],[(z[0].strftime('%H:%M'),z[1]) for z in b if z[0].date()==O.date()][-14:]
   except (KeyError,OSError) as e: return s,'non disponibile, riprovare',repr(e)
