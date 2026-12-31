@@ -21,7 +21,7 @@ const $=q=>document.querySelector(q),cl=x=>Math.max(0,Math.min(1,x)),ease=x=>1-M
 const B=4,P=9.2,R=13,A=14.4,F=19.6;window.DUR=24.4;window.TEMPI={B,P,R,A,F};
 const D=C.filter(c=>c[0]>='12:30'&&c[0]<='14:30'),E=3823.7,X=i=>60+i*31.5,cx=X(D.length-1);
 let Y;const scala=(a,b)=>Y=p=>770-(p-a)/(b-a)*740;
-const NEWS=$('#card').innerHTML;let VAR='';window.variante=v=>{if(v===VAR)return;VAR=v;$('#card').innerHTML=v==='tt'?'<div class="cal"><small>Calendario economico · giovedì 10 dicembre</small><p><b>14:30</b><span>Inflazione USA (CPI)</span><i>attesa −0,1%</i></p></div>':NEWS;$('#fin p').innerHTML=v==='tt'?'I dati di domani, con l’orario.<u>riskly.trade/dati</u>':'Ogni mattina, prima di aprire<br>un’operazione.<u>news.riskly.trade</u>';$('#fin small').textContent=(v==='tt'?'Gratis e senza registrazione. ':'Comunicazione promozionale. Titoli e sommari gratis, articoli completi in abbonamento. ')+'Contenuto educativo, non è consulenza finanziaria.'};
+const NEWS=$('#card').innerHTML;let VAR='';window.variante=v=>{if(v===VAR)return;VAR=v;$('#card').innerHTML=v==='tt'?'<div class="cal"><small>Calendario economico · giovedì 10 dicembre</small><p><b>14:30</b><span>Inflazione USA (CPI)</span><i>attesa −0,1%</i></p></div>':NEWS;$('#fin p').innerHTML=v==='tt'?'I dati di domani, con l’orario.<u>riskly.trade/dati</u>':'Leggi tutto gratis per 7 giorni.<u>news.riskly.trade</u>';$('#fin small').textContent=(v==='tt'?'Gratis e senza registrazione. ':'Comunicazione promozionale. 7 giorni gratis con registrazione, senza carta; poi 6,99 € al mese se ti abboni. ')+'Contenuto educativo, non è consulenza finanziaria.'};
 const testo=(s,dim)=>{$('#t').textContent=s;$('#t').style.fontSize=dim||''};
 window.fotogramma=t=>{
  // orologio

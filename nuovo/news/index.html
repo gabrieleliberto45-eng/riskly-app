@@ -17,7 +17,7 @@
 <meta property="og:title" content="Riskly News · oro, dollaro, Fed e tassi ogni giorno"><meta property="og:image" content="https://news.riskly.trade/icon-512.png">
 <link rel="preload" href="/fonts/InstrumentSerif-400-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/InstrumentSans-400-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/stile.css?v=2">
+<link rel="stylesheet" href="/stile.css?v=3">
 </head>
 <body>
 <div class="app">
@@ -122,7 +122,8 @@ const PREZZO = { mensile: '6,99 € al mese', annuale: '' };   /* prezzo deciso 
 const CAT = { tutti: 'Tutti', dati: 'Dati appena usciti', setup: 'Setup XAU', oro: 'Oro', dollaro: 'Dollaro', fed: 'Fed', tassi: 'Tassi e banche centrali', straordinarie: 'Straordinarie', settimana: 'La settimana' };
 
 let sb = null; try{ sb = window.supabase.createClient(SB_URL, SB_KEY); }catch(e){}
-const ACC = { utente: null, accesso: false, modo: 'accedi', dopo: null };
+const ACC = { utente: null, accesso: false, abbonato: false, fine: null, nuova: false,   /* accesso = può leggere (abbonato o in prova) */
+  modo: 'accedi', dopo: null };
 let ANTE = [], filtro = 'tutti';
 
 /* **testo** negli articoli = parte evidenziata (si applica dopo esc, quindi resta sicuro) */
@@ -172,11 +173,17 @@ async function altri(b){
   vistaLista();
 }
 async function controllaAccesso(){
-  ACC.accesso = false;
-  if(!ACC.utente) return;
-  const { data } = await sb.rpc('ha_news');
-  ACC.accesso = data === true;
+  if(!ACC.utente){ ACC.accesso = ACC.abbonato = false; ACC.fine = null; return; }
+  const { data } = await sb.rpc('news_accesso');   // avvia da sola i 7 giorni gratis (supabase/news-prova.sql)
+  const d = data || {};
+  ACC.accesso = d.leggi === true; ACC.abbonato = d.abbonato === true; ACC.fine = d.fine || null; if(d.nuova) ACC.nuova = true;
 }
+/* ---------- 7 giorni gratis con registrazione (Gabriele, 31 dicembre 2026) ---------- */
+const inProva = () => ACC.accesso && !ACC.abbonato, provaFinita = () => !!ACC.utente && !ACC.accesso && !!ACC.fine;
+const fineIt = () => new Date(ACC.fine).toLocaleString('it-IT', { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Rome' });
+const BTN_PROVA = `<button type="button" class="btn amb" onclick="accApri('registrati', 'prova')">Prova 7 giorni gratis</button><button type="button" class="btn" onclick="accApri('accedi')">Accedi</button>`;
+const PATTI = `<small class="pat">Abbonamento mensile: <b>6,99 € al mese</b>, si rinnova da solo ogni mese. Disdici quando vuoi scrivendo a info@riskly.trade: resta attivo fino alla fine del mese pagato.</small><label class="term"><input type="checkbox" id="abTerm"><span>Accetto i <a href="https://riskly.trade/#termini" target="_blank" rel="noopener">Termini di servizio</a> e il rinnovo automatico mensile.</span></label>`;
+const btnAbb = () => `<button type="button" class="btn amb" onclick="abbonati('mensile')">Abbonati${PREZZO.mensile ? ' · ' + esc(PREZZO.mensile) : ''}</button>`;
 
 
 /* ---------- notifiche: avviso appena esce un articolo (Gabriele, 1° novembre 2026) ----------
@@ -252,8 +259,10 @@ const giornoBreve = d => d === oggiIso() ? 'Oggi' : d === ieriIso() ? 'Ieri' : n
 function meta(a, soloOra){ const o = a.creato ? oraIt(a.creato) : ''; return `<div class="meta">${chip(a)}<span>${esc(soloOra ? o : giornoBreve(a.data) + (o ? ', ' + o : ''))}</span></div>`; }
 function bloccoAbbonati(){ return bloccoAbb() + campana(); }
 function bloccoAbb(){
-  if(ACC.accesso) return '';   // già abbonato: il riquadro non serve (Gabriele, 2 novembre)
-  return `<div class="abbonati"><p><b>Titoli e sommari sono gratis.</b> Gli articoli completi, con "Da guardare" e le fonti, sono per gli abbonati${PREZZO.mensile ? ' (' + esc(PREZZO.mensile) + ')' : ''}.</p><button type="button" class="btn amb" onclick="abbonati()">Abbonati</button></div>`;
+  if(ACC.abbonato) return '';   // già abbonato: il riquadro non serve (Gabriele, 2 novembre)
+  if(inProva()) return `<div class="abbonati"><p><b>Stai leggendo gratis.</b> Gli articoli completi sono aperti fino a ${esc(fineIt())}. Poi decidi tu: non parte nessun pagamento.</p><button type="button" class="btn amb" onclick="abbonati()">Abbonati</button></div>`;
+  if(ACC.utente) return `<div class="abbonati"><p><b>${provaFinita() ? 'I tuoi 7 giorni gratis sono finiti.' : 'Titoli e sommari sono gratis.'}</b> Gli articoli completi, con "Da guardare" e le fonti, sono per gli abbonati (${esc(PREZZO.mensile)}).</p><button type="button" class="btn amb" onclick="abbonati()">Abbonati</button></div>`;
+  return `<div class="abbonati"><p><b>Leggi tutto gratis per 7 giorni.</b> Basta registrarsi, senza carta. Poi, se vuoi continuare, ${esc(PREZZO.mensile)}.</p><button type="button" class="btn amb" onclick="abbonati()">Prova 7 giorni gratis</button></div>`;
 }
 function vaiSezione(k){ sezione = k; chiudiAltro(); if(paginaOra()) vaiA('/'); else vistaLista(); window.scrollTo(0, 0); }
 function barraOn(){ const k = paginaOra() === 'ai' ? 'ai' : ['home', 'oro', 'dati', 'fed'].includes(sezione) ? sezione : 'altro'; document.querySelectorAll('.barra button').forEach(b => b.classList.toggle('on', b.dataset.s === k)); }
@@ -274,9 +283,6 @@ function vistaLista(){
     ${FINITI ? '' : '<div class="altri"><button type="button" class="btn" onclick="altri(this)">Mostra articoli precedenti</button></div>'}</section>` : ''}`;
   if(window.rAppMonta) rAppMonta();
 }
-/* archivio gratis: gli articoli con più di 7 giorni li leggono tutti. Decide il database (supabase/news-archivio.sql):
-   finché quella regola non è attiva qui non arriva niente e resta il riquadro dell'abbonamento. */
-const archivio = d => Date.now() - Date.parse(d + 'T00:00:00Z') > 8 * 864e5;
 let ART_CHIAVE = '';
 async function vistaArticolo(id, resta){
   const v = document.getElementById('vista');
@@ -291,18 +297,18 @@ async function vistaArticolo(id, resta){
   document.title = a.titolo + ' · Riskly News';
   if(window.tracciaVisita) tracciaVisita('news/' + id);
   let pieno = null;
-  if(ACC.accesso || archivio(a.data)){
+  if(ACC.accesso){
     const { data } = await sb.from('notizie').select('*').eq('id', id).maybeSingle();
     pieno = data;
   }
   /* aggiornamento automatico: se l'articolo è lo stesso non si ridisegna niente (chi legge non perde il segno) */
-  const chiave = JSON.stringify([id, ACC.accesso, !!ACC.utente, a.titolo, a.sommario, a.copertina, pieno]);
+  const chiave = JSON.stringify([id, ACC.accesso, ACC.abbonato, ACC.fine, !!ACC.utente, a.titolo, a.sommario, a.copertina, pieno]);
   if(resta && chiave === ART_CHIAVE && v.className === 'v-articolo') return;
   ART_CHIAVE = chiave; v.className = 'v-articolo';
   const corpo = pieno ? pieno.corpo || [] : [], P = parti(corpo), parole = corpo.concat(a.sommario).join(' ').split(/\s+/).length;
   const agg = P.find(p => /^AGGIORNAMENTO/.test(p.t || ''));
   const testa = `<h1>${esc(unito(a.titolo))}</h1><p class="somm">${esc(unito(a.sommario))}</p>
-    <div class="meta"><span class="chip ${esc(a.categoria)}">${esc(CAT[a.categoria] || a.categoria)}</span><span>${esc(dataIt(a.data))}${a.creato ? ', ore ' + esc(oraIt(a.creato)) : ''}</span>${pieno ? `<span>${Math.max(1, Math.round(parole / 200))} min di lettura</span>` : '<span>Solo per gli abbonati</span>'}</div>
+    <div class="meta"><span class="chip ${esc(a.categoria)}">${esc(CAT[a.categoria] || a.categoria)}</span><span>${esc(dataIt(a.data))}${a.creato ? ', ore ' + esc(oraIt(a.creato)) : ''}</span>${pieno ? `<span>${Math.max(1, Math.round(parole / 200))} min di lettura</span>` : `<span>${ACC.utente ? 'Solo per gli abbonati' : '7 giorni gratis con registrazione'}</span>`}</div>
     ${a.copertina ? `<img class="cop" src="${esc(a.copertina)}" alt="" width="1600" height="900">` : ''}`;
   const indice = P.filter(p => p.t && !p.trenta);
   const voci = indice.length > 3 ? `<ol>${indice.map(p => `<li><a href="#" data-vai="${p.id}">${esc(unito(p.titolo))}</a></li>`).join('')}</ol>` : '';
@@ -317,15 +323,13 @@ async function vistaArticolo(id, resta){
       ${P.filter(p => !p.trenta).map(p => (p.t ? `<h2 class="par${p === agg ? ' nuovo' : ''}" id="${p.id}">${esc(unito(p.titolo))}</h2>` : '') + p.r.map(riga).join('')).join('')}
       ${(pieno.da_guardare || []).length ? `<section class="box"><h2>Da guardare</h2><ul>${pieno.da_guardare.map(x => `<li>${evid(esc(unito(x)))}</li>`).join('')}</ul></section>` : ''}
       ${(pieno.fonti || []).length ? `<section class="fonti"><h2>Fonti</h2><ul>${pieno.fonti.map(f => `<li><a href="${esc(f.url)}" target="_blank" rel="noopener">${esc(f.nome)}</a></li>`).join('')}</ul></section>` : ''}
-      <p class="avviso">Contenuto informativo ed educativo, non è consulenza finanziaria né una previsione. Il trading con leva comporta un alto rischio: puoi perdere tutto il capitale.</p>${ACC.accesso ? '' : `<section class="muro"><h2>Questo articolo è dell'archivio, gratis per tutti</h2><p>Quelli di oggi escono al mattino, con il Setup XAU e l'analisi appena esce un dato. Sono per gli abbonati: ${esc(PREZZO.mensile)}, disdici quando vuoi.</p><div class="opz"><button type="button" class="btn amb" onclick="abbonati()">Leggi quelli di oggi</button></div></section>`}${campana()}</article>`;
+      <p class="avviso">Contenuto informativo ed educativo, non è consulenza finanziaria né una previsione. Il trading con leva comporta un alto rischio: puoi perdere tutto il capitale.</p>${ACC.abbonato ? '' : `<section class="muro"><h2>Stai leggendo gratis</h2><p>Fino a ${esc(fineIt())} leggi tutti gli articoli. Poi decidi tu: non hai lasciato la carta e non parte nessun pagamento.</p><div class="opz">${btnAbb()}</div>${PATTI}</section>`}${campana()}</article>`;
   } else {
     v.innerHTML = `<article class="pezzo">${testa}
       <p class="finto" aria-hidden="true">Il resto dell'articolo spiega i numeri della giornata, cosa li ha mossi e cosa guardare nei prossimi giorni, con gli orari italiani e le fonti.</p>
-      <section class="muro"><h2>Continua a leggere con Riskly News</h2>
-        <p>Ogni mattina l'articolo completo su oro, dollaro, Fed e tassi, con il riquadro "Da guardare" e le fonti.${ACC.utente ? '' : ' Prima accedi o crea un account gratis.'}</p>
-        <div class="opz">${ACC.utente ? `<button class="btn amb" onclick="abbonati('mensile')">Abbonati${PREZZO.mensile ? ' · ' + esc(PREZZO.mensile) : ''}</button>${PAGA.annuale ? `<button class="btn" onclick="abbonati('annuale')">Annuale${PREZZO.annuale ? ' · ' + esc(PREZZO.annuale) : ''}</button>` : ''}`
-          : `<button class="btn pri" onclick="accApri('registrati', 'abbonati')">Crea un account</button><button class="btn" onclick="accApri('accedi')">Accedi</button>`}</div>
-        <small class="pat">Abbonamento mensile: <b>6,99 € al mese</b>, si rinnova da solo ogni mese. Disdici quando vuoi scrivendo a info@riskly.trade: resta attivo fino alla fine del mese pagato.</small>${ACC.utente ? '<label class="term"><input type="checkbox" id="abTerm"><span>Accetto i <a href="https://riskly.trade/#termini" target="_blank" rel="noopener">Termini di servizio</a> e il rinnovo automatico mensile.</span></label>' : ''}</section>${campana()}</article>`;
+      <section class="muro">${ACC.utente
+        ? `<h2>${provaFinita() ? 'I tuoi 7 giorni gratis sono finiti' : 'Continua a leggere con Riskly News'}</h2><p>Ogni mattina l'articolo completo su oro, dollaro, Fed e tassi, con il riquadro "Da guardare" e le fonti.</p><div class="opz">${btnAbb()}</div>${PATTI}`
+        : `<h2>Leggi tutto gratis per 7 giorni</h2><p>Crea un account e l'articolo si apre: questo e tutti gli altri su oro, dollaro, Fed e tassi, con il riquadro "Da guardare" e le fonti.</p><div class="opz">${BTN_PROVA}</div><small class="pat">Senza carta: finiti i 7 giorni non parte nessun pagamento. Se vuoi continuare, l'abbonamento costa <b>6,99 € al mese</b>.</small>`}</section>${campana()}</article>`;
   }
   /* 16 novembre (Gabriele: "dal computer si vede a metà schermo"): accanto all'articolo una colonna con calendario, ultimi articoli e indice; sul telefono sta sotto */
   const altri = ANTE.filter(x => x.id !== id).slice(0, 4);
@@ -468,10 +472,10 @@ function vistaAI(){
   document.querySelectorAll('.barra button').forEach(b => b.classList.toggle('on', b.dataset.s === 'ai'));
   const v = document.getElementById('vista');
   const intro = `<div class="ai-int"><h2>Chiedi a Riskly AI</h2><p>Fai una domanda su oro, dollaro, Fed e tassi, dati USA, petrolio e geopolitica: come reagiscono di solito i mercati e perché. Risponde con gli articoli di Riskly News, le quotazioni di adesso e le notizie dal web, citando le fonti.</p></div>`;
-  if(!ACC.accesso){
+  if(!ACC.abbonato){   // la prova apre gli articoli, non l'assistente (ogni domanda ha un costo)
     v.innerHTML = `<div class="ai">${intro}<div class="ai-es">${AI_ESEMPI.map(e => `<button type="button" disabled>${esc(e)}</button>`).join('')}</div>
-      <div class="abbonati"><p><b>Riskly AI è incluso nell'abbonamento a Riskly News</b>${PREZZO.mensile ? ' (' + esc(PREZZO.mensile) + ')' : ''}, insieme agli articoli completi.${ACC.utente ? '' : ' Prima accedi o crea un account gratis.'}</p>
-      ${ACC.utente ? '<button type="button" class="btn amb" onclick="abbonati()">Abbonati</button>' : `<button type="button" class="btn pri" onclick="accApri('registrati', 'abbonati')">Crea un account</button> <button type="button" class="btn" onclick="accApri('accedi')">Accedi</button>`}</div></div>`;
+      <div class="abbonati"><p><b>Riskly AI è incluso nell'abbonamento a Riskly News</b>${PREZZO.mensile ? ' (' + esc(PREZZO.mensile) + ')' : ''}, insieme agli articoli completi.${ACC.utente ? '' : ' Con l\'account gratis leggi tutti gli articoli per 7 giorni.'}</p>
+      ${ACC.utente ? '<button type="button" class="btn amb" onclick="abbonati()">Abbonati</button>' : `<button type="button" class="btn pri" onclick="accApri('registrati', 'prova')">Crea un account</button> <button type="button" class="btn" onclick="accApri('accedi')">Accedi</button>`}</div></div>`;
     return;
   }
   v.innerHTML = `<div class="ai">${AI_STORIA.length ? '' : intro + `<div class="ai-es">${AI_ESEMPI.map(e => `<button type="button" onclick="aiChiedi(this.textContent)">${esc(e)}</button>`).join('')}</div>`}<div id="aiChat">${AI_STORIA.map(aiMsgHtml).join('')}</div></div>`;
@@ -586,7 +590,7 @@ function apriAltro(){
     </div><div class="gruppo">
     ${st === 'on' ? v('<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10 21h4"/><path d="M3 3l18 18"/>', 'Disattiva le notifiche', 'avvisiSpegni();chiudiAltro()') : st === 'off' ? v('<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10 21h4"/>', 'Attiva le notifiche', 'chiudiAltro();avvisiAccendi()') : ''}
     ${GUIDA.app ? '' : v('<rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/>', 'Aggiungi alla schermata Home', 'chiudiAltro();guidaApri()')}
-    ${ACC.accesso ? '' : v('<path d="M12 2l3 7h7l-5.5 4 2 7L12 16l-6.5 4 2-7L2 9h7z"/>', 'Abbonati a Riskly News', "chiudiAltro();abbonati()", PREZZO.mensile ? `<small>${esc(PREZZO.mensile)}</small>` : '')}
+    ${ACC.abbonato ? '' : v('<path d="M12 2l3 7h7l-5.5 4 2 7L12 16l-6.5 4 2-7L2 9h7z"/>', ACC.utente ? 'Abbonati a Riskly News' : 'Prova 7 giorni gratis', "chiudiAltro();abbonati()", ACC.utente ? `<small>${esc(PREZZO.mensile)}</small>` : '<small>senza carta</small>')}
     ${v('<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>', 'Tema chiaro o scuro', 'tema()')}
     ${v('<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>', ACC.utente ? 'Esci dall\'account' : 'Accedi o registrati', 'chiudiAltro();accPulsante()', ACC.utente ? `<small>${esc(ACC.utente.email || '')}</small>` : '')}
     </div>`;
@@ -602,9 +606,10 @@ window.addEventListener('popstate', () => vista());
 
 /* ---------- abbonamento ---------- */
 function abbonati(tipo){
-  if(!ACC.utente){ accApri('registrati', 'abbonati'); return; }
-  if(ACC.accesso){ flash('Sei già abbonato.'); return; }
+  if(!ACC.utente){ accApri('registrati', 'prova'); return; }
+  if(ACC.abbonato){ flash('Sei già abbonato.'); return; }
   const at = document.getElementById('abTerm'); if(at && !at.checked){ flash('Per abbonarti accetta i Termini e il rinnovo automatico.'); return; }
+  if(!at && !confirm('Riskly News costa 6,99 € al mese e si rinnova da solo ogni mese. Disdici quando vuoi scrivendo a info@riskly.trade.\n\nAccetti i Termini di servizio (riskly.trade/#termini) e il rinnovo automatico?')) return;
   const link = PAGA[tipo || 'mensile'] || PAGA.mensile;
   if(!link){ flash('L\'abbonamento apre a breve.'); return; }
   const u = new URL(link);
@@ -617,15 +622,15 @@ function abbonati(tipo){
 function accModo(m){
   ACC.modo = m;
   const reg = m === 'registrati';
-  document.getElementById('accTit').textContent = reg ? 'Crea un account' : 'Accedi';
-  document.getElementById('accSub').textContent = reg ? 'Gratis. Lo stesso account vale per riskly.trade e per il journal.' : 'Usa lo stesso account di riskly.trade e del journal.';
+  document.getElementById('accTit').textContent = reg ? 'Leggi gratis per 7 giorni' : 'Accedi';
+  document.getElementById('accSub').textContent = reg ? 'Senza carta, nessun rinnovo. Lo stesso account vale per riskly.trade e per il journal.' : 'Usa lo stesso account di riskly.trade e del journal.';
   document.getElementById('accNomeBox').hidden = !reg; document.getElementById('accEtaBox').hidden = !reg;
   document.getElementById('accInvio').textContent = reg ? 'Crea account' : 'Accedi';
   document.getElementById('accCambia').textContent = reg ? 'Hai già un account? Accedi' : 'Non hai un account? Registrati gratis';
   document.getElementById('accPass').autocomplete = reg ? 'new-password' : 'current-password';
   document.getElementById('accErr').textContent = '';
 }
-function accApri(m, dopo){ ACC.dopo = dopo || null; accModo(m || 'accedi'); document.getElementById('velo').classList.add('on'); setTimeout(() => document.getElementById('accEmail').focus(), 50); }
+function accApri(m, dopo){ ACC.dopo = dopo || null; accModo(m || 'accedi'); document.getElementById('velo').classList.add('on'); setTimeout(() => document.getElementById(m === 'registrati' ? 'accNome' : 'accEmail').focus(), 50); }
 function accChiudi(){ document.getElementById('velo').classList.remove('on'); }
 async function accPulsante(){
   if(!ACC.utente){ accApri('accedi'); return; }
@@ -642,15 +647,15 @@ async function accInvia(e){
       const nome = document.getElementById('accNome').value.trim();
       const ee = etaControllo(); if(ee){ err.textContent = ee; return; }
       if(!(await rEmailAmmessa(sb, email))) throw new Error('email_usa_e_getta');
+      try{ if(paginaOra()) localStorage.setItem('news-torna', JSON.stringify([paginaOra(), Date.now()])); }catch(e){}   // dopo la conferma torna all'articolo che voleva leggere
       const { data, error } = await sb.auth.signUp({ email, password: pass, options: { emailRedirectTo: location.origin + '/', data: { nome, eta_14: true, termini: new Date().toISOString() } } });
       if(error) throw error;
-      if(!data.session){ err.style.color = 'var(--verde)'; err.textContent = 'Ti abbiamo mandato un\'email: conferma l\'indirizzo e poi accedi.'; return; }
+      if(!data.session){ err.style.color = 'var(--verde)'; err.textContent = 'Ti abbiamo mandato un\'email: conferma l\'indirizzo e i 7 giorni gratis partono quando entri.'; return; }
     } else {
       const { error } = await sb.auth.signInWithPassword({ email, password: pass });
       if(error) throw error;
     }
     accChiudi();
-    if(ACC.dopo === 'abbonati') setTimeout(() => abbonati(), 600);
   }catch(x){
     const m = (x && x.message) || String(x);
     err.style.color = ''; err.textContent = /email_usa_e_getta|database error saving new user/i.test(m) ? 'Le email temporanee (usa e getta) non sono accettate: usa la tua email personale.' : /Invalid login/i.test(m) ? 'Email o password non corrette.' : /already registered/i.test(m) ? 'Questa email ha già un account: accedi.' : 'Non è andata: ' + m;
@@ -661,6 +666,12 @@ async function aggiornaUtente(sessione){
   if(ACC.utente && ACC.utente.id === '2aa363d7-b519-42e2-8daf-acd0b509865a'){ try{ localStorage.setItem('riskly-non-contare', '1'); }catch(e){} }   // le visite del gestore non si contano
   document.getElementById('accBtn').title = ACC.utente ? 'Esci (' + (ACC.utente.email || '') + ')' : 'Accedi';
   await controllaAccesso();
+  if(ACC.nuova){
+    ACC.nuova = false;
+    if(window.traccia) traccia('news-prova-iniziata');
+    flash('I tuoi 7 giorni gratis sono partiti: buona lettura!');
+    try{ const [id, q] = JSON.parse(localStorage.getItem('news-torna') || '[]'); localStorage.removeItem('news-torna'); if(id && Date.now() - q < 2 * 864e5 && !paginaOra()){ vaiA('/a/' + id); return; } }catch(e){}
+  }
   vista();
 }
 
@@ -675,9 +686,9 @@ async function aggiornaUtente(sessione){
     history.replaceState(null, '', location.pathname + location.hash);
     if(window.traccia) traccia('news-abbonato');
     flash('Grazie! Sto attivando il tuo abbonamento…');
-    for(let i = 0; i < 6 && !ACC.accesso; i++){ await new Promise(r => setTimeout(r, 2500)); await controllaAccesso(); }
+    for(let i = 0; i < 6 && !ACC.abbonato; i++){ await new Promise(r => setTimeout(r, 2500)); await controllaAccesso(); }
     vista();
-    flash(ACC.accesso ? 'Abbonamento attivo: buona lettura!' : 'Pagamento ricevuto. Se gli articoli restano chiusi, ricarica la pagina tra un minuto.');
+    flash(ACC.abbonato ? 'Abbonamento attivo: buona lettura!' : 'Pagamento ricevuto. Se gli articoli restano chiusi, ricarica la pagina tra un minuto.');
   }
   invito();
   sb.auth.onAuthStateChange((ev, s) => { if(ev === 'SIGNED_IN' || ev === 'SIGNED_OUT') aggiornaUtente(s); });

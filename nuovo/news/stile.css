@@ -162,6 +162,7 @@ h2.par.nuovo{border-top:2px solid var(--oro);padding-top:20px}
 /* articolo chiuso */
 .finto{color:var(--ink3);-webkit-mask-image:linear-gradient(#000,transparent 92%);mask-image:linear-gradient(#000,transparent 92%);user-select:none}
 .muro{background:var(--blu);color:var(--su-blu);border-radius:12px;padding:26px 20px 22px}
+.avviso+.muro{margin-top:24px}
 .muro h2{color:#fff;font-size:30px;line-height:1.1;margin:0 0 10px}
 .pezzo .muro p{font-size:16px;line-height:1.5;margin:0 0 18px}
 .muro .opz{display:flex;gap:10px;flex-wrap:wrap}.muro .btn{flex:1 1 140px}

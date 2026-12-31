@@ -43,7 +43,7 @@ export function riempi(html, a, pieno) {
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">${JSON.stringify(dati).replace(/</g, '\\u003c')}</script>`;
   const pezzo = `<article class="pezzo"><h1>${esc(a.titolo)}</h1><p class="somm">${esc(a.sommario)}</p>${a.copertina ? `<img class="cop" src="${esc(img)}" alt="" width="1600" height="900">` : ''}${
-    pieno ? corpoHtml(pieno.corpo || []) : `<section class="muro"><h2>Continua a leggere con Riskly News</h2><p>L'articolo completo, con "Da guardare" e le fonti, è per gli abbonati.</p></section>`}</article>`;
+    pieno ? corpoHtml(pieno.corpo || []) : `<section class="muro"><h2>Leggi tutto gratis per 7 giorni</h2><p>L'articolo completo, con "Da guardare" e le fonti, si apre con la registrazione: 7 giorni gratis, senza carta. Poi 6,99 € al mese, solo se ti abboni.</p></section>`}</article>`;
   return html
     .replace(/<title>[\s\S]*?<\/title>/, () => testa)
     .replace(/<meta name="description" content="Ogni giorno[^>]*>\n?/, '')
