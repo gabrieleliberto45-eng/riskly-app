@@ -302,3 +302,5 @@ Alla fine: list_triggers per verificare che i nuovi siano enabled e legati a que
 - **Resta solo per i corsi**: le lezioni sono nei gruppi Telegram, quindi FAQ del corso, pacchetto, area clienti ed email di consegna lo dicono ancora. Si toglie solo quando le lezioni stanno altrove.
 - `primi-passi.html`: aggiunta la sezione «Come funziona la licenza» con i conti compresi; stesso numero nelle pagine dei software.
 - Controllo licenza nei bot: visto sul server solo per Riskly Pro e RisklyCopy (ottobre). RiskGuard, TradeManager, ScaleIn, RisklyTrailing da verificare. Il codice di RisklyCopy nel repository NON ha il controllo.
+- **Link social (31/12, Gabriele: «lascia solo il sito web e tiktok e insta»):** `riskly.trade/link` ha solo Sito web, TikTok, Instagram; YouTube tolto anche dal fondo della home. Il profilo Instagram punta a `/link`, il canale YouTube a `/yt` (home). I video su YouTube continuano a uscire.
+- I 12 file dei bot (6 bot, .ex4 e .ex5) sono nell'archivio `software` dal 31/12.
