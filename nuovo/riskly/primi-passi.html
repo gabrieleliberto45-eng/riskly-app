@@ -72,6 +72,8 @@ nav .brand{color:var(--ink)}
 @media (min-width:961px){#menu-mobile{display:none!important}}
 input,select,textarea{border-radius:3px!important}
 ol.p{margin:0 0 14px 20px;color:var(--ink-2)}ol.p li{margin:6px 0;line-height:1.6}code{font-family:"Martian Mono",monospace;font-size:.85em;background:rgba(21,24,27,.06);padding:1px 5px;border-radius:3px;word-break:break-all}.nota{border-left:3px solid var(--amber);padding:10px 14px;background:var(--sheet);margin:14px 0;color:var(--ink-2)}.passo{font:600 11px "Martian Mono",monospace;letter-spacing:.1em;color:var(--amber-deep)}
+.lic{border-collapse:collapse;width:100%;max-width:460px;margin:6px 0 16px}.lic th,.lic td{text-align:left;padding:8px 10px 8px 0;border-bottom:1px solid var(--rule);color:var(--ink)}.lic th{font-size:.85rem;color:var(--ink-2)}ul.p{margin:0 0 14px 20px;color:var(--ink-2)}ul.p li{margin:6px 0;line-height:1.6}
+@media print{header,footer{display:none}main{padding:0}h2{break-after:avoid}li,table{break-inside:avoid}}
 </style>
 <link rel="stylesheet" href="/paletta.css?v=2">
 <link rel="stylesheet" href="/grafica.css?v=1">
@@ -125,8 +127,24 @@ ol.p{margin:0 0 14px 20px;color:var(--ink-2)}ol.p li{margin:6px 0;line-height:1.
     <li>Fai qualche operazione piccola su un <b>conto demo</b> e controlla che il bot si comporti come ti aspetti prima di usarlo sul conto reale.</li>
   </ol>
 
+  <h2 id="licenza">Come funziona la licenza</h2>
+  <p>Il bot funziona solo sui conti MetaTrader che hai abilitato nell'area clienti. All'avvio, e poi una volta al giorno, controlla la licenza da solo: non devi inserire codici.</p>
+  <table class="lic"><thead><tr><th>Software</th><th>Conti compresi</th></tr></thead><tbody>
+    <tr><td>RiskGuard</td><td>2</td></tr>
+    <tr><td>TradeManager</td><td>2</td></tr>
+    <tr><td>ScaleIn</td><td>2</td></tr>
+    <tr><td>RisklyTrailing</td><td>2</td></tr>
+    <tr><td>Riskly Pro</td><td>3</td></tr>
+    <tr><td>RisklyCopy</td><td>1 principale e 2 copie</td></tr>
+  </tbody></table>
+  <ul class="p">
+    <li>Vale sia per MetaTrader 4 sia per MetaTrader 5, su conto demo o reale. <b>Anche il conto demo conta</b> nel numero.</li>
+    <li>La licenza è personale: non puoi rivendere o passare il file ad altri.</li>
+    <li>Il bot dice che manca la licenza? Controlla tre cose: il numero del conto nell'area clienti, l'indirizzo del passo 3 e la connessione a internet.</li>
+  </ul>
+
   <h2>Se qualcosa non va</h2>
-  <p>Scrivici nel gruppo Telegram o a <a href="mailto:supporto@riskly.trade">supporto@riskly.trade</a> con: email dell'acquisto, numero del conto, MetaTrader 4 o 5, e una foto della scheda <b>Esperti</b>. Se cambi conto o broker aggiorniamo la licenza senza costi.</p>
+  <p>Scrivici a <a href="mailto:supporto@riskly.trade">supporto@riskly.trade</a> con: email dell'acquisto, numero del conto, MetaTrader 4 o 5, e una foto della scheda <b>Esperti</b>. Se cambi conto o broker aggiorniamo la licenza senza costi.</p>
   <p class="nota">I bot gestiscono il rischio secondo le regole che imposti tu, ma non lo eliminano. Il trading con leva comporta un alto rischio di perdita. Alcune prop firm vietano i bot: controlla il regolamento della tua.</p>
 </main>
 <footer>Riskly · <a href="/">riskly.trade</a> · <a href="/privacy.html">Privacy</a></footer>

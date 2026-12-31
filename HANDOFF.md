@@ -296,3 +296,9 @@ Alla fine: list_triggers per verificare che i nuovi siano enabled e legati a que
 - Rimborso totale (`charge.refunded`) → stato `rimborsato`, licenza e download spenti. L'evento va attivato sull'endpoint Stripe.
 - Telegram: link personali se c'è il segreto `TELEGRAM_BOT_TOKEN` e i gruppi sono collegati da Gestione → File → Controlla il bot. Senza, restano i link con approvazione a mano.
 - Provato: webhook in locale con firma vera e database finto; email verso l'indirizzo di prova di Resend; pagine con Supabase simulato. NON provato: acquisto vero, caricamento/download sull'archivio vero, bot Telegram, endpoint Stripe (mai arrivato un pagamento, `acquisti` è vuota).
+
+## 31 dicembre 2026 · Telegram tolto, guida licenza
+- Gabriele: «togli i canali telegram da ovunque tanto possono contattarmi via mail». Tolti da riskly.trade canale, gruppo clienti e assistenza Telegram (home, /link, area clienti, chat, primi passi, pagine software, privacy). `/tg` porta alla home. News, strumenti e journal erano già puliti. NON rimetterli.
+- **Resta solo per i corsi**: le lezioni sono nei gruppi Telegram, quindi FAQ del corso, pacchetto, area clienti ed email di consegna lo dicono ancora. Si toglie solo quando le lezioni stanno altrove.
+- `primi-passi.html`: aggiunta la sezione «Come funziona la licenza» con i conti compresi; stesso numero nelle pagine dei software.
+- Controllo licenza nei bot: visto sul server solo per Riskly Pro e RisklyCopy (ottobre). RiskGuard, TradeManager, ScaleIn, RisklyTrailing da verificare. Il codice di RisklyCopy nel repository NON ha il controllo.

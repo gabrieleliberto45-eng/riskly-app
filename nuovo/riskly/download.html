@@ -273,7 +273,7 @@ input,select,textarea{border-radius:3px!important}
           <div class="conti-msg" role="status"></div></div></li>
       <li><b>Installa seguendo la guida:</b> cinque passi, circa 10 minuti.<a class="btn-link" href="/primi-passi.html">Apri la guida</a></li>
       <li><b>Prova prima su un conto demo</b> (abilita anche quello), poi passa al conto reale. Gli aggiornamenti sono gratis e li trovi qui.</li>
-      <li><b>Se vuoi, entra nel gruppo clienti</b> su Telegram per domande e novità. ${entra('clienti')}${bottone(L.clienti, 'Entra nel gruppo clienti')}</li>`;
+      <li><b>Serve aiuto?</b> Scrivi a <a href="mailto:supporto@riskly.trade">supporto@riskly.trade</a>.</li>`;
   }
   /* i file stanno in un archivio privato: li vede e li scarica solo chi ha un acquisto attivo di quel software */
   async function caricaFile(){
@@ -342,7 +342,6 @@ input,select,textarea{border-radius:3px!important}
     const attivi = lista.filter(r => r.stato === 'attivo').map(r => r.prodotto);
     const servono = new Set(attivi.map(tipo));
     const L = {
-      clienti: servono.has('bot') ? await linkDa('link_gruppo_clienti', 'clienti') : '',
       corso: (servono.has('rischio') || servono.has('pacchetto')) ? await linkDa('link_gruppo_corso', 'corso') : '',
       fond: (servono.has('fondamentale') || servono.has('pacchetto')) ? await linkDa('link_gruppo_fondamentale', 'fondamentale') : '',
     };

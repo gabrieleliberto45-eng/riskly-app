@@ -1,4 +1,4 @@
-# pagina con tutti i link (social, Telegram, sito)
+# pagina con tutti i link (social, sito)
 /link    /link.html   200
 /links   /link.html   200
 /social  /link.html   200
@@ -6,7 +6,7 @@
 # link corti per i social: stessa home, provenienza tracciata
 /tt   /?da=tiktok      200
 /ig   /?da=instagram   200
-/tg   /?da=telegram    200
+/tg   /                301
 /yt   /?da=youtube     200
 /bio  /?da=bio         200
 
