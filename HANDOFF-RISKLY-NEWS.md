@@ -247,3 +247,6 @@ python3 notizie/carica_copertina.py ID        # carica nel bucket e stampa l'ind
 **Aggiornamento delle 18:00 (29/12):** `python3 notizie/prezzi_sera.py` stampa oro spot dalle 10:45 (massimi e minimi ogni 30 minuti), dollaro, rendimenti e borse; `python3 notizie/coda.py ID coda.json` aggiunge in coda e controlla che il testo del mattino sia intatto.
 
 **Articolo del mattino (30/12):** `python3 notizie/prezzi_mattina.py` stampa prezzi di ieri e della notte (Yahoo) e il calendario USA di ieri, oggi e domani.
+
+### Votanti Fed 2027 (controllati l'1/1/2027 su federalreserve.gov/monetarypolicy/fomc.htm)
+Il cambio vale dalla riunione del 26–27 gennaio 2027. Votano: i sette governatori, New York, Chicago (Goolsbee), Richmond (Barkin), San Francisco (Daly), Atlanta (Cheryl Venable, presidente ad interim: ricontrollare chi occupa il seggio). Non votano più: Cleveland, Philadelphia, Dallas, Minneapolis.
